@@ -578,7 +578,7 @@ function DataDirPanel({ view, onChanged }: { view: DataDirView; onChanged: () =>
           ) : view.source === "settings" ? (
             <>この画面の設定（{view.settingsFile}）</>
           ) : (
-            <>既定（リポジトリの data/）</>
+            <>既定の場所</>
           )}
         </dd>
       </dl>

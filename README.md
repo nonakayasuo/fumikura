@@ -50,6 +50,18 @@ A small research inbox for any field: collect papers (OpenAlex, arXiv, PubMed, C
    受信箱なら、届いた候補を画面の「未処理」で採用・却下する。Discord なら、読みたい候補に 👍 を付けると、**次の実行**（`bun run candidates --force --no-collect` でもよい）で画面の「採用」に入る
 6. **毎週動かす**：画面の「仕事」（`/jobs`）で、決まった時刻に動かす予定を入れる（画面のサーバーが動いているあいだに動く。逃した回は次に起動したときに取り戻す）。macOS で画面を開いていないときも動かすなら `bun run schedule:install`（launchd）
 
+### Mac のアプリとして開く（試験中）
+
+Apple シリコンの Mac では、ダブルクリックで開くアプリにできます。組み立てるときだけ Bun が要ります。
+
+```bash
+bun install
+bun run desktop:build   # desktop/release/mac-arm64/Research Desk.app ができる
+bun run desktop:open
+```
+
+「アプリケーション」に入れて使えます。データの既定は「書類」の `Research Desk`、鍵は `~/.research-desk/.env` で、リポジトリの `.env` は読みません。今までのデータを使うなら、アプリの「設定 → データの置き場所」で選んで開き直し、鍵は「設定 → 鍵」で入れ直します。
+
 | 設定ファイル | 中身 |
 | --- | --- |
 | `modules.json` | 使う機能（`news`・`sns` の入り切り）。画面の「設定 → 機能」で変える。無いときは、`papers.yaml` があれば全部入り、無ければ論文だけ |

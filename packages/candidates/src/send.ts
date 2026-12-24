@@ -16,8 +16,9 @@
 //   4. 未処理は手元から外し、dismissed.json に記録して二度と取り込まない
 //      （手で papers.manual.json に入れた論文と、app で受信箱に入れて adopt_window_days 日以内のものは外さない）
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { configPath, dataPath, loadEnv, loadModules, REPO_ROOT, writeFileAtomic } from "@research-desk/shared";
+import { configPath, dataPath, loadEnv, loadModules, REPO_ROOT, scriptPath, writeFileAtomic } from "@research-desk/shared";
 import { chatEndpoint, missingKeys } from "@research-desk/shared/llm";
 import { hasPaperQueries, loadGuardrails, loadConfig as loadPapersConfig } from "@research-desk/papers/config";
 import { byPriority } from "@research-desk/papers/order";
@@ -193,11 +194,25 @@ async function pickUpReactions(posted: Posted, cfg: Config): Promise<{ papers: n
 
 // ---------- 2. 収集 ----------
 
-function run(script: string): boolean {
-  console.log(`> bun run ${script}`);
-  const r = Bun.spawnSync([process.execPath, "run", script], { cwd: REPO_ROOT, stdout: "inherit", stderr: "inherit" });
-  if (r.exitCode !== 0) console.error(`${script} が失敗した (exit ${r.exitCode})。手元にある未処理だけで続ける`);
-  return r.exitCode === 0;
+/** package.json の同じ名前の scripts と同じ中身。アプリの中には bun も package.json の scripts も無いので、CLI を直接動かす */
+const SCRIPTS = {
+  "papers:collect": { cli: "packages/papers/src/cli.ts", steps: ["collect", "validate", "export"] },
+  "papers:export": { cli: "packages/papers/src/cli.ts", steps: ["export"] },
+  "papers:network": { cli: "packages/papers/src/cli.ts", steps: ["network"] },
+  "news:collect": { cli: "packages/news/src/cli.ts", steps: ["collect"] },
+};
+
+function run(script: keyof typeof SCRIPTS): boolean {
+  const { cli, steps } = SCRIPTS[script];
+  for (const step of steps) {
+    console.log(`> ${script}（${step}）`);
+    const r = spawnSync(process.execPath, [scriptPath(cli), step], { cwd: REPO_ROOT, stdio: "inherit", windowsHide: true });
+    if (r.status !== 0) {
+      console.error(`${script} が失敗した (${r.error?.message ?? `exit ${r.status}`})。手元にある未処理だけで続ける`);
+      return false;
+    }
+  }
+  return true;
 }
 
 // ---------- 3. 送信 ----------

@@ -5,15 +5,16 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { dataDir, envKeysFromFiles, isDemo, REPO_ROOT } from "@research-desk/shared";
+import { dataDir, envKeysFromFiles, isDemo, isPackagedApp, REPO_ROOT, scriptPath } from "@research-desk/shared";
 import { enabledJobs, jobDef, type JobDef, type JobId } from "./registry.js";
 import { dueSlot, loadSchedule, scheduleFor, type JobSchedule } from "./schedule.js";
 import { emptyJob, isRunning, loadState, settleInterrupted, updateState, type JobState, type RunRecord } from "./state.js";
 
-const RUN_JOB = path.join(REPO_ROOT, "packages", "jobs", "src", "run-job.ts");
+const RUN_JOB = path.join(REPO_ROOT, scriptPath("packages/jobs/src/run-job.ts"));
 
-/** 仕事を動かす bun。サーバーが Node で動いていても、bun で CLI を動かす */
+/** 仕事を動かす bun。サーバーが Node で動いていても、bun で CLI を動かす。アプリの中では、サーバーと同じ Electron の Node を使う */
 export function resolveBun(): string | null {
+  if (isPackagedApp()) return process.execPath;
   if (process.env.RESEARCH_DESK_BUN) return process.env.RESEARCH_DESK_BUN;
   if (process.versions.bun) return process.execPath;
   const exe = process.platform === "win32" ? "bun.exe" : "bun";
