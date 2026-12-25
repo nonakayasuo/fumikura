@@ -1,0 +1,64 @@
+# Mac・Windows のアプリを組み立てて、起動することを確かめる。
+# v0.1.0 のようなタグを付けると、GitHub Releases に下書きを作る（中身を見てから手で公開する）
+name: Desktop
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["desktop/**", "app/**", "packages/**", "package.json", "bun.lock", ".github/workflows/desktop.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, name: mac-arm64 }
+          - { os: macos-15-intel, name: mac-x64 }
+          - { os: windows-latest, name: win-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+      - name: タグと版の番号が同じか確かめる
+        if: github.event_name == 'push'
+        shell: bash
+        run: test "v$(bun -p 'require("./desktop/package.json").version')" = "$GITHUB_REF_NAME"
+      # リンクを使わない形で入れる（Windows のインストーラーはリンクを写せない）
+      - run: bun install --frozen-lockfile --linker hoisted
+      - run: bun run desktop:dist
+      - run: bun desktop/smoke.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            desktop/release/*.dmg
+            desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
