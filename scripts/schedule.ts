@@ -6,6 +6,7 @@
  *
  *   bun run schedule:install                  # 両方を登録
  *   bun run schedule:install --weekday 1      # 候補送信の曜日を変える（0=日 1=月 … 6=土）
+ *   bun run schedule:install --only sns-maintain   # 片方だけを登録（もう片方には触らない）
  *   bun run schedule:uninstall                # 両方を外す
  *
  * 送信済みかどうかは posted.json の lastRun で判定するので、同じ週に何度起動しても二重には送らない。
@@ -30,6 +31,9 @@ if (!Number.isInteger(WEEKDAY) || WEEKDAY < 0 || WEEKDAY > 6) {
   console.error("--weekday は 0（日）〜 6（土）で指定してください");
   process.exit(1);
 }
+
+const onlyArg = process.argv.indexOf("--only");
+const ONLY = onlyArg >= 0 ? (process.argv[onlyArg + 1] ?? "") : null;
 
 if (process.platform !== "darwin") {
   console.error("launchd は macOS だけ。ほかの OS では cron などで `bun run candidates` を週 1 回、`bun run sns:maintain` を毎日呼んでください");
@@ -100,8 +104,13 @@ ${times}
 }
 
 // 切った機能の仕事（SNS を切っていれば sns-maintain）は登録しない。登録済みなら外す
+if (ONLY !== null && !JOBS.some((j) => j.id === ONLY)) {
+  console.error(`--only は ${JOBS.map((j) => j.id).join("・")} のどれかで指定してください`);
+  process.exit(1);
+}
 const enabled = new Set(enabledJobs().map((j) => j.id));
 for (const job of JOBS) {
+  if (ONLY !== null && job.id !== ONLY) continue;
   // 名前を変える前（research desk）のラベルで登録したものは外す（二重に動かさない）
   const old: Job = { ...job, label: `dev.research-desk.${job.id}` };
   if (fs.existsSync(plistPath(old))) {
