@@ -27,6 +27,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "research-desk-build-"));
 // （Mac では、HOME を変えると版の管理ツール経由の node が動かなくなるので変えない）
 const home = path.join(tmp, "home");
 fs.mkdirSync(home);
+// 設定の雛形は先に写しておく（Next.js の並列の処理が同時に写そうとして、Windows ではぶつかって止まる）
+fs.cpSync(path.join(ROOT, "examples", "config"), path.join(tmp, "data", "config"), { recursive: true });
 try {
   const r = spawnSync(process.execPath, ["run", "build"], {
     cwd: path.join(ROOT, "app"),
