@@ -23,11 +23,17 @@ fs.rmSync(DIST, { recursive: true, force: true });
 
 // 組み立てのあいだに自分のデータを読み書きしないよう、空の置き場所を渡す
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "research-desk-build-"));
+// Next.js は os.homedir() を見つけると、使うファイルを探してホームの中まで読む。Windows では読めないフォルダに当たって止まるので、空のホームを渡す
+// （Mac では、HOME を変えると版の管理ツール経由の node が動かなくなるので変えない）
+const home = path.join(tmp, "home");
+fs.mkdirSync(home);
+// 設定の雛形は先に写しておく（Next.js の並列の処理が同時に写そうとして、Windows ではぶつかって止まる）
+fs.cpSync(path.join(ROOT, "examples", "config"), path.join(tmp, "data", "config"), { recursive: true });
 try {
   const r = spawnSync(process.execPath, ["run", "build"], {
     cwd: path.join(ROOT, "app"),
     stdio: "inherit",
-    env: { ...process.env, NODE_ENV: "production", RESEARCH_DESK_STANDALONE: "1", RESEARCH_DESK_DATA: path.join(tmp, "data"), RESEARCH_DESK_SETTINGS: path.join(tmp, "settings.json"), NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, NODE_ENV: "production", ...(process.platform === "win32" ? { USERPROFILE: home } : {}), RESEARCH_DESK_STANDALONE: "1", RESEARCH_DESK_DATA: path.join(tmp, "data"), RESEARCH_DESK_SETTINGS: path.join(tmp, "settings.json"), NEXT_TELEMETRY_DISABLED: "1" },
   });
   if (r.status !== 0) process.exit(r.status ?? 1);
 } finally {
@@ -38,7 +44,7 @@ const next = path.join(ROOT, "app", ".next");
 const standalone = path.join(next, "standalone");
 // Next.js は使うファイルを広めに拾うので、要るものだけを選んで写す（.env や手元の data/ を入れない）
 for (const p of ["node_modules", "app/node_modules", "app/.next", "app/server.js", "app/package.json"]) {
-  if (fs.existsSync(path.join(standalone, p))) fs.cpSync(path.join(standalone, p), path.join(SERVER, p), { recursive: true, verbatimSymlinks: true });
+  if (fs.existsSync(path.join(standalone, p))) fs.cpSync(path.join(standalone, p), path.join(SERVER, p), { recursive: true, verbatimSymlinks: true, filter: (src) => src !== path.join(standalone, "app", ".next", "cache") });
 }
 fs.cpSync(path.join(next, "static"), path.join(SERVER, "app", ".next", "static"), { recursive: true });
 fs.cpSync(path.join(ROOT, "examples"), path.join(SERVER, "examples"), { recursive: true });
@@ -64,15 +70,23 @@ await esbuild.build({ entryPoints: [path.join(DESKTOP, "src/server-entry.ts")], 
 
 for (const f of ["trayTemplate.png", "trayTemplate@2x.png", "tray-win.png"]) fs.copyFileSync(path.join(DESKTOP, "build", f), path.join(DIST, f));
 
+// 要らないもの：束ねたワークスペースへのリンクと、画像の縮小（next/image を使っていない。パソコンの種類ごとの部品なので入れると大きい）
+for (const f of fs.readdirSync(SERVER, { recursive: true, withFileTypes: true })) {
+  if (path.basename(f.parentPath) !== "node_modules") continue;
+  if (["@research-desk", "@img", "sharp"].includes(f.name)) fs.rmSync(path.join(f.parentPath, f.name), { recursive: true, force: true });
+}
+
 // 鍵が紛れ込んでいないか、切れたリンクが無いかを最後に確かめる
 const bad: string[] = [];
 for (const f of fs.readdirSync(SERVER, { recursive: true, withFileTypes: true })) {
   const full = path.join(f.parentPath, f.name);
+  if (f.name === "cache" && path.basename(f.parentPath) === ".next") bad.push(`組み立ての取り置き: ${full}`);
   if (/^\.env/.test(f.name)) bad.push(`鍵のファイル: ${full}`);
   if (f.isSymbolicLink() && !fs.existsSync(full)) {
     // 束ねたので要らないワークスペースへのリンクなど。署名の確かめで止まるので外す
     fs.unlinkSync(full);
-  } else if (f.isSymbolicLink() && path.isAbsolute(fs.readlinkSync(full))) bad.push(`絶対パスのリンク: ${full}`);
+  } else if (f.isSymbolicLink() && process.platform === "win32") bad.push(`リンク（bun install --linker hoisted で入れ直す）: ${full}`);
+  else if (f.isSymbolicLink() && path.isAbsolute(fs.readlinkSync(full))) bad.push(`絶対パスのリンク: ${full}`);
 }
 if (bad.length) {
   console.error(`アプリに入れてはいけないものがあります:\n${bad.join("\n")}`);

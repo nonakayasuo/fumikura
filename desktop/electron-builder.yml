@@ -10,10 +10,19 @@ files:
   - package.json
 afterPack: ./after-pack.cjs
 npmRebuild: false
+artifactName: research-desk-${version}-${os}-${arch}.${ext}
 mac:
+  target: dmg
   category: public.app-category.education
   icon: build/icon.png
   # 開発者の署名はしない（docs/gui-design.md §3）。Apple シリコンで動かすのに要る、名前の無い署名（ad-hoc）だけ付ける
   identity: "-"
   hardenedRuntime: false
   gatekeeperAssess: false
+win:
+  target: nsis
+  icon: build/icon.png
+nsis:
+  # 自分のユーザーにだけ入れる（管理者の許可が要らない）
+  oneClick: true
+  perMachine: false

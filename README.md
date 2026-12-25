@@ -50,9 +50,9 @@ A small research inbox for any field: collect papers (OpenAlex, arXiv, PubMed, C
    受信箱なら、届いた候補を画面の「未処理」で採用・却下する。Discord なら、読みたい候補に 👍 を付けると、**次の実行**（`bun run candidates --force --no-collect` でもよい）で画面の「採用」に入る
 6. **毎週動かす**：画面の「仕事」（`/jobs`）で、決まった時刻に動かす予定を入れる（画面のサーバーが動いているあいだに動く。逃した回は次に起動したときに取り戻す）。macOS で画面を開いていないときも動かすなら `bun run schedule:install`（launchd）
 
-### Mac のアプリとして開く（試験中）
+### Mac・Windows のアプリとして開く（試験中）
 
-Apple シリコンの Mac では、ダブルクリックで開くアプリにできます。組み立てるときだけ Bun が要ります。
+入れ方は [使い方の手引き](./docs/guide.md#1-起動する)。手元で組み立てるなら（Apple シリコンの Mac）：
 
 ```bash
 bun install

@@ -204,7 +204,15 @@
 - メニューは、開く・仕事と予定を見る・ログイン時に開く・終了。「ログイン時に開く」は既定で切。ログイン時は窓を出さずに始める
 - 鍵をキーチェーンに移すのは、いったん見送る（2026-12-25）。`~/.research-desk/.env` のまま使う
 
-残り：Intel と Windows・`.dmg` と GitHub Releases（組み立てたパソコンのパスが中に残るので、配るものは GitHub Actions で作る）
+### 3.3 実装で決めたこと（PR 3：Intel・Windows と配布）
+
+- `.github/workflows/desktop.yml` が、Mac（Apple シリコン・Intel）の `.dmg` と Windows（x64）のインストーラーを、それぞれの OS の上で組み立てる。
+  組み立てたアプリを空のデータで起動し、画面・仕事・終了を確かめる（`desktop/smoke.ts`）
+- `desktop/package.json` の `version` を上げてから、同じ番号のタグ（`v0.1.0`）を付けると、GitHub Releases に**下書き**ができる。中身を見て手で公開する
+- 組み立てでは `bun install --linker hoisted` で入れる（既定の入れ方はリンクでつなぐが、Windows のインストーラーはリンクを写せない）
+- 起動したときと 1 日ごとに GitHub Releases を見て、新しい版があれば通知とメニューで知らせる。送るのは版の問い合わせだけ
+
+残り：鍵を OS の保管庫に移すこと（見送り中）、手引きの警告の越え方に画面の写真を足すこと
 
 ## 4. 段階 3（あとで決める）
 

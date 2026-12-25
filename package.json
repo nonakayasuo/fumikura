@@ -16,6 +16,7 @@
     "start": "bun run --cwd app start",
     "open": "bun scripts/open.ts",
     "desktop:build": "bun run --cwd desktop build",
+    "desktop:dist": "bun run --cwd desktop dist",
     "desktop:open": "bun run --cwd desktop open",
     "papers:collect": "bun run --cwd packages/papers collect && bun run --cwd packages/papers validate && bun run --cwd packages/papers export",
     "papers:enrich": "bun run --cwd packages/papers enrich && bun run --cwd packages/papers export",

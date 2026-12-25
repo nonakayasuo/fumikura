@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 exports.default = async function afterPack(context) {
-  const app = `${context.packager.appInfo.productFilename}.app`;
-  const to = path.join(context.appOutDir, app, "Contents", "Resources", "server");
+  const mac = context.electronPlatformName === "darwin";
+  const resources = mac ? [`${context.packager.appInfo.productFilename}.app`, "Contents", "Resources"] : ["resources"];
+  const to = path.join(context.appOutDir, ...resources, "server");
   fs.cpSync(path.join(__dirname, "dist", "server"), to, { recursive: true, verbatimSymlinks: true });
 };

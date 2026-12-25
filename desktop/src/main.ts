@@ -6,8 +6,9 @@ import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { app, BrowserWindow, dialog, Menu, nativeImage, session, shell, Tray } from "electron";
+import { app, BrowserWindow, dialog, Menu, nativeImage, Notification, session, shell, Tray } from "electron";
 import { linkTarget } from "./links";
+import { checkUpdate, RELEASES_URL } from "./update";
 
 /** 配色などの覚え（localStorage）は住所ごとなので、なるべく毎回同じポートを使う。8770 は `bun run dev` が使う */
 const PREFERRED_PORT = 18770;
@@ -18,6 +19,8 @@ let origin = "";
 let win: BrowserWindow | null = null;
 let quitting = false;
 let tray: Tray | null = null;
+/** GitHub Releases に出ている、いまより新しい版 */
+let update: string | null = null;
 
 const MAC = process.platform === "darwin";
 /** ログイン時に開かれたとき、窓を出さずにメニューバーだけで始める（Windows は登録するときにこの引数を付ける） */
@@ -143,6 +146,7 @@ function setOpenAtLogin(on: boolean): void {
 
 function trayMenu(): Menu {
   return Menu.buildFromTemplate([
+    ...(update ? [{ label: `新しい版（${update}）をダウンロード`, click: () => void shell.openExternal(RELEASES_URL) }, { type: "separator" as const }] : []),
     { label: "research desk を開く", click: () => openWindow() },
     { label: "仕事と予定を見る", click: () => openWindow("/jobs") },
     { type: "separator" },
@@ -164,6 +168,17 @@ function startTray(): void {
   if (!MAC) tray.on("click", () => openWindow());
 }
 
+/** 起動したときと 1 日ごとに、新しい版が出ていないかを見る。同じ版は一度だけ知らせる */
+async function lookForUpdate(): Promise<void> {
+  const v = await checkUpdate(app.getVersion());
+  if (!v || v === update) return;
+  update = v;
+  tray?.setContextMenu(trayMenu());
+  const n = new Notification({ title: "research desk の新しい版があります", body: `${v} をダウンロードできます` });
+  n.on("click", () => void shell.openExternal(RELEASES_URL));
+  n.show();
+}
+
 function buildMenu(): Menu {
   return Menu.buildFromTemplate([
     ...(MAC ? [{ role: "appMenu" as const }] : []),
@@ -178,6 +193,8 @@ function buildMenu(): Menu {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  // Windows の通知に要る（electron-builder.yml の appId と同じ）
+  app.setAppUserModelId("dev.research-desk.app");
   app.on("second-instance", () => origin && openWindow());
   app.on("activate", () => origin && openWindow());
   // 窓を閉じてもアプリは残し、メニューバーだけにする（予定の仕事が続く）
@@ -197,6 +214,10 @@ if (!app.requestSingleInstanceLock()) {
       await startServer();
       startTray();
       if (!hidden) openWindow();
+      if (app.isPackaged) {
+        void lookForUpdate();
+        setInterval(() => void lookForUpdate(), 24 * 60 * 60_000);
+      }
     } catch (e) {
       fail((e as Error).message);
     }
