@@ -1,4 +1,4 @@
-// 和訳・紹介文に使う chat completions の送り先を、モデル名から決める。
+// 和訳に使う chat completions の送り先を、モデル名から決める。
 //
 // - `@cf/` で始まるモデル → Cloudflare Workers AI（OpenAI 互換の /ai/v1/chat/completions）
 //     鍵: CLOUDFLARE_ACCOUNT_ID と CLOUDFLARE_API_TOKEN（Workers AI の権限）

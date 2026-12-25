@@ -2,9 +2,8 @@
 //
 // - データ: 環境変数 FUMIKURA_DATA（無ければリポジトリ直下の data/）
 //     papers/      papers.json・papers.manual.json・dismissed.json など
-//     news/        articles.json・dismissed.json
 //     candidates/  inbox.json（受信箱に入れた候補）・state.json（最後に届けた日）
-//     config/      papers.yaml・guardrails.yaml・jev-labels.yaml・news.yaml・candidates.json
+//     config/      papers.yaml・guardrails.yaml・jev-labels.yaml・candidates.json
 // - 設定: data/config/ に無ければ examples/config/ の雛形を写してから使う（--dry-run のときは写さずに雛形を読む）
 // - .env: 優先順は「プロセスの環境変数 → リポジトリ直下の .env → FUMIKURA_ENV_FILE で指した .env」。
 //   空の値（OPENROUTER_API_KEY= など）は「書いていない」とみなし、後ろのファイルの値を遮らない
@@ -139,7 +138,7 @@ type DemoGlobal = typeof globalThis & { __fumikuraDemo?: boolean; __fumikuraDirL
 
 /**
  * データの置き場所が切り替わったら呼ぶ関数を登録する。読み込んだときにパスを決める
- * モジュール（papers・news の paths.ts）が、見本を開け閉めしたときにパスを引き直すのに使う
+ * モジュール（papers の paths.ts）が、見本を開け閉めしたときにパスを引き直すのに使う
  */
 export function onDataDirChange(fn: () => void): void {
   const g = globalThis as DemoGlobal;
@@ -239,46 +238,11 @@ export function configPath(name: string): string {
     const example = path.join(EXAMPLES_CONFIG_DIR, name);
     if (fs.existsSync(example) && isReadOnlyRun()) return example;
     if (fs.existsSync(example)) {
-      // 雛形から新しく始めるとき（papers.yaml がまだ無い）は、機能の入り切りも新しく始める人の既定にしておく
-      if (name === "papers.yaml") writeNewUserModules();
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.copyFileSync(example, file);
     }
   }
   return file;
-}
-
-// ---- 機能の入り切り（docs/library-design.md §2） ----
-// 核（論文・文献庫・つながり）は常に使う。ニュースと SNS は追加の機能で、切っていれば画面にも仕事にも出さない。
-
-export type Modules = { news: boolean; sns: boolean };
-export const MODULE_IDS = ["news", "sns"] as const;
-/** 新しく始める人は論文だけ */
-export const NEW_USER_MODULES: Modules = { news: false, sns: false };
-const ALL_MODULES: Modules = { news: true, sns: true };
-
-export const modulesFile = () => dataPath("config", "modules.json");
-
-/**
- * どの機能を使うか。modules.json があればそれに従う。
- * 無いときは、papers.yaml があれば今までのデータとして全部入り（今の使い方を変えない）、無ければ新しく始める人の既定
- */
-export function loadModules(): Modules {
-  try {
-    const j = JSON.parse(fs.readFileSync(modulesFile(), "utf8")) as Partial<Modules>;
-    return { news: j.news === true, sns: j.sns === true };
-  } catch {
-    return fs.existsSync(dataPath("config", "papers.yaml")) ? { ...ALL_MODULES } : { ...NEW_USER_MODULES };
-  }
-}
-
-export function saveModules(m: Modules): void {
-  writeFileAtomic(modulesFile(), `${JSON.stringify({ news: !!m.news, sns: !!m.sns }, null, 2)}\n`);
-}
-
-/** 新しく始めるとき、まだ modules.json が無ければ既定を書く */
-export function writeNewUserModules(): void {
-  if (!fs.existsSync(modulesFile()) && !fs.existsSync(dataPath("config", "papers.yaml"))) saveModules(NEW_USER_MODULES);
 }
 
 /**

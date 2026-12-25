@@ -1,11 +1,10 @@
 // 研究テーマの、よく直す項目を画面で読み書きする（docs/gui-design.md §2.3）。
-// 対象：papers.yaml（テーマ・分類・検索語）、news.yaml（Google ニュース・検索語・媒体を絞る語）、sns.yaml（キーワード）、candidates.json（届ける数）。
+// 対象：papers.yaml（テーマ・分類・検索語）、candidates.json（届ける数）。
 // YAML は注釈を保つ yaml パッケージの Document で書き直し、画面に出していない項目には触らない。
 
 import fs from "node:fs";
 import path from "node:path";
 import { configPath, EXAMPLES_CONFIG_DIR, writeFileAtomic } from "@fumikura/shared";
-import { parseConfig as parseSnsConfig } from "@fumikura/sns/config";
 import jsYaml from "js-yaml";
 import YAML, { isMap, isSeq, type Document } from "yaml";
 
@@ -20,18 +19,15 @@ export type CategoryForm = {
   groups: string[][];
 };
 export type PaperQueryForm = { id: string; category: string; openalex: string[]; arxiv: string[] };
-export type NewsQueryForm = { id: string; category: string; ja: string[]; en: string[] };
 /** 論文の収集元（OpenAlex はいつも使う）。分野によって合う収集元が違う */
 export const PAPER_SOURCES = ["arxiv", "pubmed", "crossref", "semanticscholar"] as const;
 export type PaperSourceId = (typeof PAPER_SOURCES)[number];
 export type ThemeForm = {
   papers: { topic: string; categories: CategoryForm[]; queries: PaperQueryForm[]; sources: Record<PaperSourceId, boolean> };
-  news: { googleNews: boolean; queries: NewsQueryForm[]; outletKeywords: { ja: string[]; en: string[] } };
-  sns: { keywords: string[] };
-  candidates: { maxPapers: number; maxNews: number };
+  candidates: { maxPapers: number };
 };
 
-export const THEME_FILES = ["papers.yaml", "news.yaml", "sns.yaml", "candidates.json"] as const;
+export const THEME_FILES = ["papers.yaml", "candidates.json"] as const;
 
 type AnyMap = Record<string, unknown>;
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -51,8 +47,6 @@ function readCandidates(): AnyMap {
 
 export function loadTheme(): ThemeForm {
   const p = obj(readDoc("papers.yaml").toJS());
-  const n = obj(readDoc("news.yaml").toJS());
-  const s = obj(readDoc("sns.yaml").toJS());
   const c = readCandidates();
   return {
     papers: {
@@ -73,15 +67,8 @@ export function loadTheme(): ThemeForm {
         PAPER_SOURCES.map((k) => [k, k === "arxiv" ? obj(obj(p.sources)[k]).enabled !== false : obj(obj(p.sources)[k]).enabled === true]),
       ) as Record<PaperSourceId, boolean>,
     },
-    news: {
-      googleNews: obj(n.google_news).enabled !== false,
-      queries: Object.entries(obj(n.queries)).map(([id, v]) => ({ id, category: String(obj(v).category ?? ""), ja: strs(obj(v).ja), en: strs(obj(v).en) })),
-      outletKeywords: { ja: strs(obj(n.outlet_keywords).ja), en: strs(obj(n.outlet_keywords).en) },
-    },
-    sns: { keywords: strs(s.keywords) },
     candidates: {
       maxPapers: Number(c.max_papers ?? 10),
-      maxNews: Number(c.max_news ?? 10),
     },
   };
 }
@@ -120,13 +107,7 @@ export function normalizeTheme(f: ThemeForm): ThemeForm {
       queries: f.papers.queries.map((q) => ({ ...q, openalex: clean(q.openalex), arxiv: clean(q.arxiv) })),
       sources: Object.fromEntries(PAPER_SOURCES.map((k) => [k, !!f.papers.sources?.[k]])) as Record<PaperSourceId, boolean>,
     },
-    news: {
-      googleNews: !!f.news.googleNews,
-      queries: f.news.queries.map((q) => ({ ...q, ja: clean(q.ja), en: clean(q.en) })),
-      outletKeywords: { ja: clean(f.news.outletKeywords.ja), en: clean(f.news.outletKeywords.en) },
-    },
-    sns: { keywords: clean(f.sns.keywords) },
-    candidates: { maxPapers: Number(f.candidates.maxPapers), maxNews: Number(f.candidates.maxNews) },
+    candidates: { maxPapers: Number(f.candidates.maxPapers) },
   };
 }
 
@@ -145,14 +126,13 @@ function uniqueId(base: string, taken: Set<string>, sep: string): string {
   return id;
 }
 
-/** 新しく足した分類・検索語に名前を付ける（既にある名前は変えない。論文や記事がその名前を持っているため） */
+/** 新しく足した分類・検索語に名前を付ける（既にある名前は変えない。論文がその名前を持っているため） */
 export function assignIds(f: ThemeForm): ThemeForm {
   const cats = new Set(f.papers.categories.map((c) => c.id).filter(Boolean));
   const categories = f.papers.categories.map((c, i) => (c.id ? c : { ...c, id: uniqueId(slug(c.labelEn) || `category-${i + 1}`, cats, "-") }));
   // 検索語の分類は、足したばかりの分類を画面の並び（"#<番号>"）で指すことがある
   const resolve = (cat: string) => (cat.startsWith("#") ? (categories[Number(cat.slice(1))]?.id ?? "") : cat);
   const pq = new Set(f.papers.queries.map((q) => q.id).filter(Boolean));
-  const nq = new Set(f.news.queries.map((q) => q.id).filter(Boolean));
   return {
     ...f,
     papers: {
@@ -161,13 +141,6 @@ export function assignIds(f: ThemeForm): ThemeForm {
       queries: f.papers.queries.map((q) => {
         const category = resolve(q.category);
         return { ...q, category, id: q.id || uniqueId(category.replace(/-/g, "_") || "query", pq, "_") };
-      }),
-    },
-    news: {
-      ...f.news,
-      queries: f.news.queries.map((q) => {
-        const category = resolve(q.category);
-        return { ...q, category, id: q.id || uniqueId(category.replace(/-/g, "_") || "query", nq, "_") };
       }),
     },
   };
@@ -189,13 +162,8 @@ export function validateTheme(f: ThemeForm): string[] {
     if (!q.openalex.length && !q.arxiv.length) errs.push(`論文の検索語 ${i + 1} に、OpenAlex か arXiv の検索語を 1 つ以上書いてください`);
   });
   if (f.papers.queries.length === 0) errs.push("論文の検索語を 1 つ以上作ってください");
-  f.news.queries.forEach((q, i) => {
-    if (!catOk(q.category)) errs.push(`ニュースの検索語 ${i + 1} の分類を選んでください`);
-    if (!q.ja.length && !q.en.length) errs.push(`ニュースの検索語 ${i + 1} に、日本語か英語の検索語を 1 つ以上書いてください`);
-  });
   for (const [label, n] of [
     ["1 回に届ける論文の数", f.candidates.maxPapers],
-    ["1 回に届けるニュースの数", f.candidates.maxNews],
   ] as const) {
     if (!Number.isInteger(n) || n < 0 || n > 50) errs.push(`${label}は 0〜50 にしてください`);
   }
@@ -263,43 +231,19 @@ function applyPapers(doc: Document, f: ThemeForm["papers"]) {
   }
 }
 
-function applyNews(doc: Document, f: ThemeForm["news"]) {
-  doc.setIn(["google_news", "enabled"], f.googleNews);
-  dropMissing(doc, ["queries"], new Set(f.queries.map((q) => q.id)));
-  for (const q of f.queries) {
-    doc.setIn(["queries", q.id, "category"], q.category);
-    for (const k of ["ja", "en"] as const) {
-      if (q[k].length) setList(doc, ["queries", q.id, k], q[k], true);
-      else doc.deleteIn(["queries", q.id, k]);
-    }
-  }
-  reorder(doc, ["queries"], f.queries.map((q) => q.id));
-  setList(doc, ["outlet_keywords", "ja"], f.outletKeywords.ja, true);
-  setList(doc, ["outlet_keywords", "en"], f.outletKeywords.en, true);
-}
-
 /** 書き出す本文を作る（書く前に、読み直せるかを確かめる） */
 export function renderTheme(form: ThemeForm): Record<(typeof THEME_FILES)[number], string> {
   const f = form;
   const papers = readDoc("papers.yaml");
   applyPapers(papers, f.papers);
-  const news = readDoc("news.yaml");
-  applyNews(news, f.news);
-  const sns = readDoc("sns.yaml");
-  setList(sns, ["keywords"], f.sns.keywords);
   const c = readCandidates();
   c.max_papers = f.candidates.maxPapers;
-  c.max_news = f.candidates.maxNews;
   const out = {
     "papers.yaml": papers.toString({ lineWidth: 0 }),
-    "news.yaml": news.toString({ lineWidth: 0 }),
-    "sns.yaml": sns.toString({ lineWidth: 0 }),
     "candidates.json": `${JSON.stringify(c, null, 2)}\n`,
   };
-  // ほかのパッケージと同じ読み方（js-yaml）で読めるか。SNS は設定の確かめも通す
+  // ほかのパッケージと同じ読み方（js-yaml）で読めるか
   jsYaml.load(out["papers.yaml"]);
-  jsYaml.load(out["news.yaml"]);
-  parseSnsConfig(jsYaml.load(out["sns.yaml"]));
   return out;
 }
 

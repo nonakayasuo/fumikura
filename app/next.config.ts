@@ -9,9 +9,7 @@ const nextConfig: NextConfig = {
   // Mac のアプリに入れるとき（desktop/build.ts）だけ、必要なファイルをまとめた形で作る
   output: process.env.FUMIKURA_STANDALONE ? "standalone" : undefined,
   // packages/ の TypeScript をそのまま読み込む（ビルド済みの JS は置いていない）
-  transpilePackages: ["@fumikura/candidates", "@fumikura/jobs", "@fumikura/settings", "@fumikura/shared", "@fumikura/papers", "@fumikura/news", "@fumikura/sns"],
-  // SNS の分析（graphology）はサーバー側だけで使う。束ねずに Node から読む
-  serverExternalPackages: ["graphology", "graphology-communities-louvain", "graphology-metrics"],
+  transpilePackages: ["@fumikura/candidates", "@fumikura/jobs", "@fumikura/settings", "@fumikura/shared", "@fumikura/papers"],
   // データは app/ の外（FUMIKURA_DATA）にあり、Server Component から fs で読む
   outputFileTracingRoot: path.resolve(dirname, ".."),
   // 文献庫の取り込みで RIS・BibTeX のファイルを送る（Zotero の書き出しは 1MB を超えることがある）

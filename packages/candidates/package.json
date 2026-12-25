@@ -10,7 +10,6 @@
     "test": "bun test src"
   },
   "dependencies": {
-    "@fumikura/news": "workspace:*",
     "@fumikura/papers": "workspace:*",
     "@fumikura/shared": "workspace:*"
   },

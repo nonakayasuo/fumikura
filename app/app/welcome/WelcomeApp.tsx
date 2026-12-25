@@ -28,7 +28,7 @@ export function WelcomeApp({ steps, demo }: { steps: WelcomeStep[]; demo: boolea
           <FlaskConical className="size-6 text-accent" aria-hidden />
           <h2 className="mt-2 font-serif text-[1.15rem] font-bold">見本のデータで試す</h2>
           <p className="mt-1 flex-1 text-[0.86rem] leading-[1.75] text-ink2">
-            架空の論文・ニュース・SNS の投稿が入った見本を開きます。鍵も設定もいりません。見本を見ているあいだは、外への問い合わせをせず、自分のデータにも触りません。
+            架空の論文が入った見本を開きます。鍵も設定もいりません。見本を見ているあいだは、外への問い合わせをせず、自分のデータにも触りません。
           </p>
           <div className="mt-4">
             {demo ? (

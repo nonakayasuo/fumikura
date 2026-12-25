@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Source_Serif_4 } from "next/font/google";
 import { CategoryLabelsProvider } from "./CategoryLabels";
 import { loadCategoryInfo } from "./categories";
-import { isDemo, loadModules } from "@fumikura/shared";
+import { isDemo } from "@fumikura/shared";
 import { CommandPalette } from "./command/CommandPalette";
 import { DemoBanner } from "./DemoBanner";
 import { ResearchTabs } from "./ResearchTabs";
@@ -42,10 +42,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="theme-papers min-h-screen bg-bg text-ink">
         <Providers>
           {isDemo() ? <DemoBanner /> : null}
-          <ResearchTabs modules={loadModules()} />
+          <ResearchTabs />
           <CategoryLabelsProvider value={loadCategoryInfo()}>
             {children}
-            <CommandPalette modules={loadModules()} />
+            <CommandPalette />
           </CategoryLabelsProvider>
         </Providers>
       </body>

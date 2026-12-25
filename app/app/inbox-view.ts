@@ -7,8 +7,8 @@ export type { InboxInfo };
 export const NO_INBOX: InboxInfo = { windowDays: 28, until: {} };
 
 /** 候補が外れるまでの日数の一言。受信箱の候補でなければ null */
-export function inboxLeft(info: InboxInfo, kind: "paper" | "news", id: string, now = Date.now()): string | null {
-  const until = info.until[`${kind}:${id}`];
+export function inboxLeft(info: InboxInfo, id: string, now = Date.now()): string | null {
+  const until = info.until[id];
   if (!until) return null;
   const days = Math.ceil((Date.parse(until) - now) / 86400_000);
   return days <= 1 ? "受信箱 今日まで" : `受信箱 あと ${days} 日`;

@@ -1,7 +1,6 @@
 {
-  "_comment": "週 1 回、論文とニュースの候補を画面の受信箱（論文・ニュースの「未処理」）に届ける。adopt_window_days 日のうちに画面で採用・却下しなかった候補は外す。max_* は 1 回に届ける上限（優先度の高い順）。",
+  "_comment": "週 1 回、論文の候補を画面の受信箱（「未処理」）に届ける。adopt_window_days 日のうちに画面で採用・却下しなかった候補は外す。max_papers は 1 回に届ける上限（優先度の高い順）。",
   "max_papers": 10,
-  "max_news": 10,
   "adopt_window_days": 28,
   "min_days_between_runs": 6
 }

@@ -1,4 +1,4 @@
-// 論文とニュースの候補を集め、画面の受信箱（論文・ニュースの「未処理」）に届ける。採用・却下は画面で決める（docs/gui-design.md §2.4）。
+// 論文の候補を集め、画面の受信箱（「未処理」）に届ける。採用・却下は画面で決める（docs/gui-design.md §2.4）。
 //
 //   bun run candidates                # 収集 → 受信箱に入れる → 手元の未処理を外す（週 1 回）
 //   bun run candidates --dry-run      # 何も書き換えず、届ける候補と件数だけ表示（外部の API も呼ばない）
@@ -7,27 +7,25 @@
 //   bun run candidates --clear        # 届けずに、手元の未処理を外すだけ
 //
 // 流れ:
-//   1. 論文とニュースを収集する（papers:collect / news:collect）
-//   2. 未処理（status: new）を優先度順に、論文・ニュースそれぞれ上限まで受信箱に入れる
+//   1. 論文を収集する（papers:collect）
+//   2. 未処理（status: new）を優先度順に、上限まで受信箱に入れる
 //   3. 残りの未処理は手元から外し、dismissed.json に記録して二度と取り込まない
 //      （手で papers.manual.json に入れた論文と、受信箱に入れて adopt_window_days 日以内のものは外さない）
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { configPath, dataPath, loadEnv, loadModules, REPO_ROOT, scriptPath, writeFileAtomic } from "@fumikura/shared";
+import { configPath, dataPath, loadEnv, REPO_ROOT, scriptPath, writeFileAtomic } from "@fumikura/shared";
 import { hasPaperQueries, loadGuardrails, loadConfig as loadPapersConfig } from "@fumikura/papers/config";
 import { byPriority } from "@fumikura/papers/order";
-import { addDismissed as dismissPapers } from "@fumikura/papers/store/dismissed";
+import { addDismissed } from "@fumikura/papers/store/dismissed";
 import { loadPapersFile, paperKey, savePapersFile } from "@fumikura/papers/store/merge";
 import { isBlocklisted } from "@fumikura/papers/validate/preprint";
 import { PAPERS_JSON } from "@fumikura/papers/paths";
-import { addDismissed as dismissNews, articleKey, loadArticlesFile, saveArticlesFile } from "@fumikura/news/store";
-import { ARTICLES_JSON } from "@fumikura/news/paths";
-import { activeRefs, addToInbox, inboxRef, loadInbox, pruneInbox, saveInbox, shouldDrop } from "./inbox.js";
+import { activeKeys, addToInbox, loadInbox, pruneInbox, saveInbox } from "./inbox.js";
 
 const STATE = dataPath("candidates", "state.json");
 
-type Config = { max_papers: number; max_news: number; adopt_window_days: number; min_days_between_runs: number };
+type Config = { max_papers: number; adopt_window_days: number; min_days_between_runs: number };
 /** 最後に届けた日（日本時間の YYYY-MM-DD） */
 type State = { lastRun: string | null };
 
@@ -51,7 +49,6 @@ const SCRIPTS = {
   "papers:collect": { cli: "packages/papers/src/cli.ts", steps: ["collect", "validate", "export"] },
   "papers:export": { cli: "packages/papers/src/cli.ts", steps: ["export"] },
   "papers:network": { cli: "packages/papers/src/cli.ts", steps: ["network"] },
-  "news:collect": { cli: "packages/news/src/cli.ts", steps: ["collect"] },
 };
 
 function run(script: keyof typeof SCRIPTS): boolean {
@@ -69,33 +66,24 @@ function run(script: keyof typeof SCRIPTS): boolean {
 
 // ---------- 2. 手元の未処理を外す ----------
 
-/** 手元の未処理を外す。受信箱に入れて期限の内にある候補は残し、受信箱の記録も片付ける */
-function clearLocal(cfg: Config): { papers: number; news: number } {
+/** 手元の未処理を外す。受信箱に入れて期限の内にある候補は残し、受信箱の記録も片付ける。外した本数を返す */
+function clearLocal(cfg: Config): number {
   const now = new Date();
   const inbox = loadInbox();
-  const active = activeRefs(inbox, cfg.adopt_window_days, now);
+  const active = activeKeys(inbox, cfg.adopt_window_days, now);
   const papersFile = loadPapersFile(PAPERS_JSON);
-  const dropP = papersFile.papers.filter((p) => p.status === "new" && p.source !== "manual" && shouldDrop("paper", paperKey(p), active));
-  const articles = loadArticlesFile().articles;
-  const dropN = articles.filter((a) => a.status === "new" && shouldDrop("news", articleKey(a), active));
+  const drop = papersFile.papers.filter((p) => p.status === "new" && p.source !== "manual" && !active.has(paperKey(p)));
   if (!dryRun) {
-    const stillNew = new Set([
-      ...papersFile.papers.filter((p) => p.status === "new" && !dropP.includes(p)).map((p) => inboxRef("paper", paperKey(p))),
-      ...articles.filter((a) => a.status === "new" && !dropN.includes(a)).map((a) => inboxRef("news", articleKey(a))),
-    ]);
+    const kept = papersFile.papers.filter((p) => !drop.includes(p));
     const before = inbox.entries.length;
-    pruneInbox(inbox, stillNew, cfg.adopt_window_days, now);
+    pruneInbox(inbox, new Set(kept.filter((p) => p.status === "new").map(paperKey)), cfg.adopt_window_days, now);
     if (inbox.entries.length !== before) saveInbox(inbox);
-    if (dropP.length) {
-      dismissPapers(dropP);
-      savePapersFile(PAPERS_JSON, papersFile.papers.filter((p) => !dropP.includes(p)));
-    }
-    if (dropN.length) {
-      dismissNews(dropN);
-      saveArticlesFile(ARTICLES_JSON, articles.filter((a) => !dropN.includes(a)));
+    if (drop.length) {
+      addDismissed(drop);
+      savePapersFile(PAPERS_JSON, kept);
     }
   }
-  return { papers: dropP.length, news: dropN.length };
+  return drop.length;
 }
 
 function main() {
@@ -106,7 +94,7 @@ function main() {
 
   if (clearOnly) {
     const c = clearLocal(cfg);
-    console.log(`${date} 手元の未処理を外した: 論文 ${c.papers} 本・ニュース ${c.news} 本${dryRun ? "（dry-run）" : ""}`);
+    console.log(`${date} 手元の未処理を外した: 論文 ${c} 本${dryRun ? "（dry-run）" : ""}`);
     return;
   }
 
@@ -116,8 +104,6 @@ function main() {
     return;
   }
 
-  // ニュースは追加の機能。切っていれば集めず、候補にもしない（docs/library-design.md §2）
-  const modules = loadModules();
   let collectFailed = false;
   if (!args.has("--no-collect") && !dryRun) {
     // 検索語がまだ無いまま集めると、何も集まらずに失敗したように見えるので、先に言う
@@ -126,30 +112,19 @@ function main() {
       process.exit(1);
     }
     if (!run("papers:collect")) collectFailed = true;
-    if (modules.news && !run("news:collect")) collectFailed = true;
   }
 
   // 受信箱に入っている候補は選び直さない（同じ候補が二度入らないように）
   const inbox = loadInbox();
-  const inInbox = activeRefs(inbox, cfg.adopt_window_days, new Date());
+  const inInbox = activeKeys(inbox, cfg.adopt_window_days, new Date());
   const guard = loadGuardrails();
   const papers = loadPapersFile(PAPERS_JSON)
-    .papers.filter((p) => p.status === "new" && p.source !== "manual" && !isBlocklisted(p, guard) && !inInbox.has(inboxRef("paper", paperKey(p))))
+    .papers.filter((p) => p.status === "new" && p.source !== "manual" && !isBlocklisted(p, guard) && !inInbox.has(paperKey(p)))
     .sort(byPriority)
     .slice(0, cfg.max_papers);
-  const news = (modules.news ? loadArticlesFile().articles : [])
-    .filter((a) => a.status === "new" && !inInbox.has(inboxRef("news", articleKey(a))))
-    .sort((a, b) => (b.priorityScore ?? 0) - (a.priorityScore ?? 0))
-    .slice(0, cfg.max_news);
-
-  addToInbox(
-    inbox,
-    [...papers.map((p) => ({ kind: "paper" as const, key: paperKey(p), id: p.id, title: p.title })), ...news.map((a) => ({ kind: "news" as const, key: articleKey(a), id: a.id, title: a.title }))],
-    new Date(),
-  );
+  addToInbox(inbox, papers.map((p) => ({ key: paperKey(p), id: p.id, title: p.title })), new Date());
   if (!dryRun) saveInbox(inbox);
-  for (const p of papers) console.log(`- [paper] ${p.title}`);
-  for (const a of news) console.log(`- [news] ${a.title}`);
+  for (const p of papers) console.log(`- ${p.title}`);
 
   const cleared = clearLocal(cfg);
   if (!dryRun) {
@@ -157,11 +132,11 @@ function main() {
     run("papers:export");
     run("papers:network");
     // 収集に失敗して何も届けられなかった週は、届け済みにしない（昼・夕方の起動で取り直す）
-    if (collectFailed && papers.length + news.length === 0) console.error("収集に失敗し、届ける候補もなかった。次の起動で取り直す");
+    if (collectFailed && papers.length === 0) console.error("収集に失敗し、届ける候補もなかった。次の起動で取り直す");
     else writeFileAtomic(STATE, `${JSON.stringify({ lastRun: date } satisfies State, null, 2)}\n`);
   }
   console.log(
-    `${date} 受信箱に入れた: 論文 ${papers.length}・ニュース ${news.length}（${cfg.adopt_window_days} 日のうちに画面で採用・却下する） / 手元から外した: 論文 ${cleared.papers}・ニュース ${cleared.news}${dryRun ? "（dry-run）" : ""}`,
+    `${date} 受信箱に入れた: 論文 ${papers.length} 本（${cfg.adopt_window_days} 日のうちに画面で採用・却下する） / 手元から外した: 論文 ${cleared} 本${dryRun ? "（dry-run）" : ""}`,
   );
 }
 

@@ -17,7 +17,7 @@ const DESKTOP = import.meta.dir;
 const ROOT = path.resolve(DESKTOP, "..");
 const DIST = path.join(DESKTOP, "dist");
 const SERVER = path.join(DIST, "server");
-const CLIS = ["packages/jobs/src/run-job", "packages/candidates/src/send", "packages/papers/src/cli", "packages/news/src/cli", "packages/sns/src/cli"];
+const CLIS = ["packages/jobs/src/run-job", "packages/candidates/src/send", "packages/papers/src/cli"];
 
 fs.rmSync(DIST, { recursive: true, force: true });
 

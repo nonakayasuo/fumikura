@@ -1,17 +1,15 @@
 /**
  * 定期実行を macOS の launchd に登録する。
  *
- *   - 毎週の候補送信（bun run candidates）: 日曜 7:30（失敗時のため 12:30・18:30 にも）
- *   - SNS の毎日の保守（bun run sns:maintain）: 毎日 6:45。ニュースの追跡（track.enabled のとき）・削除の確かめ・保持の期限の処理。SNS のデータが無ければ何もしない
+ *   - 毎週の候補の収集（bun run candidates）: 日曜 7:30（失敗時のため 12:30・18:30 にも）
  *
- *   bun run schedule:install                  # 両方を登録
- *   bun run schedule:install --weekday 1      # 候補送信の曜日を変える（0=日 1=月 … 6=土）
- *   bun run schedule:install --only sns-maintain   # 片方だけを登録（もう片方には触らない）
- *   bun run schedule:uninstall                # 両方を外す
+ *   bun run schedule:install                  # 登録
+ *   bun run schedule:install --weekday 1      # 曜日を変える（0=日 1=月 … 6=土）
+ *   bun run schedule:uninstall                # 外す
  *
- * 送信済みかどうかは posted.json の lastRun で判定するので、同じ週に何度起動しても二重には送らない。
+ * 届けたかどうかは candidates/state.json の lastRun で判定するので、同じ週に何度起動しても二重には届けない。
  *
- * どちらも packages/jobs/src/run-job.ts で包んで動かす。画面の「仕事」に結果とログが出て、画面の中の予定と重なっても同時に一つだけ動く。
+ * packages/jobs/src/run-job.ts で包んで動かす。画面の「仕事」に結果とログが出て、画面の中の予定と重なっても同時に一つだけ動く。
  * 画面の中の予定（「仕事」の画面）だけで足りるなら、launchd は入れなくてよい（Windows はそちら）。
  */
 import { execFileSync } from "node:child_process";
@@ -19,7 +17,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { enabledJobs, type JobId } from "../packages/jobs/src/registry.ts";
+import type { JobId } from "../packages/jobs/src/registry.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const uid = process.getuid?.() ?? 501;
@@ -32,11 +30,8 @@ if (!Number.isInteger(WEEKDAY) || WEEKDAY < 0 || WEEKDAY > 6) {
   process.exit(1);
 }
 
-const onlyArg = process.argv.indexOf("--only");
-const ONLY = onlyArg >= 0 ? (process.argv[onlyArg + 1] ?? "") : null;
-
 if (process.platform !== "darwin") {
-  console.error("launchd は macOS だけ。ほかの OS では cron などで `bun run candidates` を週 1 回、`bun run sns:maintain` を毎日呼んでください");
+  console.error("launchd は macOS だけ。ほかの OS では cron などで `bun run candidates` を週 1 回呼んでください");
   process.exit(1);
 }
 
@@ -50,14 +45,6 @@ const JOBS: Job[] = [
     times: [7, 12, 18].map((hour) => ({ weekday: WEEKDAY, hour, minute: 30 })),
     log: path.join(ROOT, "candidates.log"),
     describe: `毎週${WEEKDAY_NAMES[WEEKDAY]}曜 7:30（12:30・18:30 は失敗時の再試行）`,
-  },
-  {
-    id: "sns-maintain",
-    label: "dev.fumikura.sns-maintain",
-    args: [RUN_JOB, "sns-maintain", "--trigger", "launchd"],
-    times: [{ hour: 6, minute: 45 }],
-    log: path.join(ROOT, "sns-maintain.log"),
-    describe: "毎日 6:45（SNS の削除の確かめと保持の期限。データが無ければ何もしない）",
   },
 ];
 
@@ -103,14 +90,7 @@ ${times}
 `;
 }
 
-// 切った機能の仕事（SNS を切っていれば sns-maintain）は登録しない。登録済みなら外す
-if (ONLY !== null && !JOBS.some((j) => j.id === ONLY)) {
-  console.error(`--only は ${JOBS.map((j) => j.id).join("・")} のどれかで指定してください`);
-  process.exit(1);
-}
-const enabled = new Set(enabledJobs().map((j) => j.id));
 for (const job of JOBS) {
-  if (ONLY !== null && job.id !== ONLY) continue;
   // 名前を変える前（research desk）のラベルで登録したものは外す（二重に動かさない）
   const old: Job = { ...job, label: `dev.research-desk.${job.id}` };
   if (fs.existsSync(plistPath(old))) {
@@ -119,11 +99,11 @@ for (const job of JOBS) {
     console.log(`前の名前の登録を外しました: ${plistPath(old)}`);
   }
   const file = plistPath(job);
-  if (process.argv.includes("--uninstall") || !enabled.has(job.id)) {
+  if (process.argv.includes("--uninstall")) {
     bootout(job);
     if (fs.existsSync(file)) {
       fs.unlinkSync(file);
-      console.log(`外しました: ${file}${enabled.has(job.id) ? "" : "（機能を切っているため）"}`);
+      console.log(`外しました: ${file}`);
     }
     continue;
   }

@@ -549,7 +549,7 @@ export function PapersApp({
                   <PaperRow
                     key={p.id}
                     p={p}
-                    inboxLabel={p.status === "new" ? inboxLeft(inbox, "paper", p.id) : null}
+                    inboxLabel={p.status === "new" ? inboxLeft(inbox, p.id) : null}
                     selected={p.id === selectedId}
                     showStatus={tab === "all"}
                     animate={animateRows.current}

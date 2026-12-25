@@ -1,7 +1,7 @@
 /**
  * 見本のデータ（examples/demo/）を作り直す（docs/gui-design.md §2.5）。
- * 論文・ニュース・受信箱・つながりの図・SNS のデータセットと分析を、すべて架空の中身で作る。
- * 実在の論文・記事・投稿・アカウントは使わない（DOI は例示用の 10.5555、URL は example.org）。
+ * 論文・受信箱・つながりの図を、すべて架空の中身で作る。
+ * 実在の論文・著者は使わない（DOI は例示用の 10.5555、URL は example.org）。
  *
  *   bun scripts/make-demo.ts            # examples/demo/ に書く
  *   bun scripts/make-demo.ts <フォルダ>  # 別の場所に書く
@@ -32,20 +32,16 @@ const pick = <T>(xs: T[]): T => xs[Math.floor(rand() * xs.length)];
 
 // ---------- 設定 ----------
 const configDir = path.join(OUT, "config");
-// 雛形（中立）に、書き方の例のテーマ（作者のテーマ：気候変動と偽情報）を重ねる。見本では全部の機能を見せる
+// 雛形（中立）に、書き方の例のテーマ（作者のテーマ：気候変動と偽情報）を重ねる
 fs.cpSync(path.join(ROOT, "examples", "config"), configDir, { recursive: true });
 fs.cpSync(path.join(ROOT, "examples", "themes", "climate-misinformation"), configDir, { recursive: true });
-fs.writeFileSync(path.join(configDir, "modules.json"), `${JSON.stringify({ news: true, sns: true }, null, 2)}\n`);
 
 const { savePapersFile } = await import("../packages/papers/src/store/merge.ts");
 const { PAPERS_JSON, NETWORK_JSON } = await import("../packages/papers/src/paths.ts");
 const { buildGraph, networkTargets } = await import("../packages/papers/src/network/graph.ts");
 const { saveLibrary } = await import("../packages/papers/src/store/collections.ts");
-const { saveArticlesFile } = await import("../packages/news/src/store.ts");
-const { ARTICLES_JSON } = await import("../packages/news/src/paths.ts");
 const { addToInbox, saveInbox } = await import("../packages/candidates/src/inbox.ts");
 const { paperKey } = await import("../packages/papers/src/store/merge.ts");
-const { articleKey } = await import("../packages/news/src/store.ts");
 
 // ---------- 論文 ----------
 type Status = "new" | "queued" | "reviewed" | "rejected";
@@ -163,163 +159,21 @@ const targets = networkTargets(chosen as never, works as never);
 const graph = buildGraph(targets, works as never, rootMeta, { minShared: 2, minRoot: 2 }, DEMO_NOW);
 fs.writeFileSync(NETWORK_JSON, `${JSON.stringify(graph, null, 1)}\n`);
 
-// ---------- ニュース ----------
-const NEWS_SEEDS = [
-  "架空の市、猛暑日の記録を更新　専門家「心が追いつかない」",
-  "例示新聞の調査：気候変動の誤情報、SNS で拡散",
-  "見本の大学が脱炭素の行動変容を研究",
-  "架空の町の洪水、うわさの訂正が遅れた理由",
-  "Example Times: Why climate facts fail to move readers",
-  "Demo Daily: A fictional study of heatwave coverage",
-  "模擬の世論調査、温暖化への関心が二極化",
-  "架空のファクトチェック団体、気候の誤情報を検証",
-  "Example Weekly: Prebunking campaign in an imaginary city",
-  "見本の放送局、天気予報で気候変動を解説",
-  "架空の研究所：共感の壁を越える伝え方",
-  "Demo Post: Agent-based models of rumor spread",
-  "例示の自治体、脱炭素の住民説明会",
-  "架空の SNS で「気候は周期」の投稿が拡散",
-  "Example Review: Climate podcasts and public understanding",
-  "見本の学会、気候コミュニケーションの分科会",
-  "架空の新聞社、気候報道の指針を公表",
-  "Demo Tribune: Comment sections under climate stories",
-];
-const NEWS_STATUS: Status[] = ["new", "queued", "new", "reviewed", "queued", "new", "rejected", "queued", "new", "reviewed"];
-const articles = NEWS_SEEDS.map((title, i) => {
-  const en = /^[A-Z]/.test(title);
-  const status = NEWS_STATUS[i % NEWS_STATUS.length];
-  return {
-    id: `demo-news-${i + 1}`,
-    title,
-    url: `https://example.org/news/${i + 1}`,
-    googleUrl: null,
-    sourceName: en ? pick(["Example Times", "Demo Daily", "Demo Post"]) : pick(["架空新聞", "例示新聞", "見本通信"]),
-    sourceDomain: "example.org",
-    feed: "outlet:demo",
-    lang: en ? ("en" as const) : ("ja" as const),
-    category: i % 3 === 0 ? "css-misinformation" : "climate-media",
-    matchedQueries: [],
-    publishedAt: at(1 + i * 0.7),
-    collectedAt: at(i * 0.7),
-    snippet: "Fumikura の見本のための架空の記事です。実在の報道ではありません。",
-    status,
-    readAt: status === "reviewed" ? at(i * 0.5) : null,
-    memo: status === "reviewed" ? "見本のメモ：記事のどこが研究の問いに関係するか。" : null,
-  };
-});
-saveArticlesFile(ARTICLES_JSON, articles as never);
-
 // ---------- 受信箱 ----------
 const inbox = { schemaVersion: 1 as const, entries: [] };
 addToInbox(
   inbox,
-  [
-    ...papers.filter((p) => p.status === "new").map((p) => ({ kind: "paper" as const, key: paperKey(p as never), id: p.id, title: p.title })),
-    ...articles.filter((a) => a.status === "new").map((a) => ({ kind: "news" as const, key: articleKey(a as never), id: a.id, title: a.title })),
-  ],
+  papers.filter((p) => p.status === "new").map((p) => ({ key: paperKey(p as never), id: p.id, title: p.title })),
   new Date(DEMO_NOW.getTime() - 2 * DAY),
 );
 saveInbox(inbox);
 
-// ---------- SNS ----------
-const { parseConfig } = await import("../packages/sns/src/config.ts");
-const { keywordPlan } = await import("../packages/sns/src/plan.ts");
-const { collect } = await import("../packages/sns/src/collect.ts");
-const { analyzeAndSave } = await import("../packages/sns/src/analysis/store.ts");
-type FetchedPost = import("../packages/sns/src/types.ts").FetchedPost;
-type FetchedEngagement = import("../packages/sns/src/types.ts").FetchedEngagement;
-
-const cfg = parseConfig({});
-const accounts = Array.from({ length: 36 }, (_, i) => ({ id: `did:plc:demo${String(i + 1).padStart(3, "0")}`, handle: `demo-user-${i + 1}.example` }));
-const PHRASES = [
-  "気候変動のニュース、今日も暑い",
-  "脱炭素って結局どういうこと？",
-  "この記事、気候変動の伝え方がわかりやすい",
-  "猛暑と気候変動の関係を調べてみた",
-  "気候変動はデマだという投稿を見たけど、出典がない",
-  "脱炭素の取り組み、地元でも始まった",
-  "ファクトチェックの記事を共有します",
-  "気候変動の話になると、つい他人事に感じてしまう",
-];
-let n = 0;
-const mkPost = (a: (typeof accounts)[number], hoursAgo: number, over: Partial<FetchedPost> = {}): FetchedPost => {
-  n++;
-  return {
-    platform: "bluesky",
-    kind: "post",
-    id: `at://${a.id}/app.bsky.feed.post/demo${n}`,
-    url: `https://example.org/sns/${a.handle}/${n}`,
-    authorId: a.id,
-    authorHandle: a.handle,
-    authorName: null,
-    text: `${pick(PHRASES)}（見本の架空の投稿 ${n}）`,
-    createdAt: new Date(DEMO_NOW.getTime() - hoursAgo * 3600_000).toISOString(),
-    lang: "ja",
-    metrics: { reposts: 0, likes: Math.floor(rand() * 30), replies: 0, quotes: 0, views: null },
-    refs: [],
-    links: [],
-    ...over,
-  };
-};
-// 二つの輪（0〜17 と 18〜35）。輪の中ではよく反応し合い、輪をまたぐ反応は少ない
-const group = (i: number) => (i < 18 ? 0 : 1);
-const seeds = accounts.filter((_, i) => i % 3 === 0).map((a, i) => mkPost(a, 6 + i * 9));
-const expansions = new Map<string, { posts: FetchedPost[]; engagements: FetchedEngagement[] }>();
-for (const s of seeds) {
-  const si = accounts.findIndex((a) => a.id === s.authorId);
-  const posts: FetchedPost[] = [];
-  const engagements: FetchedEngagement[] = [];
-  for (const [j, a] of accounts.entries()) {
-    if (a.id === s.authorId) continue;
-    const same = group(j) === group(si);
-    const r = rand();
-    if (r < (same ? 0.25 : 0.03)) engagements.push({ platform: "bluesky", type: "repost", actorId: a.id, actorHandle: a.handle, targetId: s.id, targetAuthorId: s.authorId, createdAt: null });
-    else if (r < (same ? 0.33 : 0.05)) posts.push(mkPost(a, 3, { refs: [{ type: "reply", targetId: s.id, targetAuthorId: s.authorId }] }));
-    else if (r < (same ? 0.37 : 0.06)) posts.push(mkPost(a, 2, { refs: [{ type: "quote", targetId: s.id, targetAuthorId: s.authorId }] }));
-  }
-  s.metrics.reposts = engagements.length;
-  s.metrics.replies = posts.filter((p) => p.refs[0].type === "reply").length;
-  s.metrics.quotes = posts.filter((p) => p.refs[0].type === "quote").length;
-  expansions.set(s.id, { posts, engagements });
-}
-const adapter = {
-  platform: "bluesky" as const,
-  lookupBatchSize: 25,
-  available: () => ({ ok: true as const }),
-  describe: () => "見本（架空の投稿）",
-  async search(q: { since: string }) {
-    return { posts: seeds, truncated: null, effective: { since: q.since, until: DEMO_NOW.toISOString() } };
-  },
-  async expand(p: FetchedPost) {
-    return { ...(expansions.get(p.id) ?? { posts: [], engagements: [] }), truncated: false };
-  },
-  async lookup(ids: string[]) {
-    return { found: [], missing: [], unknown: ids };
-  },
-};
-const plan = keywordPlan("気候変動", cfg, { now: DEMO_NOW });
-const { dataset } = await collect(plan, cfg, { platforms: ["bluesky"], expandTop: seeds.length, expandLimit: 100, pauseMs: 0, now: () => DEMO_NOW, log: () => {} }, [adapter as never]);
-await analyzeAndSave(dataset.meta.id, DEMO_NOW);
-
 // 保存の時刻も DEMO_NOW にそろえる（作り直しても同じ中身になるように）
-for (const f of [PAPERS_JSON, ARTICLES_JSON]) {
+for (const f of [PAPERS_JSON]) {
   const j = JSON.parse(fs.readFileSync(f, "utf8"));
   j.updatedAt = DEMO_NOW.toISOString();
   fs.writeFileSync(f, `${JSON.stringify(j, null, 2)}\n`);
 }
-// 収集の回の ID（ランダム）も、出てきた順の決まった名前に置き換える
-const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
-const runIds = new Map<string, string>();
-const snsDir = path.join(OUT, "sns", "data", dataset.meta.id);
-const files = ["meta.json", ...fs.readdirSync(snsDir).filter((f) => f !== "meta.json").sort()];
-for (const f of files) {
-  const file = path.join(snsDir, f);
-  const text = fs.readFileSync(file, "utf8").replace(UUID, (u) => {
-    if (!runIds.has(u)) runIds.set(u, `demo-run-${runIds.size + 1}`);
-    return runIds.get(u)!;
-  });
-  fs.writeFileSync(file, text);
-}
 fs.rmSync(process.env.FUMIKURA_SETTINGS!, { force: true });
 console.log(`見本のデータを書きました: ${OUT}`);
-console.log(`  論文 ${papers.length}・記事 ${articles.length}・受信箱 ${inbox.entries.length}・つながり 論文 ${graph.papers.length}／線 ${graph.links.length}・SNS ${dataset.meta.id}（投稿 ${dataset.posts.length}・反応 ${dataset.engagements.length}）`);
+console.log(`  論文 ${papers.length}・受信箱 ${inbox.entries.length}・つながり 論文 ${graph.papers.length}／線 ${graph.links.length}`);

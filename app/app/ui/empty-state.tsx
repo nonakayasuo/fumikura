@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Button } from "./button";
 
-/** 空の論文・ニュースの画面に出すボタン（最初の候補は「仕事」から、試すだけなら見本で） */
+/** 空の論文の画面に出すボタン（最初の候補は「仕事」から、試すだけなら見本で） */
 export function StartActions() {
   return (
     <>

@@ -192,7 +192,7 @@ export function PaperDetail({
   );
 }
 
-/** 論文とニュースの詳細で使う操作のボタン。キーボードの数字を右に添える */
+/** 論文の詳細で使う操作のボタン。キーボードの数字を右に添える */
 export function ActionButton({ a, onClick }: { a: PaperAction; onClick: () => void }) {
   return (
     <Button variant={a.tone} size="lg" className={a.tone === "text" ? "text-[0.84rem]" : undefined} onClick={onClick}>

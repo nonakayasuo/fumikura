@@ -12,7 +12,7 @@ describe(".env の書き直し", () => {
   test("ほかの行とコメントを残して値だけ置き換え、無ければ足す。2 行目以降の同じ鍵は空にする", () => {
     const text = "# 論文\nOPENALEX_API_KEY=\n# 和訳\nOPENROUTER_API_KEY=old\nOPENROUTER_API_KEY=dup\n";
     expect(setEnvLine(text, "OPENROUTER_API_KEY", "sk-new")).toBe("# 論文\nOPENALEX_API_KEY=\n# 和訳\nOPENROUTER_API_KEY=sk-new\nOPENROUTER_API_KEY=\n");
-    expect(setEnvLine(text, "X_BEARER_TOKEN", "t")).toBe(`${text}X_BEARER_TOKEN=t\n`);
+    expect(setEnvLine(text, "NCBI_API_KEY", "t")).toBe(`${text}NCBI_API_KEY=t\n`);
     expect(setEnvLine("# OPENALEX_API_KEY=x\n", "OPENALEX_API_KEY", "k")).toBe("# OPENALEX_API_KEY=x\nOPENALEX_API_KEY=k\n");
     expect(setEnvLine("A=1\nB=2", "A", null)).toBe("A=\nB=2\n");
   });
@@ -52,9 +52,9 @@ describe(".env の書き直し", () => {
     });
 
     test("プロセスの環境変数で決まっている鍵は変えない", () => {
-      process.env.X_BEARER_TOKEN = "from-shell";
-      expect(() => writeEnvKey("X_BEARER_TOKEN", "t")).toThrow("環境変数");
-      delete process.env.X_BEARER_TOKEN;
+      process.env.NCBI_API_KEY = "from-shell";
+      expect(() => writeEnvKey("NCBI_API_KEY", "t")).toThrow("環境変数");
+      delete process.env.NCBI_API_KEY;
     });
   });
 });
@@ -78,10 +78,10 @@ describe("鍵を試す", () => {
     expect((await testService("openrouter", { OPENROUTER_API_KEY: "bad" }, fake(401).f)).message).toContain("鍵が違う");
   });
 
-  test("X は試さない。足りない値は言う", async () => {
+  test("足りない値は言う", async () => {
     const w = fake(200);
-    expect((await testService("x", { X_BEARER_TOKEN: "t" }, w.f)).ok).toBe(false);
-    expect((await testService("bluesky", { BLUESKY_HANDLE: "a.bsky.social" }, w.f)).message).toBe("アプリパスワードが入っていません");
+    expect((await testService("workers-ai", { CLOUDFLARE_ACCOUNT_ID: "a" }, w.f)).message).toBe("API トークン（Workers AI の権限）が入っていません");
+    expect(w.calls).toHaveLength(0);
   });
 
   test("つながらないときは、そう言う", async () => {
@@ -120,7 +120,7 @@ describe("データの置き場所", () => {
 
 describe("研究テーマ", () => {
   beforeAll(() => {
-    for (const n of ["papers.yaml", "news.yaml", "sns.yaml", "candidates.json"]) fs.rmSync(path.join(dataDir(), "config", n), { force: true });
+    for (const n of ["papers.yaml", "candidates.json"]) fs.rmSync(path.join(dataDir(), "config", n), { force: true });
   });
 
   test("雛形（中立）を読める。テーマと検索語は空なので、そのままでは保存できない", () => {
@@ -128,8 +128,6 @@ describe("研究テーマ", () => {
     expect(t.papers.topic).toBe("");
     expect(t.papers.categories.map((c) => c.id)).toEqual(["main"]);
     expect(t.papers.queries).toEqual([{ id: "main", category: "main", openalex: [], arxiv: [] }]);
-    expect(t.news.queries).toEqual([]);
-    expect(t.sns.keywords).toEqual([]);
     expect(t.candidates.maxPapers).toBe(10);
     expect(validateTheme(t)).toEqual(["研究テーマを書いてください", "論文の検索語 1 に、OpenAlex か arXiv の検索語を 1 つ以上書いてください"]);
   });
@@ -142,9 +140,6 @@ describe("研究テーマ", () => {
       ...t.papers.categories.filter((c) => c.id === "main"),
     ];
     t.papers.queries = [{ id: "", category: "#0", openalex: ["cancer screening", " cancer screening ", ""], arxiv: [] }];
-    t.news.queries = [{ id: "", category: "#0", ja: ["がん検診"], en: [] }];
-    t.news.googleNews = false;
-    t.sns.keywords = ["がん検診"];
     t.candidates.maxPapers = 7;
     const r = saveTheme(t);
     expect(r.ok).toBe(true);
@@ -154,10 +149,6 @@ describe("研究テーマ", () => {
     expect(papers).toContain("main:\n    label: メイン");
     expect(papers).toContain("per_query: 40"); // sources は触らない
     expect(papers).toContain("oncology:\n    openalex:\n      - cancer screening\n    category: oncology");
-    const news = fs.readFileSync(configPath("news.yaml"), "utf8");
-    expect(news).toContain("google_news:\n  enabled: false");
-    expect(news).toContain("outlets:"); // 媒体は触らない
-    expect(news).toContain("ja: [ がん検診 ]");
     const c = JSON.parse(fs.readFileSync(configPath("candidates.json"), "utf8"));
     expect(Object.keys(c)[0]).toBe("_comment");
     expect(c.max_papers).toBe(7);
@@ -184,10 +175,10 @@ describe("研究テーマ", () => {
     const t = loadTheme();
     t.papers.topic = " ";
     t.papers.queries[0].category = "no-such";
-    t.candidates.maxNews = 99;
+    t.candidates.maxPapers = 99;
     const r = saveTheme(t);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors).toEqual(["研究テーマを書いてください", "論文の検索語 1 の分類を選んでください", "1 回に届けるニュースの数は 0〜50 にしてください"]);
+    if (!r.ok) expect(r.errors).toEqual(["研究テーマを書いてください", "論文の検索語 1 の分類を選んでください", "1 回に届ける論文の数は 0〜50 にしてください"]);
     expect(fs.readFileSync(configPath("papers.yaml"), "utf8")).toBe(before);
   });
 

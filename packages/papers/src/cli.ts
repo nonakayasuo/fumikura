@@ -231,7 +231,7 @@ async function runCollect(): Promise<void> {
     console.warn(`[collect] 取得できなかったクエリ ${failures.length} 件:`);
     for (const f of failures) console.warn(`  - ${f}`);
   }
-  // 全部のクエリが失敗したときは「0 件だった」と区別できるよう失敗で終える（候補送信が再試行できるように）
+  // 全部のクエリが失敗したときは「0 件だった」と区別できるよう失敗で終える（候補の仕事がやり直せるように）
   if (attempts > 0 && failures.length === attempts) {
     console.error("[collect] すべてのクエリで取得に失敗しました");
     process.exit(1);

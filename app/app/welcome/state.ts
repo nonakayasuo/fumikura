@@ -13,7 +13,7 @@ import { dataDir, dataDirSource, dataPath, isDemo, loadAppSettings } from "@fumi
 /** まだ何も集めていなくて、案内も済ませていなければ、案内を出す */
 export function needsWelcome(): boolean {
   if (isDemo() || loadAppSettings().welcomed) return false;
-  return !fs.existsSync(dataPath("papers", "papers.json")) && !fs.existsSync(dataPath("news", "articles.json"));
+  return !fs.existsSync(dataPath("papers", "papers.json"));
 }
 
 /** ホームの下なら ~/… と短く見せる */
