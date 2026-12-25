@@ -4,8 +4,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { configPath, EXAMPLES_CONFIG_DIR, writeFileAtomic } from "@research-desk/shared";
-import { parseConfig as parseSnsConfig } from "@research-desk/sns/config";
+import { configPath, EXAMPLES_CONFIG_DIR, writeFileAtomic } from "@fumikura/shared";
+import { parseConfig as parseSnsConfig } from "@fumikura/sns/config";
 import jsYaml from "js-yaml";
 import YAML, { isMap, isSeq, type Document } from "yaml";
 

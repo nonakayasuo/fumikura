@@ -6,7 +6,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { dataPath, EXAMPLES_CONFIG_DIR, writeNewUserModules } from "@research-desk/shared";
+import { dataPath, EXAMPLES_CONFIG_DIR, writeNewUserModules } from "@fumikura/shared";
 
 function copyMissing(from: string, to: string): void {
   fs.mkdirSync(to, { recursive: true });

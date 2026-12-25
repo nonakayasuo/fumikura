@@ -10,7 +10,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { REPO_ROOT, scriptPath } from "@research-desk/shared";
+import { REPO_ROOT, scriptPath } from "@fumikura/shared";
 import { explainFailure, explainSuccess } from "./explain.js";
 import { jobDef, type JobDef } from "./registry.js";
 import { isRunning, logsDir, pruneLogs, putRecord, settleInterrupted, updateState, type RunRecord, type Trigger } from "./state.js";

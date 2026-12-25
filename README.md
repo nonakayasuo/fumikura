@@ -1,8 +1,8 @@
-# research desk
+# Fumikura
 
-[![CI](https://github.com/nonakayasuo/research-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/nonakayasuo/research-desk/actions/workflows/ci.yml)
+[![CI](https://github.com/nonakayasuo/fumikura/actions/workflows/ci.yml/badge.svg)](https://github.com/nonakayasuo/fumikura/actions/workflows/ci.yml)
 
-研究テーマに合う論文を集め、候補を画面の受信箱（または Discord）に届け、選んだものだけを文献庫に溜めて、論文どうしのつながりを分析する道具。分野は問いません。
+Fumikura（ふみくら・文庫）は、書物を納める蔵の古い呼び名です。研究テーマに合う論文を集め、候補を画面の受信箱（または Discord）に届け、選んだものだけを文献庫に溜めて、論文どうしのつながりを分析する道具。分野は問いません。
 A small research inbox for any field: collect papers (OpenAlex, arXiv, PubMed, Crossref, Semantic Scholar), pick what to read, keep a library, and map how papers connect. News and social media analysis are optional modules.
 
 | いつでも使う（核） | 研究に合わせて足す（設定 → 機能） |
@@ -56,11 +56,11 @@ A small research inbox for any field: collect papers (OpenAlex, arXiv, PubMed, C
 
 ```bash
 bun install
-bun run desktop:build   # desktop/release/mac-arm64/Research Desk.app ができる
+bun run desktop:build   # desktop/release/mac-arm64/Fumikura.app ができる
 bun run desktop:open
 ```
 
-「アプリケーション」に入れて使えます。データの既定は「書類」の `Research Desk`、鍵は `~/.research-desk/.env` で、リポジトリの `.env` は読みません。今までのデータを使うなら、アプリの「設定 → データの置き場所」で選んで開き直し、鍵は「設定 → 鍵」で入れ直します。
+「アプリケーション」に入れて使えます。データの既定は「書類」の `Fumikura`、鍵は `~/.fumikura/.env` で、リポジトリの `.env` は読みません。今までのデータを使うなら、アプリの「設定 → データの置き場所」で選んで開き直し、鍵は「設定 → 鍵」で入れ直します。
 
 | 設定ファイル | 中身 |
 | --- | --- |
@@ -86,12 +86,14 @@ bun run desktop:open
 既定はリポジトリ直下の `data/`（git 管理外）。別の場所（自分のノートのリポジトリなど）に置くなら `.env` に書きます。
 
 ```
-RESEARCH_DESK_DATA=~/my-notes/research
-RESEARCH_DESK_ENV_FILE=~/my-notes/.env   # 鍵を別の .env にまとめているとき（任意）
+FUMIKURA_DATA=~/my-notes/research
+FUMIKURA_ENV_FILE=~/my-notes/.env   # 鍵を別の .env にまとめているとき（任意）
 ```
 
+2026-12-25 までの名前は research desk でした。前の変数名（`RESEARCH_DESK_DATA` など）を書いた `.env` もそのまま読みます。launchd に登録していた人は、`bun run schedule:install` をやり直すと新しい名前に入れ替わります。
+
 ```
-$RESEARCH_DESK_DATA/
+$FUMIKURA_DATA/
   papers/      papers.json（本体）・papers.manual.json（手で足す論文）・library.json（コレクション・タグ・結び付けた PDF の場所）・dismissed.json・bibliography.md・network.json（つながりの図）など
   news/        articles.json・dismissed.json
   candidates/  posted.json（Discord に送った候補の記録）
@@ -99,7 +101,7 @@ $RESEARCH_DESK_DATA/
   config/      上の設定ファイル
 ```
 
-`sns/` には第三者の投稿が入ります。既定の `data/` は git に入りませんが、`RESEARCH_DESK_DATA` を自分のノートのリポジトリなどに向けるときは、そちらの `.gitignore` に `sns/` を足してください（`bun run sns:check` が確かめる）。
+`sns/` には第三者の投稿が入ります。既定の `data/` は git に入りませんが、`FUMIKURA_DATA` を自分のノートのリポジトリなどに向けるときは、そちらの `.gitignore` に `sns/` を足してください（`bun run sns:check` が確かめる）。
 
 ## 鍵（`.env`）
 

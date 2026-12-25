@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Dialog, VisuallyHidden } from "radix-ui";
-import type { Modules } from "@research-desk/shared";
+import type { Modules } from "@fumikura/shared";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useCategoryLabel, useCategoryOrder } from "../CategoryLabels";

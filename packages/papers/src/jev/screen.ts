@@ -9,10 +9,10 @@ import path from "node:path";
 import { PAPERS_DIR } from "../paths.js";
 import type { Paper } from "../types.js";
 import { loadRejected, type RejectedPaper } from "../store/rejected.js";
-import { DEFAULT_MODEL, decide, type JevResponse } from "@research-desk/jev/client";
+import { DEFAULT_MODEL, decide, type JevResponse } from "@fumikura/jev/client";
 import { loadRootEnv } from "../env.js";
 import { jevQuestions, buildState, loadLabelOverrides, questionsHash, renderCoverageSection } from "./compare.js";
-import { binaryMetrics, rocAuc } from "@research-desk/jev/metrics";
+import { binaryMetrics, rocAuc } from "@fumikura/jev/metrics";
 
 export const JEV_SCREEN_JSON = path.join(PAPERS_DIR, "jev-screen.json");
 export const JEV_SCREEN_REPORT_MD = path.join(PAPERS_DIR, "jev-screen-report.md");

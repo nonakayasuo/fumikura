@@ -4,6 +4,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-process.env.RESEARCH_DESK_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "research-desk-test-"));
+process.env.FUMIKURA_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "fumikura-test-"));
 // 画面の設定（データの置き場所など）も、ホームの本物ではなく一時フォルダのものを読む
-process.env.RESEARCH_DESK_SETTINGS = path.join(process.env.RESEARCH_DESK_DATA, "app-settings.json");
+process.env.FUMIKURA_SETTINGS = path.join(process.env.FUMIKURA_DATA, "app-settings.json");

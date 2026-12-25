@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import path from "node:path";
-import { REPO_ROOT } from "@research-desk/shared";
+import { REPO_ROOT } from "@fumikura/shared";
 import { loadConfig } from "./config.js";
 import { containsTerm, learnedTerms, rankArticles, scoreArticle } from "./rank.js";
 import type { NewsArticle } from "./types.js";

@@ -3,7 +3,7 @@
 // 論文が手元から外れても、ここの記録は残す（同じ論文をまた入れたら元に戻る）
 
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import { LIBRARY_JSON } from "../paths.js";
 
 export type Collection = { id: string; name: string };

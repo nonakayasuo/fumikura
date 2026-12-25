@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
-import type { NewsArticle } from "@research-desk/news/types";
+import type { NewsArticle } from "@fumikura/news/types";
 import type { Adapter } from "../adapters/types.js";
 import { parseConfig, type SnsConfig } from "../config.js";
 import { BudgetError, HttpError } from "../http.js";

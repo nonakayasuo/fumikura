@@ -1,5 +1,5 @@
-import type { PaperView } from "@research-desk/papers/store/inbox";
-import type { VenueTier } from "@research-desk/papers/validate/venue-tier";
+import type { PaperView } from "@fumikura/papers/store/inbox";
+import type { VenueTier } from "@fumikura/papers/validate/venue-tier";
 import { loadCategoryInfo } from "../../categories";
 
 export type CardLang = "ja" | "en";
@@ -116,7 +116,7 @@ export function cardContent(p: PaperView, lang: CardLang): CardContent {
         { label: "優先度", value: p.priorityScore != null ? String(p.priorityScore) : "—" },
       ],
       footerLeft: [authorsLine(p.authors, 70), host].filter(Boolean).join(" ・ "),
-      footerRight: "research desk",
+      footerRight: "Fumikura",
     };
   }
 
@@ -142,7 +142,7 @@ export function cardContent(p: PaperView, lang: CardLang): CardContent {
       { label: "Priority", value: p.priorityScore != null ? String(p.priorityScore) : "—" },
     ],
     footerLeft: [authorsLine(p.authors, 80), host].filter(Boolean).join(" · "),
-    footerRight: "research desk",
+    footerRight: "Fumikura",
   };
 }
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import { dataPath } from "@research-desk/shared";
+import { dataPath } from "@fumikura/shared";
 import yaml from "js-yaml";
 import { parseConfig } from "../config.js";
 import { forget } from "../lifecycle/forget.js";

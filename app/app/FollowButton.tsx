@@ -1,6 +1,6 @@
 "use client";
 
-import type { FollowTarget } from "@research-desk/papers/discover/follow";
+import type { FollowTarget } from "@fumikura/papers/discover/follow";
 import { BellPlus, BookOpen, Check, User } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useState } from "react";

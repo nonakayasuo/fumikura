@@ -1,5 +1,5 @@
 # SNS の投稿の収集（bun run sns:*）の設定。設計は docs/sns-design.md。
-# 集めた投稿は $RESEARCH_DESK_DATA/sns/ に置く（第三者の投稿を含むので、git に入れない・外に出さない）。
+# 集めた投稿は $FUMIKURA_DATA/sns/ に置く（第三者の投稿を含むので、git に入れない・外に出さない）。
 platforms:
   bluesky:
     enabled: true

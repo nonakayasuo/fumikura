@@ -2,9 +2,9 @@
  * 論文アプリの表示用の定数と、タブの判定。
  * サーバ（page.tsx）とクライアントの両方から読むので "use client" を付けない。
  */
-import type { PaperStatus } from "@research-desk/papers/types";
-import type { PaperView } from "@research-desk/papers/store/inbox";
-import type { VenueTier } from "@research-desk/papers/validate/venue-tier";
+import type { PaperStatus } from "@fumikura/papers/types";
+import type { PaperView } from "@fumikura/papers/store/inbox";
+import type { VenueTier } from "@fumikura/papers/validate/venue-tier";
 
 export type Tab = "new" | "check" | "queued" | "reviewed" | "rejected" | "all";
 

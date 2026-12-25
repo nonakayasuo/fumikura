@@ -1,5 +1,5 @@
 {
-  "name": "@research-desk/news",
+  "name": "@fumikura/news",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "commander": "^13.1.0",
     "js-yaml": "^4.1.0",
     "fast-xml-parser": "^5.11.1",
-    "@research-desk/shared": "workspace:*"
+    "@fumikura/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",

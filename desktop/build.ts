@@ -22,7 +22,7 @@ const CLIS = ["packages/jobs/src/run-job", "packages/candidates/src/send", "pack
 fs.rmSync(DIST, { recursive: true, force: true });
 
 // 組み立てのあいだに自分のデータを読み書きしないよう、空の置き場所を渡す
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "research-desk-build-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fumikura-build-"));
 // Next.js は os.homedir() を見つけると、使うファイルを探してホームの中まで読む。Windows では読めないフォルダに当たって止まるので、空のホームを渡す
 // （Mac では、HOME を変えると版の管理ツール経由の node が動かなくなるので変えない）
 const home = path.join(tmp, "home");
@@ -33,7 +33,7 @@ try {
   const r = spawnSync(process.execPath, ["run", "build"], {
     cwd: path.join(ROOT, "app"),
     stdio: "inherit",
-    env: { ...process.env, NODE_ENV: "production", ...(process.platform === "win32" ? { USERPROFILE: home } : {}), RESEARCH_DESK_STANDALONE: "1", RESEARCH_DESK_DATA: path.join(tmp, "data"), RESEARCH_DESK_SETTINGS: path.join(tmp, "settings.json"), NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, NODE_ENV: "production", ...(process.platform === "win32" ? { USERPROFILE: home } : {}), FUMIKURA_STANDALONE: "1", FUMIKURA_DATA: path.join(tmp, "data"), FUMIKURA_SETTINGS: path.join(tmp, "settings.json"), NEXT_TELEMETRY_DISABLED: "1" },
   });
   if (r.status !== 0) process.exit(r.status ?? 1);
 } finally {
@@ -73,7 +73,7 @@ for (const f of ["trayTemplate.png", "trayTemplate@2x.png", "tray-win.png"]) fs.
 // 要らないもの：束ねたワークスペースへのリンクと、画像の縮小（next/image を使っていない。パソコンの種類ごとの部品なので入れると大きい）
 for (const f of fs.readdirSync(SERVER, { recursive: true, withFileTypes: true })) {
   if (path.basename(f.parentPath) !== "node_modules") continue;
-  if (["@research-desk", "@img", "sharp"].includes(f.name)) fs.rmSync(path.join(f.parentPath, f.name), { recursive: true, force: true });
+  if (["@fumikura", "@img", "sharp"].includes(f.name)) fs.rmSync(path.join(f.parentPath, f.name), { recursive: true, force: true });
 }
 
 // 鍵が紛れ込んでいないか、切れたリンクが無いかを最後に確かめる

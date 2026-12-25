@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import yaml from "js-yaml";
-import { configPath } from "@research-desk/shared";
+import { configPath } from "@fumikura/shared";
 import { METRIC_NAMES } from "./analysis/metrics.js";
 import { PLATFORMS, type Platform } from "./types.js";
 

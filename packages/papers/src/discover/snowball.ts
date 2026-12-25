@@ -3,7 +3,7 @@
 // 選んだ論文は文献庫に入れる（取り込みと同じ。手で足した論文として「採用」に入り、起点と同じコレクションに入る）
 
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import { loadConfig } from "../config.js";
 import { normalizeTitle, scoreRelevance } from "../filter/relevance.js";
 import { addToLibrary, type ImportResult } from "../import/library.js";

@@ -33,7 +33,7 @@ export function toGraphML({ papers, links, clusterOf, categoryLabel = (c) => c }
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
     ...keys.map(([id, name, f, t]) => `  <key id="${id}" for="${f}" attr.name="${name}" attr.type="${t}"/>`),
-    '  <graph id="research-desk" edgedefault="undirected">',
+    '  <graph id="fumikura" edgedefault="undirected">',
   ];
   const d = (k: string, v: string | number | null | undefined) => (v == null || v === "" ? "" : `<data key="${k}">${xml(String(v))}</data>`);
   for (const p of papers) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CollectorSettings } from "@research-desk/papers/store/inbox";
+import type { CollectorSettings } from "@fumikura/papers/store/inbox";
 import { previewPriorityAction, saveSettingsAction } from "./actions";
 import { Button } from "./ui/button";
 import { Modal } from "./ui/dialog";

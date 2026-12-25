@@ -1,8 +1,8 @@
-// 要旨の日本語訳を作らせる。送り先はモデル名で決まる（@research-desk/shared/llm）:
+// 要旨の日本語訳を作らせる。送り先はモデル名で決まる（@fumikura/shared/llm）:
 // `@cf/…` は Cloudflare Workers AI、それ以外（anthropic/… など）は OpenRouter。
 // jev/client.ts が判断専用モデルの Decisions API を叩くのに対し、こちらは通常の chat completions を使う。
 
-import { chatEndpoint, DEFAULT_CHAT_MODEL, type ChatEndpoint } from "@research-desk/shared/llm";
+import { chatEndpoint, DEFAULT_CHAT_MODEL, type ChatEndpoint } from "@fumikura/shared/llm";
 
 /**
  * 要旨の翻訳は定型作業なので、速くて安いモデルを既定にする。config.yaml の translate.model で変更できる。

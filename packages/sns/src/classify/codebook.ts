@@ -4,8 +4,8 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { JevQuestion } from "@research-desk/jev/client";
-import { dataPath, EXAMPLES_CONFIG_DIR } from "@research-desk/shared";
+import type { JevQuestion } from "@fumikura/jev/client";
+import { dataPath, EXAMPLES_CONFIG_DIR } from "@fumikura/shared";
 import yaml from "js-yaml";
 import { optionIds, type Codebook } from "./logic.js";
 

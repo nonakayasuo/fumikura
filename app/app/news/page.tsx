@@ -1,5 +1,5 @@
-import { loadModules } from "@research-desk/shared";
-import { articleDatasets } from "@research-desk/sns/view";
+import { loadModules } from "@fumikura/shared";
+import { articleDatasets } from "@fumikura/sns/view";
 import { loadInboxInfo } from "../inbox-server";
 import { redirect } from "next/navigation";
 import { needsWelcome } from "../welcome/state";

@@ -20,8 +20,8 @@ const at = (daysAgo: number, hours = 0) => new Date(DEMO_NOW.getTime() - daysAgo
 // 書く先をデータの置き場所にしてから、各パッケージを読み込む（パスは読み込んだときに決まる）
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-process.env.RESEARCH_DESK_DATA = OUT;
-process.env.RESEARCH_DESK_SETTINGS = path.join(OUT, ".unused-settings.json");
+process.env.FUMIKURA_DATA = OUT;
+process.env.FUMIKURA_SETTINGS = path.join(OUT, ".unused-settings.json");
 
 let seed = 20261201;
 const rand = () => {
@@ -100,8 +100,8 @@ const papers = PAPER_SEEDS.map((s, i) => {
     authors: authors.join(", "),
     url: `https://example.org/papers/${i + 1}`,
     doi: `10.5555/demo.${i + 1}`,
-    abstract: `This is a fictional abstract written for the research desk demo. It describes "${s.title}" so that every screen has something to show. No real study, author, or result is implied.`,
-    abstractJa: `research desk の見本のために書いた架空の要旨です。「${s.ja}」という設定で、画面を埋めるためだけに置いています。実在の研究・著者・結果ではありません。`,
+    abstract: `This is a fictional abstract written for the Fumikura demo. It describes "${s.title}" so that every screen has something to show. No real study, author, or result is implied.`,
+    abstractJa: `Fumikura の見本のために書いた架空の要旨です。「${s.ja}」という設定で、画面を埋めるためだけに置いています。実在の研究・著者・結果ではありません。`,
     source: "openalex" as const,
     status,
     readAt: status === "reviewed" ? at(3 + i) : null,
@@ -204,7 +204,7 @@ const articles = NEWS_SEEDS.map((title, i) => {
     matchedQueries: [],
     publishedAt: at(1 + i * 0.7),
     collectedAt: at(i * 0.7),
-    snippet: "research desk の見本のための架空の記事です。実在の報道ではありません。",
+    snippet: "Fumikura の見本のための架空の記事です。実在の報道ではありません。",
     status,
     readAt: status === "reviewed" ? at(i * 0.5) : null,
     memo: status === "reviewed" ? "見本のメモ：記事のどこが研究の問いに関係するか。" : null,
@@ -323,6 +323,6 @@ for (const f of files) {
   });
   fs.writeFileSync(file, text);
 }
-fs.rmSync(process.env.RESEARCH_DESK_SETTINGS!, { force: true });
+fs.rmSync(process.env.FUMIKURA_SETTINGS!, { force: true });
 console.log(`見本のデータを書きました: ${OUT}`);
 console.log(`  論文 ${papers.length}・記事 ${articles.length}・受信箱 ${inbox.entries.length}・つながり 論文 ${graph.papers.length}／線 ${graph.links.length}・SNS ${dataset.meta.id}（投稿 ${dataset.posts.length}・反応 ${dataset.engagements.length}）`);

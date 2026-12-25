@@ -5,10 +5,10 @@
 // キーボード: 数字（はい／いいえは y・n も）で今の問いに答え、全部そろうと保存して次へ進む。← → で前後へ。
 // 下書きがある投稿は答えが埋まった状態で開く。↑ ↓ で問いを選んで直し、Enter で確定する（下書きのまま自動では保存しない）
 
-import type { CodebookQuestion } from "@research-desk/sns/classify/logic";
-import { applyAnswer } from "@research-desk/sns/classify/logic";
-import type { StaleReason } from "@research-desk/sns/classify/store";
-import type { LabelItemState, LabelView } from "@research-desk/sns/classify/view";
+import type { CodebookQuestion } from "@fumikura/sns/classify/logic";
+import { applyAnswer } from "@fumikura/sns/classify/logic";
+import type { StaleReason } from "@fumikura/sns/classify/store";
+import type { LabelItemState, LabelView } from "@fumikura/sns/classify/view";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { saveLabelAction } from "./actions";

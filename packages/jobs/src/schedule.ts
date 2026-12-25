@@ -2,7 +2,7 @@
 // 予定のファイルが無ければ、どの仕事も予定では動かさない（launchd で動かしている人の使い方を変えない）。
 
 import fs from "node:fs";
-import { dataPath, writeFileAtomic } from "@research-desk/shared";
+import { dataPath, writeFileAtomic } from "@fumikura/shared";
 import { JOBS, type JobDef, type JobId, type ScheduleTime } from "./registry.js";
 import type { JobState } from "./state.js";
 

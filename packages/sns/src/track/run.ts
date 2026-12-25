@@ -3,7 +3,7 @@
 // 通信はロックの外、待ち行列の読み書きはロックの中。1 記事ごとに結果を書くので、途中で止まっても進んだ分は残る
 
 import { randomUUID } from "node:crypto";
-import type { NewsArticle } from "@research-desk/news/types";
+import type { NewsArticle } from "@fumikura/news/types";
 import type { Adapter } from "../adapters/types.js";
 import { collect } from "../collect.js";
 import type { SnsConfig } from "../config.js";

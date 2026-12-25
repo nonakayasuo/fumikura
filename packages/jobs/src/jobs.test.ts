@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import { configPath, saveModules } from "@research-desk/shared";
+import { configPath, saveModules } from "@fumikura/shared";
 import { explainFailure, explainSuccess } from "./explain.js";
 import { plistRunsHere, startJob, tick } from "./launch.js";
 import { enabledJobs, jobDef, type JobDef } from "./registry.js";
@@ -141,13 +141,13 @@ describe("結果の一言", () => {
 describe("launchd の登録", () => {
   const plist = (file: string) => `<?xml version="1.0"?><plist><dict><key>ProgramArguments</key><array><string>/usr/bin/caffeinate</string><string>/opt/bun</string><string>${file}</string><string>candidates</string></array></dict></plist>`;
   test("このフォルダの run-job.ts を動かす plist だけを数える", () => {
-    expect(plistRunsHere(plist("/home/a/research-desk/packages/jobs/src/run-job.ts"), "/home/a/research-desk")).toBe(true);
-    // 別のフォルダに置いた research desk（名前の頭が同じものも）
-    expect(plistRunsHere(plist("/home/a/research-desk-old/packages/jobs/src/run-job.ts"), "/home/a/research-desk")).toBe(false);
-    expect(plistRunsHere(plist("/home/b/research-desk/packages/jobs/src/run-job.ts"), "/home/a/research-desk")).toBe(false);
+    expect(plistRunsHere(plist("/home/a/fumikura/packages/jobs/src/run-job.ts"), "/home/a/fumikura")).toBe(true);
+    // 別のフォルダに置いた Fumikura（名前の頭が同じものも）
+    expect(plistRunsHere(plist("/home/a/fumikura-old/packages/jobs/src/run-job.ts"), "/home/a/fumikura")).toBe(false);
+    expect(plistRunsHere(plist("/home/b/fumikura/packages/jobs/src/run-job.ts"), "/home/a/fumikura")).toBe(false);
   });
   test("パスの & は XML の書き方（&amp;）で比べる", () => {
-    expect(plistRunsHere(plist("/home/a/R&amp;D/research-desk/packages/jobs/src/run-job.ts"), "/home/a/R&D/research-desk")).toBe(true);
+    expect(plistRunsHere(plist("/home/a/R&amp;D/fumikura/packages/jobs/src/run-job.ts"), "/home/a/R&D/fumikura")).toBe(true);
   });
 });
 

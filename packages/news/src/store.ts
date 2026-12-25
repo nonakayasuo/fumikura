@@ -3,7 +3,7 @@
 
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import type { ArticlesFile, NewsArticle, NewsStatus } from "./types.js";
 import { ARTICLES_JSON, DISMISSED_JSON } from "./paths.js";
 import { normalizeUrl } from "./rss.js";

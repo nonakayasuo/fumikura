@@ -1,5 +1,5 @@
 /** ニュース画面のタブ。サーバ（page.tsx）とクライアントの両方から読むので "use client" を付けない */
-import type { NewsStatus } from "@research-desk/news/types";
+import type { NewsStatus } from "@fumikura/news/types";
 
 export type NewsTab = NewsStatus | "all";
 

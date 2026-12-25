@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { PaperStatus } from "@research-desk/papers/types";
-import type { PaperView } from "@research-desk/papers/store/inbox";
+import type { PaperStatus } from "@fumikura/papers/types";
+import type { PaperView } from "@fumikura/papers/store/inbox";
 import { PaperCardButton } from "./PaperCardButton";
 import { useCategoryLabel } from "./CategoryLabels";
 import { BADGE, FLAG_INFO, STATUS_LABEL, TIER_CLS, countryNames } from "./paper-view";

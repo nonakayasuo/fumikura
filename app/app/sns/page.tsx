@@ -1,4 +1,4 @@
-import { listDatasetsForView } from "@research-desk/sns/view";
+import { listDatasetsForView } from "@fumikura/sns/view";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";

@@ -7,7 +7,7 @@ export async function fetchWithRetry(url: string, init: RequestInit = {}, opts: 
   let wait = opts.waitMs ?? 2000;
   let last: Response | null = null;
   for (let i = 0; i < tries; i++) {
-    const res = await fetch(url, { ...init, headers: { "User-Agent": "research-desk (https://github.com/nonakayasuo/research-desk)", ...(init.headers ?? {}) } });
+    const res = await fetch(url, { ...init, headers: { "User-Agent": "fumikura (https://github.com/nonakayasuo/fumikura)", ...(init.headers ?? {}) } });
     if (res.status !== 429 && res.status !== 503) return res;
     last = res;
     // Retry-After（秒）があれば従う

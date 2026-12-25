@@ -1,5 +1,5 @@
-import { articlesToExport, newsCsv } from "@research-desk/news/export";
-import { loadArticlesFile } from "@research-desk/news/store";
+import { articlesToExport, newsCsv } from "@fumikura/news/export";
+import { loadArticlesFile } from "@fumikura/news/store";
 import { loadCategoryInfo } from "../../categories";
 import { download, scopeOf, stamp } from "../download";
 
@@ -10,5 +10,5 @@ export function GET(req: Request): Response {
   const scope = scopeOf(req);
   const articles = articlesToExport(loadArticlesFile().articles, scope);
   const { labels } = loadCategoryInfo();
-  return download(newsCsv(articles, (id) => labels[id] ?? id), `research-desk-news-${scope}-${stamp()}.csv`, "text/csv; charset=utf-8");
+  return download(newsCsv(articles, (id) => labels[id] ?? id), `fumikura-news-${scope}-${stamp()}.csv`, "text/csv; charset=utf-8");
 }

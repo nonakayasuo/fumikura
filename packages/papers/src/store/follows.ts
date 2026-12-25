@@ -2,7 +2,7 @@
 // 毎週の収集（papers:collect）で、ここに書いた著者・掲載誌の新しい論文を OpenAlex で引いて候補にする
 
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import { FOLLOWS_JSON } from "../paths.js";
 
 export type FollowKind = "author" | "venue";

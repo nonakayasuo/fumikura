@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Source_Serif_4 } from "next/font/google";
 import { CategoryLabelsProvider } from "./CategoryLabels";
 import { loadCategoryInfo } from "./categories";
-import { isDemo, loadModules } from "@research-desk/shared";
+import { isDemo, loadModules } from "@fumikura/shared";
 import { CommandPalette } from "./command/CommandPalette";
 import { DemoBanner } from "./DemoBanner";
 import { ResearchTabs } from "./ResearchTabs";
@@ -28,7 +28,7 @@ const sourceSerif = Source_Serif_4({
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "research desk",
+  title: "Fumikura",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

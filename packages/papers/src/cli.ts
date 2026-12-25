@@ -288,7 +288,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 const program = new Command();
-program.name("research-desk papers").description("論文の収集・検証・書き出し");
+program.name("fumikura papers").description("論文の収集・検証・書き出し");
 
 program.command("collect").action(async () => {
   await runCollect();

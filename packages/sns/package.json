@@ -1,14 +1,14 @@
 {
-  "name": "@research-desk/sns",
+  "name": "@fumikura/sns",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "bun test src"
   },
   "dependencies": {
-    "@research-desk/jev": "workspace:*",
-    "@research-desk/news": "workspace:*",
-    "@research-desk/shared": "workspace:*",
+    "@fumikura/jev": "workspace:*",
+    "@fumikura/news": "workspace:*",
+    "@fumikura/shared": "workspace:*",
     "commander": "^13.1.0",
     "graphology": "^0.26.0",
     "graphology-communities-louvain": "^2.0.2",

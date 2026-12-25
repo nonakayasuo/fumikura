@@ -3,7 +3,7 @@
 // classify.external_send に入ったサービスの投稿だけを送り、送った先・項目・日時・件数を sends.jsonl に残す。
 // 答えは jev.json に取っておき、「モデル・問い・本文のハッシュ・前処理」が同じなら呼び直さない
 
-import { DECISIONS_URL, DEFAULT_MODEL, decide, type JevAnswer, type JevResponse } from "@research-desk/jev/client";
+import { DECISIONS_URL, DEFAULT_MODEL, decide, type JevAnswer, type JevResponse } from "@fumikura/jev/client";
 import type { SnsConfig } from "../config.js";
 import type { CodingJev, CodingSampleItem } from "../store/coding.js";
 import { withLock } from "../store/lock.js";

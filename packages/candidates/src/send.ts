@@ -18,20 +18,20 @@
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { configPath, dataPath, loadEnv, loadModules, REPO_ROOT, scriptPath, writeFileAtomic } from "@research-desk/shared";
-import { chatEndpoint, missingKeys } from "@research-desk/shared/llm";
-import { hasPaperQueries, loadGuardrails, loadConfig as loadPapersConfig } from "@research-desk/papers/config";
-import { byPriority } from "@research-desk/papers/order";
-import { addDismissed as dismissPapers } from "@research-desk/papers/store/dismissed";
-import { loadPapersFile, paperKey, savePapersFile } from "@research-desk/papers/store/merge";
-import { isBlocklisted } from "@research-desk/papers/validate/preprint";
-import { PAPERS_JSON } from "@research-desk/papers/paths";
-import type { Paper } from "@research-desk/papers/types";
-import { addDismissed as dismissNews, articleKey, loadArticlesFile, saveArticlesFile } from "@research-desk/news/store";
-import { ARTICLES_JSON } from "@research-desk/news/paths";
-import type { NewsArticle } from "@research-desk/news/types";
-import { loadConfig as loadSnsConfig } from "@research-desk/sns/config";
-import { enqueueTrack } from "@research-desk/sns/track/queue";
+import { configPath, dataPath, loadEnv, loadModules, REPO_ROOT, scriptPath, writeFileAtomic } from "@fumikura/shared";
+import { chatEndpoint, missingKeys } from "@fumikura/shared/llm";
+import { hasPaperQueries, loadGuardrails, loadConfig as loadPapersConfig } from "@fumikura/papers/config";
+import { byPriority } from "@fumikura/papers/order";
+import { addDismissed as dismissPapers } from "@fumikura/papers/store/dismissed";
+import { loadPapersFile, paperKey, savePapersFile } from "@fumikura/papers/store/merge";
+import { isBlocklisted } from "@fumikura/papers/validate/preprint";
+import { PAPERS_JSON } from "@fumikura/papers/paths";
+import type { Paper } from "@fumikura/papers/types";
+import { addDismissed as dismissNews, articleKey, loadArticlesFile, saveArticlesFile } from "@fumikura/news/store";
+import { ARTICLES_JSON } from "@fumikura/news/paths";
+import type { NewsArticle } from "@fumikura/news/types";
+import { loadConfig as loadSnsConfig } from "@fumikura/sns/config";
+import { enqueueTrack } from "@fumikura/sns/track/queue";
 import { activeRefs, addToInbox, deliveryOf, inboxRef, loadInbox, pruneInbox, saveInbox, shouldDrop, type Delivery } from "./inbox.js";
 
 const POSTED = dataPath("candidates", "posted.json");
@@ -219,7 +219,7 @@ function run(script: keyof typeof SCRIPTS): boolean {
 
 /**
  * 日本語の短い紹介を作る。鍵が無いか失敗したら null（呼び出し側で原文の抜粋を使う）。
- * 送り先はモデル名で決まる（@cf/… は Workers AI、それ以外は OpenRouter。@research-desk/shared/llm）
+ * 送り先はモデル名で決まる（@cf/… は Workers AI、それ以外は OpenRouter。@fumikura/shared/llm）
  */
 async function summarize(title: string, body: string, model: string): Promise<string | null> {
   // 試運転では課金のある API を呼ばない

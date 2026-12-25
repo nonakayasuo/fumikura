@@ -1,4 +1,4 @@
-import { isDemo } from "@research-desk/shared";
+import { isDemo } from "@fumikura/shared";
 import { PageHeader } from "../ui/page-header";
 import { welcomeSteps } from "./state";
 import { WelcomeApp } from "./WelcomeApp";
@@ -11,7 +11,7 @@ export default function WelcomePage() {
     <main className="mx-auto max-w-[1080px] px-5 pb-16">
       <PageHeader
         section="welcome"
-        title="research desk へようこそ"
+        title="Fumikura へようこそ"
         lead="研究テーマに合う論文を毎週集め、読みたいものを選んで文献庫に溜め、論文どうしのつながりを分析する道具です。集めたデータはこのパソコンの中に置きます。"
       />
       <WelcomeApp steps={welcomeSteps()} demo={isDemo()} />

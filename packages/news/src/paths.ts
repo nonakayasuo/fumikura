@@ -1,5 +1,5 @@
 import path from "node:path";
-import { configPath, dataPath, onDataDirChange } from "@research-desk/shared";
+import { configPath, dataPath, onDataDirChange } from "@fumikura/shared";
 
 // 見本を開け閉めしたときに引き直す（papers の paths.ts と同じ）
 export let NEWS_DIR = "";

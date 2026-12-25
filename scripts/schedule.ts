@@ -6,6 +6,7 @@
  *
  *   bun run schedule:install                  # 両方を登録
  *   bun run schedule:install --weekday 1      # 候補送信の曜日を変える（0=日 1=月 … 6=土）
+ *   bun run schedule:install --only sns-maintain   # 片方だけを登録（もう片方には触らない）
  *   bun run schedule:uninstall                # 両方を外す
  *
  * 送信済みかどうかは posted.json の lastRun で判定するので、同じ週に何度起動しても二重には送らない。
@@ -31,6 +32,9 @@ if (!Number.isInteger(WEEKDAY) || WEEKDAY < 0 || WEEKDAY > 6) {
   process.exit(1);
 }
 
+const onlyArg = process.argv.indexOf("--only");
+const ONLY = onlyArg >= 0 ? (process.argv[onlyArg + 1] ?? "") : null;
+
 if (process.platform !== "darwin") {
   console.error("launchd は macOS だけ。ほかの OS では cron などで `bun run candidates` を週 1 回、`bun run sns:maintain` を毎日呼んでください");
   process.exit(1);
@@ -41,7 +45,7 @@ type Job = { id: JobId; label: string; args: string[]; times: { weekday?: number
 const JOBS: Job[] = [
   {
     id: "candidates",
-    label: "dev.research-desk.candidates",
+    label: "dev.fumikura.candidates",
     args: [RUN_JOB, "candidates", "--trigger", "launchd"],
     times: [7, 12, 18].map((hour) => ({ weekday: WEEKDAY, hour, minute: 30 })),
     log: path.join(ROOT, "candidates.log"),
@@ -49,7 +53,7 @@ const JOBS: Job[] = [
   },
   {
     id: "sns-maintain",
-    label: "dev.research-desk.sns-maintain",
+    label: "dev.fumikura.sns-maintain",
     args: [RUN_JOB, "sns-maintain", "--trigger", "launchd"],
     times: [{ hour: 6, minute: 45 }],
     log: path.join(ROOT, "sns-maintain.log"),
@@ -100,8 +104,20 @@ ${times}
 }
 
 // 切った機能の仕事（SNS を切っていれば sns-maintain）は登録しない。登録済みなら外す
+if (ONLY !== null && !JOBS.some((j) => j.id === ONLY)) {
+  console.error(`--only は ${JOBS.map((j) => j.id).join("・")} のどれかで指定してください`);
+  process.exit(1);
+}
 const enabled = new Set(enabledJobs().map((j) => j.id));
 for (const job of JOBS) {
+  if (ONLY !== null && job.id !== ONLY) continue;
+  // 名前を変える前（research desk）のラベルで登録したものは外す（二重に動かさない）
+  const old: Job = { ...job, label: `dev.research-desk.${job.id}` };
+  if (fs.existsSync(plistPath(old))) {
+    bootout(old);
+    fs.unlinkSync(plistPath(old));
+    console.log(`前の名前の登録を外しました: ${plistPath(old)}`);
+  }
   const file = plistPath(job);
   if (process.argv.includes("--uninstall") || !enabled.has(job.id)) {
     bootout(job);

@@ -1,4 +1,4 @@
-import { loadConfig } from "@research-desk/papers/config";
+import { loadConfig } from "@fumikura/papers/config";
 import type { CategoryInfo } from "./CategoryLabels";
 
 /** papers.yaml の categories を読む（サーバー側）。lang=en なら label_en を優先する */

@@ -1,8 +1,8 @@
 // 撮影用の表示。外に出してよい集計（PublicSummary）だけを読む（§8）。
 // 内部のデータを画面に渡したうえで隠す、はしない。URL にもデータセットの ID を出さない（鍵で引く）
 
-import { metricInfo, publicSummaryForView } from "@research-desk/sns/view";
-import type { Platform } from "@research-desk/sns/types";
+import { metricInfo, publicSummaryForView } from "@fumikura/sns/view";
+import type { Platform } from "@fumikura/sns/types";
 import { notFound } from "next/navigation";
 import "../../../graph/palette.css";
 import { DailyChart } from "../../DailyChart";

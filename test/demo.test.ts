@@ -15,17 +15,17 @@ import { loadAnalysis } from "../packages/sns/src/analysis/store.ts";
 import { listDatasetIds } from "../packages/sns/src/store/dataset.ts";
 import { dataDir, demoDataDir, endDemo, isDemo, loadAppSettings, REPO_ROOT, startDemo } from "../packages/shared/src/index.ts";
 
-const REAL = process.env.RESEARCH_DESK_DATA!;
-const resetCache = () => delete (globalThis as { __researchDeskDemo?: boolean }).__researchDeskDemo;
+const REAL = process.env.FUMIKURA_DATA!;
+const resetCache = () => delete (globalThis as { __fumikuraDemo?: boolean }).__fumikuraDemo;
 
 afterAll(() => {
-  delete process.env.RESEARCH_DESK_DEMO_AWARE;
+  delete process.env.FUMIKURA_DEMO_AWARE;
   resetCache();
 });
 
 describe("見本を開け閉めする", () => {
   test("画面のサーバーでは、見本の写しを読み、閉じると元の置き場所に戻る", () => {
-    process.env.RESEARCH_DESK_DEMO_AWARE = "1";
+    process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     expect(dataDir()).toBe(REAL);
 
@@ -58,7 +58,7 @@ describe("見本を開け閉めする", () => {
   });
 
   test("見本のあいだは、仕事を動かさない（ボタンでも予定でも）", () => {
-    process.env.RESEARCH_DESK_DEMO_AWARE = "1";
+    process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     startDemo();
     const r = startJob("candidates");
@@ -69,7 +69,7 @@ describe("見本を開け閉めする", () => {
   });
 
   test("見本を開き直すと、前に触った跡は消える", () => {
-    process.env.RESEARCH_DESK_DEMO_AWARE = "1";
+    process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     startDemo();
     fs.writeFileSync(path.join(demoDataDir(), "papers", "scratch.txt"), "x");
@@ -80,15 +80,15 @@ describe("見本を開け閉めする", () => {
   });
 
   test("CLI や仕事のプロセスは、設定に見本の印があっても見本に切り替わらない", () => {
-    process.env.RESEARCH_DESK_DEMO_AWARE = "1";
+    process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     startDemo();
-    delete process.env.RESEARCH_DESK_DEMO_AWARE;
+    delete process.env.FUMIKURA_DEMO_AWARE;
     resetCache();
     expect(loadAppSettings().demo).toBe(true);
     expect(isDemo()).toBe(false);
     expect(dataDir()).toBe(REAL);
-    process.env.RESEARCH_DESK_DEMO_AWARE = "1";
+    process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     endDemo();
   });
@@ -96,9 +96,9 @@ describe("見本を開け閉めする", () => {
 
 describe("見本のデータ", () => {
   test("scripts/make-demo.ts で作り直しても、コミットしたものと同じ", () => {
-    const out = fs.mkdtempSync(path.join(os.tmpdir(), "research-desk-demo-"));
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), "fumikura-demo-"));
     const env = { ...process.env };
-    delete env.RESEARCH_DESK_DEMO_AWARE;
+    delete env.FUMIKURA_DEMO_AWARE;
     const r = Bun.spawnSync([process.execPath, path.join(REPO_ROOT, "scripts", "make-demo.ts"), out], { env, stdout: "pipe", stderr: "pipe" });
     expect(r.exitCode, r.stderr.toString()).toBe(0);
     const list = (dir: string): string[] =>

@@ -6,7 +6,7 @@ import { loadPapersFile, savePapersKeepingEdits } from "../store/merge.js";
 import type { Paper } from "../types.js";
 import { normalizePaper } from "../types.js";
 import { loadRootEnv } from "../env.js";
-import { chatEndpoint, missingKeysMessage } from "@research-desk/shared/llm";
+import { chatEndpoint, missingKeysMessage } from "@fumikura/shared/llm";
 import { DEFAULT_MODEL, OutOfCreditsError, translateAbstract } from "./client.js";
 
 export type TranslateOptions = {

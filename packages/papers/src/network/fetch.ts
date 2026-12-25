@@ -2,7 +2,7 @@
 // 引いた結果は network-cache.json に取り置き、次からは新しく入った論文の分だけ問い合わせる。
 
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import { normalizeTitle } from "../filter/relevance.js";
 import { loadConfig } from "../config.js";
 import { OPENALEX_ROOT, openAlexFetch } from "../sources/openalex-auth.js";

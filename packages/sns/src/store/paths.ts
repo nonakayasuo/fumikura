@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { dataPath } from "@research-desk/shared";
+import { dataPath } from "@fumikura/shared";
 
-/** $RESEARCH_DESK_DATA/sns。呼ぶたびに環境変数から求める（テストで置き場所を変えられるように） */
+/** $FUMIKURA_DATA/sns。呼ぶたびに環境変数から求める（テストで置き場所を変えられるように） */
 export const snsRoot = () => dataPath("sns");
 export const datasetsRoot = () => path.join(snsRoot(), "data");
 export const codingRoot = () => path.join(snsRoot(), "coding");

@@ -10,14 +10,14 @@ import path from "node:path";
 
 const RELEASE = path.join(import.meta.dir, "release");
 const MAC = process.platform === "darwin";
-const APP = MAC ? path.join(RELEASE, process.arch === "arm64" ? "mac-arm64" : "mac", "Research Desk.app", "Contents") : path.join(RELEASE, "win-unpacked");
-const EXE = MAC ? path.join(APP, "MacOS", "Research Desk") : path.join(APP, "Research Desk.exe");
+const APP = MAC ? path.join(RELEASE, process.arch === "arm64" ? "mac-arm64" : "mac", "Fumikura.app", "Contents") : path.join(RELEASE, "win-unpacked");
+const EXE = MAC ? path.join(APP, "MacOS", "Fumikura") : path.join(APP, "Fumikura.exe");
 const SERVER = path.join(APP, MAC ? "Resources" : "resources", "server");
 const URL = "http://127.0.0.1:18770";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "research-desk-smoke-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fumikura-smoke-"));
 const data = path.join(tmp, "data");
-const env = { ...process.env, RESEARCH_DESK_SETTINGS: path.join(tmp, "settings.json"), RESEARCH_DESK_DEFAULT_DATA: data, RESEARCH_DESK_ENV_FILE: path.join(tmp, ".env"), RESEARCH_DESK_SCHEDULER: "off" };
+const env = { ...process.env, FUMIKURA_SETTINGS: path.join(tmp, "settings.json"), FUMIKURA_DEFAULT_DATA: data, FUMIKURA_ENV_FILE: path.join(tmp, ".env"), FUMIKURA_SCHEDULER: "off" };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const get = (p: string) => fetch(URL + p, { signal: AbortSignal.timeout(5000) }).catch(() => null);
 function check(ok: unknown, what: string): void {
@@ -25,7 +25,7 @@ function check(ok: unknown, what: string): void {
   if (!ok) process.exitCode = 1;
 }
 
-if (await get("/")) throw new Error(`${URL} がもう使われています。開いている Research Desk を終了してください`);
+if (await get("/")) throw new Error(`${URL} がもう使われています。開いている Fumikura を終了してください`);
 const app = spawn(EXE, [`--user-data-dir=${path.join(tmp, "user")}`], { env, stdio: "inherit" });
 try {
   let res: Response | null = null;
@@ -40,7 +40,7 @@ try {
 
   // 検索語が無いので、集めずに理由を言って止まるのが正しい（外には問い合わせない）
   const job = spawnSync(EXE, [path.join(SERVER, "packages", "jobs", "src", "run-job.mjs"), "candidates"], {
-    env: { ...env, ELECTRON_RUN_AS_NODE: "1", RESEARCH_DESK_APP_ROOT: SERVER, RESEARCH_DESK_DATA: data },
+    env: { ...env, ELECTRON_RUN_AS_NODE: "1", FUMIKURA_APP_ROOT: SERVER, FUMIKURA_DATA: data },
     encoding: "utf8",
     timeout: 30_000,
   });

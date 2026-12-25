@@ -3,7 +3,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { dataPath, writeFileAtomic } from "@research-desk/shared";
+import { dataPath, writeFileAtomic } from "@fumikura/shared";
 import type { JobId } from "./registry.js";
 
 export type RunStatus = "running" | "success" | "failed" | "interrupted";

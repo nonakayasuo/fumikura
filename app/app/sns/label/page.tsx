@@ -1,4 +1,4 @@
-import { labelView } from "@research-desk/sns/classify/view";
+import { labelView } from "@fumikura/sns/classify/view";
 import { LabelApp } from "./LabelApp";
 
 // CLI で標本を足したら再ビルドなしで反映したいので、毎回読み直す

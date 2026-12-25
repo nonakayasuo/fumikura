@@ -1,10 +1,10 @@
 "use server";
 
-import { dataDirView, saveDataDir, type DataDirView } from "@research-desk/settings/data-dir";
-import { writeEnvKey } from "@research-desk/settings/env-file";
-import { service, testService, type TestResult } from "@research-desk/settings/keys";
-import { saveTheme, type SaveThemeResult, type ThemeForm } from "@research-desk/settings/theme";
-import { saveModules, type Modules } from "@research-desk/shared";
+import { dataDirView, saveDataDir, type DataDirView } from "@fumikura/settings/data-dir";
+import { writeEnvKey } from "@fumikura/settings/env-file";
+import { service, testService, type TestResult } from "@fumikura/settings/keys";
+import { saveTheme, type SaveThemeResult, type ThemeForm } from "@fumikura/settings/theme";
+import { saveModules, type Modules } from "@fumikura/shared";
 import { settingsView, type SettingsView } from "./view";
 
 export async function getSettingsAction(): Promise<SettingsView> {

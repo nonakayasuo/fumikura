@@ -1,6 +1,6 @@
 # SNS の投稿の収集・分析：設計
 
-[issue #2](https://github.com/nonakayasuo/research-desk/issues/2) の設計。読んだ論文の枠組み（誤情報の広がり方、エコーチェンバーなど）を、
+[issue #2](https://github.com/nonakayasuo/fumikura/issues/2) の設計。読んだ論文の枠組み（誤情報の広がり方、エコーチェンバーなど）を、
 **採用したニュース記事が SNS でどう広がり、どう受け止められたか**のデータで確かめられるようにする。
 
 作者が別のところで使ってきた SNS 収集・分析の CLI（Bluesky・X・YouTube、約 3,300 行・テストあり）を `packages/sns` に移し、ニュースの「採用」とつなげる。
@@ -15,7 +15,7 @@
 | --- | --- |
 | 対象のサービス | **最初は Bluesky だけ**を既定で有効にする。X は鍵を入れた人が明示して有効にする。**YouTube は移植するが既定で無効**（独自の指標づくりに規約上の条件があり、確認が済むまで分析と外部送信に使わない。§6） |
 | 置き場所 | `packages/sns`（取得・保存・分析・分類）。`packages/jev` は **Jev の型・通信・一致の指標だけ**を持ち、papers と sns が使う |
-| データ | `$RESEARCH_DESK_DATA/sns/`。形式に `schemaVersion: 2` を持ち、移植元の形式（v1）は読み込み専用の reader で読む |
+| データ | `$FUMIKURA_DATA/sns/`。形式に `schemaVersion: 2` を持ち、移植元の形式（v1）は読み込み専用の reader で読む |
 | 削除 | 検索に出なくなったことを削除とみなさない。**ID で確かめて**消えていたら、すべての写し（分析・標本・ラベル・Jev の答え・レポート）から消す。削除の依頼は収集と別に 24 時間以内に処理できるようにする |
 | 保持 | 投稿と反応のそれぞれに `firstFetchedAt`・`lastFetchedAt`・`expiresAt` を持つ。期限は**サービスごと**に決め、**そのレコード自体を取り直せたときだけ**延ばす（データセットを取り直しただけでは延ばさない） |
 | ニュースとのつなぎ | candidates は採用した記事を**追跡待ちに積むだけ**。追跡は別のコマンド `sns:track` が自分の状態ファイルで行い、candidates の週 1 回の制限とは独立に再試行する。既定は切っておく |
@@ -50,7 +50,7 @@ app/app/graph/    d3 の描画の土台（力学レイアウト・ズーム・�
 ```
 
 - `packages/shared` の `dataPath`・`configPath`・`loadEnv`・`writeFileAtomic` を使う。移植元の `paths.ts`・`env.ts` は持ち込まない
-- ニュースは `@research-desk/news` の型と読み込みを使う（§7）
+- ニュースは `@fumikura/news` の型と読み込みを使う（§7）
 - 依存：`graphology`・`graphology-communities-louvain`・`graphology-metrics`（MIT）。Next.js の画面には持ち込まず、サーバー側（CLI と Server Component）に閉じる（`serverExternalPackages`。クライアントのコンポーネントは型だけを import する）
 - 画面は `packages/sns/src/view.ts` だけを読む。v1 のデータセットは、移すまでのあいだ v2 の形に読み替えてその場で分析する（書き込まない）。v1 は古い道具が管理しているので、画面では隔離にしない（墓標は効かせる）
 - 撮影用の表示（`/sns/capture/<鍵>`）は `PublicSummary` だけを受け取る。URL にデータセットの ID（アカウント起点なら `@handle` を含む）を出さないよう、ID のハッシュを鍵にする
@@ -59,7 +59,7 @@ app/app/graph/    d3 の描画の土台（力学レイアウト・ズーム・�
 ## 3. データ
 
 ```
-$RESEARCH_DESK_DATA/
+$FUMIKURA_DATA/
   config/
     sns.yaml
     codebooks/<id>.yaml          分類の定義
@@ -87,10 +87,10 @@ $RESEARCH_DESK_DATA/
 - **ID**：記事は `article-<ニュースの記事 ID>`（既存の値をそのまま使い、URL から作り直さない）。キーワードとアカウントは `kw-<読める slug>-<検索条件のハッシュ 8 桁>-<日付>` にする（slug だけだと別の語が同じ ID になりうる）。v1 の ID はそのまま読める
 - **v1 からの移行（`sns:migrate`、1 回だけ・書き込む）**：v1 の `collectedAt` はデータセット全体で 1 つしか無く、投稿ごとの取得日時は分からない。そこで投稿・反応は `lastFetchedAt: null`・`expiresAt: null` の **隔離** 状態で v2 に書き換える。隔離されたレコードは分析・外部送信・`PublicSummary` に使わない。隔離を解く条件は、そのレコード自体を取り直せたとき（§5 と同じ）。投稿は `sns:verify` の lookup か検索・展開で、反応は次の展開で同じ反応が見えたとき。移行から 30 日以内に解けなかったものは消す
   - v1 の標本・人のラベル・Jev の答えも v2 の管理（墓標・期限）に取り込む。標本は v1 に残っている本文から `textHash` を付け、ラベルと答えをその本文に結びつける。v1 のラベルにはコードブックの版も前処理の記録も無いので、**「来歴不明」（`provenance: "v1-unknown"`）として採点から外し**、付け直しの対象に出す。Jev の答えは問いのハッシュ（`questionsHash`）を付けたまま移し、分類の PR で今のコードブックと一致するものだけを使う。送った本文が分からない答えは移さない
-- **安全**：データセット ID と解決したパスを検証し、`$RESEARCH_DESK_DATA/sns` の外を読み書きしない
+- **安全**：データセット ID と解決したパスを検証し、`$FUMIKURA_DATA/sns` の外を読み書きしない
 - **書き込みの直列化**：`sns/` の下への書き込み（収集・更新・削除・期限・分類・追跡）は、`sns/.lock` 1 つで直列にする（個人の道具なので並列の速さより安全を取る）。Jev のように時間のかかる処理は、ロックの外で問い合わせ、**保存の直前にロックを取り、墓標と入力の版を確かめてから**書く（問い合わせ中に消された投稿の答えは捨てる）
 - **`dataRevision`**：データセットごとに、投稿・反応が変わるたび（収集・更新・削除・期限）に 1 上げる。`analysis.json`・`public-summary.json` はどの版から作ったかを持ち、版が合わなければ使わずに作り直す
-- **git に入れない**：既定の `data/` はこのリポジトリの `.gitignore` 済み。`RESEARCH_DESK_DATA` を別のリポジトリに向けるなら、そちらの `.gitignore` に `sns/` を足す（README に書き、`sns:check` で警告する）
+- **git に入れない**：既定の `data/` はこのリポジトリの `.gitignore` 済み。`FUMIKURA_DATA` を別のリポジトリに向けるなら、そちらの `.gitignore` に `sns/` を足す（README に書き、`sns:check` で警告する）
 
 ## 4. 設定（`config/sns.yaml`）
 
@@ -225,7 +225,7 @@ frameworks:                        # 指標の横に出す関連論文（案内�
 
 ### 検索条件（`articlePlan`）
 
-- 入力は `NewsArticle` から必要な項目だけを取った型。記事は `@research-desk/news/store` で読む
+- 入力は `NewsArticle` から必要な項目だけを取った型。記事は `@fumikura/news/store` で読む
 - **元記事の URL があるか**は `googleUrl === null || url !== googleUrl` で決める（記事の統合のあとは `googleUrl` が残ったまま `url` が元記事に置き換わるため）
 - サービスごとに `matchStrategy: url | domain_terms | terms` を残す。`domain_terms`・`terms` で集めた投稿は、画面で「関連する可能性のある投稿」と表示する
 - `publishedAt` が無い・おかしい、見出しから検索語が取れない → `permanent_error`（理由つき）

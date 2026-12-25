@@ -1,7 +1,7 @@
 // SNS の画面で使う表記（クライアントでもサーバーでも使う。graphology を読み込まないよう、型だけを import する）
 
-import type { MetricUnit } from "@research-desk/sns/analysis/metrics";
-import type { DatasetKind, Platform, TruncateReason, Window } from "@research-desk/sns/types";
+import type { MetricUnit } from "@fumikura/sns/analysis/metrics";
+import type { DatasetKind, Platform, TruncateReason, Window } from "@fumikura/sns/types";
 
 export const KIND_LABEL: Record<DatasetKind, string> = { keyword: "キーワード", article: "ニュース記事", account: "アカウント" };
 export const PLATFORM_LABEL: Record<Platform, string> = { bluesky: "Bluesky", x: "X", youtube: "YouTube" };

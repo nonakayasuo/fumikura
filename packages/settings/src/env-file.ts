@@ -1,9 +1,9 @@
 // 鍵を .env に書く（docs/gui-design.md §2.3）。
-// 書き直すのは、その鍵をいま読んでいる .env。どこにも無ければ RESEARCH_DESK_ENV_FILE（無ければリポジトリ直下の .env）に足す。
+// 書き直すのは、その鍵をいま読んでいる .env。どこにも無ければ FUMIKURA_ENV_FILE（無ければリポジトリ直下の .env）に足す。
 // コメントやほかの行はそのまま残す。鍵の値は画面に返さない。
 
 import fs from "node:fs";
-import { envFiles, envSource, setEnvFromFile, writeFileAtomic } from "@research-desk/shared";
+import { envFiles, envSource, setEnvFromFile, writeFileAtomic } from "@fumikura/shared";
 
 const LINE = (key: string) => new RegExp(`^\\s*${key}\\s*=`);
 

@@ -1,4 +1,4 @@
-import { jobsView } from "@research-desk/jobs/launch";
+import { jobsView } from "@fumikura/jobs/launch";
 import { PageHeader } from "../ui/page-header";
 import { JobsApp } from "./JobsApp";
 

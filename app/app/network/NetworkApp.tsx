@@ -2,11 +2,11 @@
 
 import * as d3 from "d3";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { NetworkFile, NetworkLink } from "@research-desk/papers/network/graph";
-import { clusterPapers } from "@research-desk/papers/network/cluster";
-import { authorStats, topicStats, venueStats } from "@research-desk/papers/network/people";
-import { paperLinks, toEdgesCsv, toGraphML, toNodesCsv, toVosviewer } from "@research-desk/papers/network/export";
-import type { Collection } from "@research-desk/papers/store/collections";
+import type { NetworkFile, NetworkLink } from "@fumikura/papers/network/graph";
+import { clusterPapers } from "@fumikura/papers/network/cluster";
+import { authorStats, topicStats, venueStats } from "@fumikura/papers/network/people";
+import { paperLinks, toEdgesCsv, toGraphML, toNodesCsv, toVosviewer } from "@fumikura/papers/network/export";
+import type { Collection } from "@fumikura/papers/store/collections";
 import { Download } from "lucide-react";
 import { useCategoryLabel, useCategoryOrder } from "../CategoryLabels";
 import { countryNames } from "../paper-view";

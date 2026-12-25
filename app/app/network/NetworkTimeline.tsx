@@ -1,6 +1,6 @@
 "use client";
 
-import { groupSpans, RECENT_YEARS, yearBins } from "@research-desk/papers/network/timeline";
+import { groupSpans, RECENT_YEARS, yearBins } from "@fumikura/papers/network/timeline";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 export type TimelineGroup = { key: string; label: string; color: string; /** 帯の行の見出し（短く） */ short?: string };

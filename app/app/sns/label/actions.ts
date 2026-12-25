@@ -1,8 +1,8 @@
 "use server";
 
-import { loadCodebook } from "@research-desk/sns/classify/codebook";
-import { saveLabel } from "@research-desk/sns/classify/store";
-import { keyFromRef, labelItemState, type LabelItemState } from "@research-desk/sns/classify/view";
+import { loadCodebook } from "@fumikura/sns/classify/codebook";
+import { saveLabel } from "@fumikura/sns/classify/store";
+import { keyFromRef, labelItemState, type LabelItemState } from "@fumikura/sns/classify/view";
 
 /**
  * 1 件分のラベルを保存する。画面に出したときの条件（basis）が今と違えば保存しない（開いたあとで本文・定義・下書きが変わった）。

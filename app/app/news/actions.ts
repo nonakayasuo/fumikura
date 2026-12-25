@@ -1,7 +1,7 @@
 "use server";
 
-import { restoreArticle, updateArticle, type ArticleSnapshot } from "@research-desk/news/store";
-import type { NewsStatus } from "@research-desk/news/types";
+import { restoreArticle, updateArticle, type ArticleSnapshot } from "@fumikura/news/store";
+import type { NewsStatus } from "@fumikura/news/types";
 import { buildNewsState } from "./state";
 
 const STATUSES: NewsStatus[] = ["new", "queued", "reviewed", "rejected"];
