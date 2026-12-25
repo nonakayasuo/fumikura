@@ -6,13 +6,9 @@ import os from "node:os";
 import path from "node:path";
 import { inboxInfo, loadInbox } from "../packages/candidates/src/inbox.ts";
 import { startJob, tick } from "../packages/jobs/src/launch.ts";
-import { loadArticlesFile } from "../packages/news/src/store.ts";
-import { ARTICLES_JSON } from "../packages/news/src/paths.ts";
 import { loadNetwork } from "../packages/papers/src/network/fetch.ts";
 import { NETWORK_JSON, PAPERS_JSON } from "../packages/papers/src/paths.ts";
 import { loadPapersFile } from "../packages/papers/src/store/merge.ts";
-import { loadAnalysis } from "../packages/sns/src/analysis/store.ts";
-import { listDatasetIds } from "../packages/sns/src/store/dataset.ts";
 import { dataDir, demoDataDir, endDemo, isDemo, loadAppSettings, REPO_ROOT, startDemo } from "../packages/shared/src/index.ts";
 
 const REAL = process.env.FUMIKURA_DATA!;
@@ -35,14 +31,9 @@ describe("見本を開け閉めする", () => {
     expect(dataDir()).toBe(demoDataDir());
     // 読み込んだときに決まるパスも引き直される
     expect(PAPERS_JSON.startsWith(demoDataDir())).toBe(true);
-    expect(ARTICLES_JSON.startsWith(demoDataDir())).toBe(true);
 
     expect(loadPapersFile(PAPERS_JSON).papers.length).toBeGreaterThan(10);
-    expect(loadArticlesFile().articles.length).toBeGreaterThan(10);
     expect(loadNetwork()?.papers.length).toBeGreaterThan(5);
-    const ids = listDatasetIds();
-    expect(ids.length).toBe(1);
-    expect(loadAnalysis(ids[0])).not.toBeNull();
 
     // 受信箱の候補は、いつ開いても期限が残っている
     const inbox = loadInbox();

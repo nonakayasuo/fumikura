@@ -22,7 +22,7 @@ const TIER_STYLE: Record<VenueTier, { background: string; color: string; border:
   notable: { background: ACCENT, color: "#ffffff", border: ACCENT },
 };
 
-/** 論文1本を、SNS やスライドにそのまま貼れる 16:9 の画像にする */
+/** 論文1本を、スライドなどにそのまま貼れる 16:9 の画像にする */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const lang: CardLang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "ja";

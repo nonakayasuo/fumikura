@@ -45,8 +45,3 @@ export const PAPER_EXPORTS: ExportItem[] = [
   { href: "/export/papers?format=bibtex", label: "採用・読了の論文（BibTeX）", hint: "LaTeX の文献リストに使える" },
   { href: "/export/papers?format=ris&scope=all", label: "却下以外のすべて（RIS）" },
 ];
-
-export const NEWS_EXPORTS: ExportItem[] = [
-  { href: "/export/news", label: "採用・読了の記事（CSV）", hint: "Excel・R・SPSS で開ける" },
-  { href: "/export/news?scope=all", label: "却下以外のすべて（CSV）" },
-];

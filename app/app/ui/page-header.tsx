@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "./cn";
 
 /**
- * 4つの画面（論文・ニュース・つながり・SNS）で共通の見出し。
+ * 各画面で共通の見出し。
  * 小見出し（research / ○○）→ 明朝の題 → 説明、の順にそろえ、右に操作（actions）か数字（aside）を置く。
  */
 export function PageHeader({
@@ -14,7 +14,7 @@ export function PageHeader({
   className,
   children,
 }: {
-  /** 小見出しの右半分（papers・news など） */
+  /** 小見出しの右半分（papers・network など） */
   section: string;
   title: ReactNode;
   lead?: ReactNode;

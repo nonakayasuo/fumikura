@@ -46,7 +46,7 @@ export async function restorePaperAction(id: string, prev: PaperSnapshot, after:
   return restorePaper(id, prev, after);
 }
 
-/** 画面を保ったまま取り直す（CLI で収集した後・Discord から取り込んだ後の反映用） */
+/** 画面を保ったまま取り直す（CLI で収集した後の反映用） */
 export async function getPapersStateAction() {
   return buildPapersState();
 }

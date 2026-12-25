@@ -10,10 +10,8 @@
     "test": "bun test src"
   },
   "dependencies": {
-    "@fumikura/news": "workspace:*",
     "@fumikura/papers": "workspace:*",
-    "@fumikura/shared": "workspace:*",
-    "@fumikura/sns": "workspace:*"
+    "@fumikura/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",

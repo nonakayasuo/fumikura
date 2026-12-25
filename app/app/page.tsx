@@ -5,7 +5,7 @@ import { parseTab } from "./paper-view";
 import { PapersApp } from "./PapersApp";
 import { needsWelcome } from "./welcome/state";
 
-// 判定・メモ・Discord からの取り込みを再ビルドなしで反映するため毎リクエスト読み直す
+// 判定・メモ・収集の結果を再ビルドなしで反映するため毎リクエスト読み直す
 export const dynamic = "force-dynamic";
 
 export default async function PapersPage({

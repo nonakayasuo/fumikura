@@ -64,7 +64,7 @@ export type PaperSnapshot = { status: PaperStatus; readAt: string | null; memo: 
 
 /**
  * updatePaper で変えた論文を、変更の前（prev）にそのまま戻す（画面の「元に戻す」）。
- * 変更の後（after）から動いていたら（別のタブや Discord からの取り込みで書き換わったら）、上書きせずに断る。
+ * 変更の後（after）から動いていたら（別のタブや仕事で書き換わったら）、上書きせずに断る。
  */
 export function restorePaper(id: string, prev: PaperSnapshot, after: PaperSnapshot): Paper {
   const file = loadPapersFile(PAPERS_JSON);

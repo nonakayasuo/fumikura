@@ -1,17 +1,12 @@
 "use server";
 
-import { buildNewsState } from "../news/state";
 import { buildPapersState } from "@fumikura/papers/store/inbox";
-import { listDatasetsForView } from "@fumikura/sns/view";
-import { loadModules } from "@fumikura/shared";
 import { loadLibrary } from "@fumikura/papers/store/collections";
 import { inTab, TABS, type Tab } from "../paper-view";
 
 /** ⌘K で探す相手。画面に出す最小限の欄だけを渡す */
 export type CommandIndex = {
   papers: { id: string; title: string; status: string; year: number | null; tab: Tab }[];
-  news: { id: string; title: string; status: string; source: string }[];
-  datasets: { id: string; label: string }[];
   collections: { id: string; name: string }[];
 };
 
@@ -26,19 +21,8 @@ export async function getCommandIndexAction(): Promise<CommandIndex> {
       tab: TABS.find((t) => t.key !== "all" && inTab(t.key, p))?.key ?? ("all" as Tab),
     })),
   );
-  // 切った機能（ニュース・SNS）のものは探さない
-  const modules = loadModules();
-  const news = safe(() =>
-    (modules.news ? buildNewsState() : { articles: [] }).articles.map((a) => ({
-      id: a.id,
-      title: a.title,
-      status: a.status,
-      source: a.sourceName ?? a.sourceDomain ?? "媒体不明",
-    })),
-  );
-  const datasets = safe(() => (modules.sns ? listDatasetsForView() : []).map((d) => ({ id: d.id, label: d.label })));
   const collections = safe(() => loadLibrary().collections.map((c) => ({ id: c.id, name: c.name })));
-  return { papers, news, datasets, collections };
+  return { papers, collections };
 }
 
 /** どれかが読めなくても（設定やデータがまだ無いなど）、ほかは探せるようにする */

@@ -1,5 +1,5 @@
 // 設定の画面に出す鍵の一覧と、「試す」の中身（docs/gui-design.md §2.3）。
-// 試すときは、その鍵で一回だけ問い合わせる。投稿を送る・お金がかかる問い合わせはしない。
+// 試すときは、その鍵で一回だけ問い合わせる。お金がかかる問い合わせはしない。
 
 import { keyWhere, type KeyWhere } from "./env-file.js";
 
@@ -13,8 +13,6 @@ export type Service = {
   optional: boolean;
   howto: string;
   fields: KeyField[];
-  /** 試せないときの理由（X は問い合わせにも料金がかかる） */
-  noTest?: string;
 };
 
 export const SERVICES: Service[] = [
@@ -45,7 +43,7 @@ export const SERVICES: Service[] = [
   {
     id: "workers-ai",
     label: "Cloudflare Workers AI",
-    purpose: "要旨の和訳と、候補の日本語の紹介（既定のモデル @cf/… を使うとき）。無ければ和訳と紹介をしません",
+    purpose: "要旨の和訳（既定のモデル @cf/… を使うとき）。無ければ和訳をしません",
     optional: true,
     howto: "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
     fields: [
@@ -56,46 +54,10 @@ export const SERVICES: Service[] = [
   {
     id: "openrouter",
     label: "OpenRouter",
-    purpose: "Jev（関連度判定の検証・SNS の分類）と、OpenRouter のモデル名（anthropic/… など）で和訳・紹介をするとき",
+    purpose: "Jev（関連度判定の検証）と、OpenRouter のモデル名（anthropic/… など）で和訳をするとき",
     optional: true,
     howto: "https://openrouter.ai/keys",
     fields: [{ name: "OPENROUTER_API_KEY", label: "API キー", secret: true, placeholder: "sk-or-…" }],
-  },
-  {
-    id: "discord-webhook",
-    label: "Discord（候補の送り先）",
-    purpose: "候補を Discord のチャンネルに送るときだけ。送り先チャンネルの「連携サービス → ウェブフック」で作った URL",
-    optional: true,
-    howto: "https://support.discord.com/hc/ja/articles/228383668",
-    fields: [{ name: "RESEARCH_CANDIDATES_WEBHOOK_URL", label: "Webhook の URL", secret: true, placeholder: "https://discord.com/api/webhooks/…" }],
-  },
-  {
-    id: "discord-bot",
-    label: "Discord（👍 を読む Bot）",
-    purpose: "Discord に送った候補の 👍 を読むときだけ。Bot をサーバーに招待し、送り先チャンネルの「メッセージ履歴を読む」を許可します",
-    optional: true,
-    howto: "https://discord.com/developers/applications",
-    fields: [{ name: "DISCORD_BOT_TOKEN", label: "Bot のトークン", secret: true }],
-  },
-  {
-    id: "bluesky",
-    label: "Bluesky",
-    purpose: "SNS の投稿の検索を深く取るとき。無くても検索はできます（1 回 100 件まで）。アプリパスワードを使い、ふだんのパスワードは入れません",
-    optional: true,
-    howto: "https://bsky.app/settings/app-passwords",
-    fields: [
-      { name: "BLUESKY_HANDLE", label: "ハンドル", secret: false, placeholder: "example.bsky.social" },
-      { name: "BLUESKY_APP_PASSWORD", label: "アプリパスワード", secret: true, placeholder: "xxxx-xxxx-xxxx-xxxx" },
-    ],
-  },
-  {
-    id: "x",
-    label: "X",
-    purpose: "X の投稿の検索（有料）。鍵に加えて、研究テーマの SNS で X を有効にしたときだけ使います",
-    optional: true,
-    howto: "https://developer.x.com/",
-    fields: [{ name: "X_BEARER_TOKEN", label: "Bearer トークン", secret: true }],
-    noTest: "X は問い合わせ 1 回にも料金がかかるので、ここでは試しません",
   },
 ];
 
@@ -133,7 +95,6 @@ function verdict(res: Response, okMessage: string): TestResult {
 export async function testService(id: string, values: Record<string, string | undefined>, fetchFn: Fetch = fetch): Promise<TestResult> {
   const s = service(id);
   if (!s) return { ok: false, message: "そのサービスはありません" };
-  if (s.noTest) return { ok: false, message: s.noTest };
   const v = (name: string) => (values[name]?.trim() || process.env[name] || "").trim();
   const missing = s.fields.filter((f) => !v(f.name)).map((f) => f.label);
   if (missing.length) return { ok: false, message: `${missing.join("と")}が入っていません` };
@@ -157,30 +118,6 @@ export async function testService(id: string, values: Record<string, string | un
       }
       case "openrouter":
         return verdict(await call(fetchFn, "https://openrouter.ai/api/v1/key", { headers: { Authorization: `Bearer ${v("OPENROUTER_API_KEY")}` } }), "使えます");
-      case "discord-webhook": {
-        const url = v("RESEARCH_CANDIDATES_WEBHOOK_URL");
-        if (!/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+$/.test(url)) return { ok: false, message: "Discord の Webhook の URL の形ではありません" };
-        // GET は送り先の情報を返すだけで、チャンネルには何も送らない
-        const res = await call(fetchFn, url);
-        if (!res.ok) return verdict(res, "");
-        const name = ((await res.json()) as { name?: string }).name;
-        return { ok: true, message: name ? `使えます（Webhook「${name}」）` : "使えます" };
-      }
-      case "discord-bot": {
-        const res = await call(fetchFn, "https://discord.com/api/v10/users/@me", { headers: { Authorization: `Bot ${v("DISCORD_BOT_TOKEN")}` } });
-        if (!res.ok) return verdict(res, "");
-        const name = ((await res.json()) as { username?: string }).username;
-        return { ok: true, message: name ? `使えます（Bot「${name}」）` : "使えます" };
-      }
-      case "bluesky":
-        return verdict(
-          await call(fetchFn, "https://bsky.social/xrpc/com.atproto.server.createSession", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ identifier: v("BLUESKY_HANDLE"), password: v("BLUESKY_APP_PASSWORD") }),
-          }),
-          "ログインできました",
-        );
     }
   } catch (e) {
     const name = (e as Error).name;

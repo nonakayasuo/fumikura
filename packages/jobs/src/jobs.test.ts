@@ -1,16 +1,15 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import { configPath, saveModules } from "@fumikura/shared";
 import { explainFailure, explainSuccess } from "./explain.js";
-import { plistRunsHere, startJob, tick } from "./launch.js";
-import { enabledJobs, jobDef, type JobDef } from "./registry.js";
+import { plistRunsHere, tick } from "./launch.js";
+import { jobDef, type JobDef } from "./registry.js";
 import { runJob } from "./run-job.js";
 import { dueSlot, latestSlot, MAX_ATTEMPTS, RETRY_AFTER_MS, saveSchedule, scheduleFile, type JobSchedule } from "./schedule.js";
 import { emptyJob, jobsDir, loadState, logFile, LOGS_MAX, readLogTail, saveState, settleInterrupted, type JobsFile, type JobState } from "./state.js";
 
 const weekly = jobDef("candidates")!;
-const daily = jobDef("sns-maintain")!;
+const daily: JobDef = { ...weekly, every: "daily", defaultTime: { hour: 6, minute: 45 } };
 const H = 3600_000;
 // 2026-12-09（水）の 12:00（このパソコンの時計）
 const WED = new Date(2026, 11, 9, 12, 0);
@@ -63,25 +62,21 @@ describe("予定の起動（tick）", () => {
   test("予定のファイルが無ければ何も起動しない。入れたら 1 回だけ起動する", () => {
     const started: string[] = [];
     expect(tick(WED, (id) => started.push(id))).toEqual([]);
-    saveSchedule({ schemaVersion: 1, jobs: { "sns-maintain": { enabled: true, since: new Date(2026, 0, 1).toISOString(), hour: 6, minute: 45 } } });
-    // SNS を切っていれば（新しく始めた人の既定）、予定があっても動かさない
-    saveModules({ news: false, sns: false });
-    expect(tick(WED, (id) => started.push(id))).toEqual([]);
-    saveModules({ news: false, sns: true });
-    expect(tick(WED, (id) => started.push(id))).toEqual(["sns-maintain"]);
+    saveSchedule({ schemaVersion: 1, jobs: { candidates: { enabled: true, since: new Date(2026, 0, 1).toISOString(), weekday: 3, hour: 6, minute: 45 } } });
+    expect(tick(WED, (id) => started.push(id))).toEqual(["candidates"]);
     expect(tick(at(WED, 60_000), (id) => started.push(id))).toEqual([]);
-    expect(started).toEqual(["sns-maintain"]);
-    expect(loadState().jobs["sns-maintain"]?.lastSlot).toBe(new Date(2026, 11, 9, 6, 45).toISOString());
+    expect(started).toEqual(["candidates"]);
+    expect(loadState().jobs.candidates?.lastSlot).toBe(new Date(2026, 11, 9, 6, 45).toISOString());
   });
 
   test("動いているあいだは起動せず、回も使わない", () => {
-    saveSchedule({ schemaVersion: 1, jobs: { "sns-maintain": { enabled: true, since: new Date(2026, 0, 1).toISOString(), hour: 6, minute: 45 } } });
+    saveSchedule({ schemaVersion: 1, jobs: { candidates: { enabled: true, since: new Date(2026, 0, 1).toISOString(), weekday: 3, hour: 6, minute: 45 } } });
     saveState({
       schemaVersion: 1,
-      jobs: { "sns-maintain": { ...emptyJob(), last: { runId: "r", trigger: "manual", startedAt: WED.toISOString(), finishedAt: null, pid: process.pid, exitCode: null, status: "running", summary: null, log: "x" } } },
+      jobs: { candidates: { ...emptyJob(), last: { runId: "r", trigger: "manual", startedAt: WED.toISOString(), finishedAt: null, pid: process.pid, exitCode: null, status: "running", summary: null, log: "x" } } },
     });
     expect(tick(WED, () => {})).toEqual([]);
-    expect(loadState().jobs["sns-maintain"]?.lastSlot).toBeNull();
+    expect(loadState().jobs.candidates?.lastSlot).toBeNull();
   });
 });
 
@@ -100,7 +95,7 @@ describe("仕事を包んで動かす（run-job）", () => {
     const ng = await runJob(daily, "manual", fake(1, "Error: OPENROUTER_API_KEY が .env に無い"));
     expect(ng.record?.status).toBe("failed");
     expect(ng.record?.summary).toBe("鍵（OPENROUTER_API_KEY）が入っていません。設定で入れてください");
-    const j = loadState().jobs["sns-maintain"]!;
+    const j = loadState().jobs.candidates!;
     expect(j.last?.runId).toBe(ng.record!.runId);
     expect(j.history.map((r) => r.status)).toEqual(["failed", "success"]);
   });
@@ -122,7 +117,7 @@ describe("仕事を包んで動かす（run-job）", () => {
 
   test("ログは仕事ごとに上限まで。ログの外のファイルは読まない", async () => {
     for (let i = 0; i < LOGS_MAX + 2; i++) await runJob(daily, "manual", fake(0, `回 ${i}`));
-    expect(fs.readdirSync(`${jobsDir()}/logs/sns-maintain`)).toHaveLength(LOGS_MAX);
+    expect(fs.readdirSync(`${jobsDir()}/logs/candidates`)).toHaveLength(LOGS_MAX);
     expect(logFile("../state.json")).toBeNull();
     expect(readLogTail("../../config/schedule.json")).toBeNull();
   });
@@ -134,7 +129,7 @@ describe("結果の一言", () => {
     expect(explainFailure("TypeError: fetch failed\n  at x")).toContain("インターネット");
     expect(explainFailure("論文の検索語がまだありません。画面の…\nerror: script \"candidates\" exited with code 1")).toContain("設定の「研究テーマ」");
     expect(explainFailure("\u001b[31m何かが壊れた\u001b[0m\n")).toBe("何かが壊れた");
-    expect(explainSuccess("a\n\n2026-12-09 送信: 論文 5・ニュース 5\n")).toBe("2026-12-09 送信: 論文 5・ニュース 5");
+    expect(explainSuccess("a\n\n2026-12-09 受信箱に入れた: 論文 5 本\n")).toBe("2026-12-09 受信箱に入れた: 論文 5 本");
   });
 });
 
@@ -148,31 +143,5 @@ describe("launchd の登録", () => {
   });
   test("パスの & は XML の書き方（&amp;）で比べる", () => {
     expect(plistRunsHere(plist("/home/a/R&amp;D/fumikura/packages/jobs/src/run-job.ts"), "/home/a/R&D/fumikura")).toBe(true);
-  });
-});
-
-describe("候補の仕事の説明", () => {
-  test("届け先が受信箱なら受信箱の説明、Discord（書いていないときも）なら 👍 の説明", () => {
-    const file = configPath("candidates.json");
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const describe = () => jobDef("candidates")!.describe!();
-    fs.writeFileSync(file, JSON.stringify({ delivery: "app" }));
-    expect(describe()).toContain("受信箱");
-    expect(describe()).not.toContain("👍");
-    fs.writeFileSync(file, JSON.stringify({ max_papers: 10 }));
-    expect(describe()).toContain("👍");
-    fs.rmSync(file);
-    expect(describe()).toContain("受信箱");
-  });
-});
-
-describe("機能を切った仕事", () => {
-  test("SNS を切っていれば、SNS の保守は一覧に出ず、動かせない", () => {
-    expect(enabledJobs({ news: false, sns: false }).map((j) => j.id)).toEqual(["candidates"]);
-    expect(enabledJobs({ news: false, sns: true }).map((j) => j.id)).toEqual(["candidates", "sns-maintain"]);
-    saveModules({ news: false, sns: false });
-    const r = startJob("sns-maintain");
-    expect(r.ok).toBe(false);
-    expect(r.message).toContain("機能");
   });
 });

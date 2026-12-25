@@ -87,10 +87,8 @@
 }
 
 /* Ledger（家計簿）。画面はすべてこの配色で、昼（ここ）と夜（html.dark）の2つを持つ。
-   .theme-light は夜でも昼の配色に固定する所（SNS の撮影用の表示）に付ける。
    文字の濃さは WCAG AA（4.5:1）を地・surface2・accent-soft のどれの上でも満たす値にしている */
-.theme-papers,
-.theme-light {
+.theme-papers {
   color-scheme: light;
   --bg: #f4f1ec;
   --surface: #fffefb;
