@@ -1,12 +1,12 @@
 // research desk を Mac のアプリとして開く（docs/gui-design.md §3）。
-// 画面のサーバーを 127.0.0.1 で起動し、応答を待って窓に出す。窓を閉じてもアプリは残り、予定の仕事を続ける。
+// 画面のサーバーを 127.0.0.1 で起動し、応答を待って窓に出す。窓を閉じてもメニューバー（Windows はタスクトレイ）に残り、予定の仕事を続ける。
 
 import { type ChildProcess, spawn } from "node:child_process";
 import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { app, BrowserWindow, dialog, Menu, session, shell } from "electron";
+import { app, BrowserWindow, dialog, Menu, nativeImage, session, shell, Tray } from "electron";
 import { linkTarget } from "./links";
 
 /** 配色などの覚え（localStorage）は住所ごとなので、なるべく毎回同じポートを使う。8770 は `bun run dev` が使う */
@@ -17,6 +17,11 @@ let server: ChildProcess | null = null;
 let origin = "";
 let win: BrowserWindow | null = null;
 let quitting = false;
+let tray: Tray | null = null;
+
+const MAC = process.platform === "darwin";
+/** ログイン時に開かれたとき、窓を出さずにメニューバーだけで始める（Windows は登録するときにこの引数を付ける） */
+const HIDDEN_ARG = "--hidden";
 
 function logFile(): string {
   return path.join(app.getPath("logs"), "server.log");
@@ -101,22 +106,67 @@ function guardLinks(w: BrowserWindow): void {
   });
 }
 
-function openWindow(): void {
+function openWindow(page = ""): void {
+  if (MAC) void app.dock?.show();
   if (win) {
     if (win.isMinimized()) win.restore();
     win.show();
     win.focus();
+    if (page) void win.loadURL(origin + page);
     return;
   }
   win = new BrowserWindow({ width: 1360, height: 900, minWidth: 720, minHeight: 480, title: "Research Desk", show: false });
   win.once("ready-to-show", () => win?.show());
   win.on("closed", () => (win = null));
-  void win.loadURL(origin);
+  void win.loadURL(origin + page);
+}
+
+function startedHidden(): boolean {
+  return MAC ? app.getLoginItemSettings().wasOpenedAtLogin : process.argv.includes(HIDDEN_ARG);
+}
+
+function opensAtLogin(): boolean {
+  return app.getLoginItemSettings(MAC ? {} : { args: [HIDDEN_ARG] }).openAtLogin;
+}
+
+function setOpenAtLogin(on: boolean): void {
+  app.setLoginItemSettings({ openAtLogin: on, ...(MAC ? {} : { args: [HIDDEN_ARG] }) });
+  // 許可が要るなど、OS が受け付けないことがある。印だけ付いて動かない、とならないように確かめる
+  if (on && !opensAtLogin()) {
+    dialog.showErrorBox(
+      "ログイン時に開くようにできませんでした",
+      MAC ? "アプリを「アプリケーション」に入れてからやり直すか、「システム設定 → 一般 → ログイン項目」で Research Desk を許可してください。" : "Windows の「設定 → アプリ → スタートアップ」で Research Desk を確かめてください。",
+    );
+  }
+  tray?.setContextMenu(trayMenu());
+}
+
+function trayMenu(): Menu {
+  return Menu.buildFromTemplate([
+    { label: "research desk を開く", click: () => openWindow() },
+    { label: "仕事と予定を見る", click: () => openWindow("/jobs") },
+    { type: "separator" },
+    // 組み立て前の開発中に登録すると、Electron そのものが登録されてしまう
+    { label: "ログイン時に開く", type: "checkbox", checked: opensAtLogin(), enabled: app.isPackaged, click: (item) => setOpenAtLogin(item.checked) },
+    { type: "separator" },
+    { label: "終了", click: () => app.quit() },
+  ]);
+}
+
+function startTray(): void {
+  // macOS は名前が Template で終わる絵を、メニューバーの明るさに合わせて塗り替える
+  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, MAC ? "trayTemplate.png" : "tray-win.png")));
+  tray.setToolTip("research desk");
+  const refresh = () => tray?.setContextMenu(trayMenu());
+  refresh();
+  // 「ログイン時に開く」は OS の設定でも変わるので、メニューを開く前に作り直す
+  tray.on("mouse-enter", refresh);
+  if (!MAC) tray.on("click", () => openWindow());
 }
 
 function buildMenu(): Menu {
   return Menu.buildFromTemplate([
-    { role: "appMenu" },
+    ...(MAC ? [{ role: "appMenu" as const }] : []),
     { role: "fileMenu" },
     { role: "editMenu" },
     { role: "viewMenu" },
@@ -130,8 +180,10 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on("second-instance", () => origin && openWindow());
   app.on("activate", () => origin && openWindow());
-  // 窓を閉じてもアプリは残す（Dock から開き直せて、予定の仕事も続く）
-  app.on("window-all-closed", () => {});
+  // 窓を閉じてもアプリは残し、メニューバーだけにする（予定の仕事が続く）
+  app.on("window-all-closed", () => {
+    if (MAC && !quitting) app.dock?.hide();
+  });
   app.on("browser-window-created", (_e, w) => guardLinks(w));
   app.on("before-quit", () => (quitting = true));
   app.on("will-quit", () => server?.kill());
@@ -139,9 +191,12 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(buildMenu());
     // 画面が使うのはクリップボードへの書き込みだけ
     session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(permission === "clipboard-sanitized-write"));
+    const hidden = startedHidden();
+    if (hidden && MAC) app.dock?.hide();
     try {
       await startServer();
-      openWindow();
+      startTray();
+      if (!hidden) openWindow();
     } catch (e) {
       fail((e as Error).message);
     }

@@ -6,6 +6,7 @@ directories:
 # 画面のサーバーと CLI は dist/server にまとめ、after-pack.cjs で Resources/server に写す
 files:
   - dist/main.cjs
+  - dist/*.png
   - package.json
 afterPack: ./after-pack.cjs
 npmRebuild: false
