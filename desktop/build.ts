@@ -23,14 +23,15 @@ fs.rmSync(DIST, { recursive: true, force: true });
 
 // 組み立てのあいだに自分のデータを読み書きしないよう、空の置き場所を渡す
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "research-desk-build-"));
-// Next.js は os.homedir() を見つけると、使うファイルを探してホームの中まで読む（Windows では読めないフォルダに当たって止まる）
+// Next.js は os.homedir() を見つけると、使うファイルを探してホームの中まで読む。Windows では読めないフォルダに当たって止まるので、空のホームを渡す
+// （Mac では、HOME を変えると版の管理ツール経由の node が動かなくなるので変えない）
 const home = path.join(tmp, "home");
 fs.mkdirSync(home);
 try {
   const r = spawnSync(process.execPath, ["run", "build"], {
     cwd: path.join(ROOT, "app"),
     stdio: "inherit",
-    env: { ...process.env, NODE_ENV: "production", HOME: home, USERPROFILE: home, RESEARCH_DESK_STANDALONE: "1", RESEARCH_DESK_DATA: path.join(tmp, "data"), RESEARCH_DESK_SETTINGS: path.join(tmp, "settings.json"), NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, NODE_ENV: "production", ...(process.platform === "win32" ? { USERPROFILE: home } : {}), RESEARCH_DESK_STANDALONE: "1", RESEARCH_DESK_DATA: path.join(tmp, "data"), RESEARCH_DESK_SETTINGS: path.join(tmp, "settings.json"), NEXT_TELEMETRY_DISABLED: "1" },
   });
   if (r.status !== 0) process.exit(r.status ?? 1);
 } finally {
