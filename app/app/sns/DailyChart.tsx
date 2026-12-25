@@ -3,7 +3,7 @@
 // 日別の件数（日本時間）。観測していない日は棒を描かず、斜線の帯で「未観測」と示す（0 件とは分ける）。
 // 観測の期間の端で、1 日の一部しか見ていない日は薄い棒にする
 
-import type { DailyCount } from "@research-desk/sns/analysis/trends";
+import type { DailyCount } from "@fumikura/sns/analysis/trends";
 import { useState } from "react";
 import { shortDay } from "./format";
 import { useWidth } from "./useWidth";

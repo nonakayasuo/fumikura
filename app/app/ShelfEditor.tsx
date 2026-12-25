@@ -1,6 +1,6 @@
 "use client";
 
-import type { Collection, Shelf } from "@research-desk/papers/store/collections";
+import type { Collection, Shelf } from "@fumikura/papers/store/collections";
 import { Check, FolderPlus, Plus, Tag, X } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useId, useState } from "react";

@@ -3,11 +3,11 @@
 // データセットの分析（内部用）。本文・ハンドルを出すので、手元の画面（127.0.0.1）だけで使う。
 // 外に出すときは「撮影用の表示」（PublicSummary だけを読む）を使う
 
-import type { AnalysisResult, PlatformAnalysis } from "@research-desk/sns/analysis/analyze";
-import type { RelationScope } from "@research-desk/sns/analysis/network";
-import type { TermCount } from "@research-desk/sns/analysis/text";
-import type { Platform } from "@research-desk/sns/types";
-import type { FrameworkInfo, MetricInfo } from "@research-desk/sns/view";
+import type { AnalysisResult, PlatformAnalysis } from "@fumikura/sns/analysis/analyze";
+import type { RelationScope } from "@fumikura/sns/analysis/network";
+import type { TermCount } from "@fumikura/sns/analysis/text";
+import type { Platform } from "@fumikura/sns/types";
+import type { FrameworkInfo, MetricInfo } from "@fumikura/sns/view";
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";

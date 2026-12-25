@@ -1,6 +1,6 @@
 "use client";
 
-import type { PdfCandidate } from "@research-desk/papers/store/pdf";
+import type { PdfCandidate } from "@fumikura/papers/store/pdf";
 import { ExternalLink, FileText, FolderSearch, Link2, X } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useState } from "react";

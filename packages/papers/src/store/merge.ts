@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import type { Paper, PapersFile } from "../types.js";
 import { doiKey, normalizeTitle } from "../filter/relevance.js";
 

@@ -2,7 +2,7 @@
 // 中身はいまの CLI。ここでは「どのスクリプトを、どの引数で動かすか」と、定期実行の既定だけを持つ。
 
 import fs from "node:fs";
-import { configPath, loadModules, type Modules } from "@research-desk/shared";
+import { configPath, loadModules, type Modules } from "@fumikura/shared";
 
 export type JobId = "candidates" | "sns-maintain";
 

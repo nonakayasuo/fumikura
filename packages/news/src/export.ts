@@ -1,7 +1,7 @@
 // 記事を CSV で書き出す（docs/gui-design.md §2.6）。Excel・R・SPSS で開ける。
 // 記事の抜粋（snippet）は媒体の文なので入れない。見出し・媒体・URL・日付と、自分で付けた状態とメモだけ
 
-import { toCsv } from "@research-desk/shared";
+import { toCsv } from "@fumikura/shared";
 import type { NewsArticle } from "./types.js";
 
 export type ExportScope = "adopted" | "all";

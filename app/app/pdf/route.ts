@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { loadLibrary } from "@research-desk/papers/store/collections";
-import { pdfOf } from "@research-desk/papers/store/pdf";
+import { loadLibrary } from "@fumikura/papers/store/collections";
+import { pdfOf } from "@fumikura/papers/store/pdf";
 
 // 論文に結び付けた手元の PDF を開く（docs/library-design.md §3）。/pdf?id=<論文の ID>
 // 返すのは papers/library.json で結び付けたファイルだけ（どのファイルでも読める口にしない）。

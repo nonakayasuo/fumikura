@@ -1,4 +1,4 @@
-# research desk の使い方
+# Fumikura の使い方
 
 研究テーマに合う論文を毎週集め、読みたいものを選んで文献庫に溜め、読んだ記録とメモを残し、論文どうしのつながりを見る道具です。分野は問いません。
 ニュースと SNS の分析は、研究に合わせて足す機能です（「設定 → 機能」。新しく始めると論文だけ）。
@@ -18,13 +18,13 @@
 
 ### アプリで使う
 
-[ダウンロードの場所（GitHub Releases）](https://github.com/nonakayasuo/research-desk/releases/latest) から、自分のパソコンに合うものを落とします（まだ一つも無いときは、公開の準備中です。下の「ターミナルから使う」で始められます）。
+[ダウンロードの場所（GitHub Releases）](https://github.com/nonakayasuo/fumikura/releases/latest) から、自分のパソコンに合うものを落とします（まだ一つも無いときは、公開の準備中です。下の「ターミナルから使う」で始められます）。
 
 | パソコン | ファイル |
 | --- | --- |
-| Mac（Apple シリコン：M1 以降） | `research-desk-…-mac-arm64.dmg` |
-| Mac（Intel） | `research-desk-…-mac-x64.dmg` |
-| Windows | `research-desk-…-win-x64.exe` |
+| Mac（Apple シリコン：M1 以降） | `fumikura-…-mac-arm64.dmg` |
+| Mac（Intel） | `fumikura-…-mac-x64.dmg` |
+| Windows | `fumikura-…-win-x64.exe` |
 
 開発者の署名をしていないので、初めて開くときに止められます。上の場所から落としたものであることを確かめてから、次のように開きます。
 

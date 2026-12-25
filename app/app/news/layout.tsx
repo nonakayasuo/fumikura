@@ -1,4 +1,4 @@
-import { loadModules } from "@research-desk/shared";
+import { loadModules } from "@fumikura/shared";
 import { ModuleOff } from "../module-off";
 
 // 切っているときに設定から入れ直したら、次に開いたときから出す

@@ -8,8 +8,8 @@
 // 使うのは「今のコードブックの定義・今の本文・今の前処理」で付けたラベルと、同じ条件の Jev の答えだけ（§9）。
 // 版の違うラベルは黙って混ぜず、外した件数と理由を書き、付け直しの対象として出す。
 
-import { brierScore, coverageByConfidence, expectedCalibrationError, rocAuc } from "@research-desk/jev/metrics";
-import type { JevAnswer } from "@research-desk/jev/client";
+import { brierScore, coverageByConfidence, expectedCalibrationError, rocAuc } from "@fumikura/jev/metrics";
+import type { JevAnswer } from "@fumikura/jev/client";
 import type { CodingDrafts, CodingJev, CodingLabel, CodingLabels, CodingSample, CodingSampleItem } from "../store/coding.js";
 import { questionHashes } from "./codebook.js";
 import { optionIds, optionLabel, PREPROCESS, type Codebook, type CodebookQuestion } from "./logic.js";

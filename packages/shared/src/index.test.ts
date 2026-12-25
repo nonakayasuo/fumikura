@@ -21,6 +21,14 @@ describe("applyEnvText", () => {
     applyEnvText("K=v", env);
     expect(env.K).toBe("v");
   });
+  test("前の名前（RESEARCH_DESK_*）の変数は、今の名前で読む。今の名前で書いてあればそちらが勝つ", () => {
+    const env: Record<string, string | undefined> = {};
+    applyEnvText("RESEARCH_DESK_DATA=/old\nRESEARCH_CANDIDATES_WEBHOOK_URL=x", env);
+    expect(env).toEqual({ FUMIKURA_DATA: "/old", RESEARCH_CANDIDATES_WEBHOOK_URL: "x" });
+    const both: Record<string, string | undefined> = {};
+    applyEnvText("FUMIKURA_DATA=/new\nRESEARCH_DESK_DATA=/old", both);
+    expect(both.FUMIKURA_DATA).toBe("/new");
+  });
 });
 
 describe("writeFileAtomic", () => {

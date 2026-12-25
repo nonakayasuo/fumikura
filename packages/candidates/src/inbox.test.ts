@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import { dataDir } from "@research-desk/shared";
+import { dataDir } from "@fumikura/shared";
 import { activeRefs, addToInbox, deliveryOf, inboxInfo, inboxRef, loadInbox, pruneInbox, saveInbox, shouldDrop, type InboxFile } from "./inbox.js";
 
 const DAY = 86400_000;

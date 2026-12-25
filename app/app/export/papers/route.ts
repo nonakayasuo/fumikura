@@ -1,8 +1,8 @@
-import { papersToExport, toBibtex, toRis } from "@research-desk/papers/export/citations";
-import { PAPERS_JSON } from "@research-desk/papers/paths";
-import { loadLibrary, shelfOf } from "@research-desk/papers/store/collections";
-import { loadPapersFile } from "@research-desk/papers/store/merge";
-import { pdfOf } from "@research-desk/papers/store/pdf";
+import { papersToExport, toBibtex, toRis } from "@fumikura/papers/export/citations";
+import { PAPERS_JSON } from "@fumikura/papers/paths";
+import { loadLibrary, shelfOf } from "@fumikura/papers/store/collections";
+import { loadPapersFile } from "@fumikura/papers/store/merge";
+import { pdfOf } from "@fumikura/papers/store/pdf";
 import { loadCategoryInfo } from "../../categories";
 import { download, scopeOf, stamp } from "../download";
 
@@ -25,7 +25,7 @@ export function GET(req: Request): Response {
   const tags = (id: string) => shelfOf(lib, id).tags;
   const pdf = (id: string) => pdfOf(lib, id);
   // コレクションの名前はファイル名に入れる（英数字以外は filename* の側に残る）
-  const name = `research-desk-papers-${collection ? collection.name : scope}-${stamp()}`;
+  const name = `fumikura-papers-${collection ? collection.name : scope}-${stamp()}`;
   return bibtex
     ? download(toBibtex(papers, label, tags, pdf), `${name}.bib`, "application/x-bibtex; charset=utf-8")
     : download(toRis(papers, label, tags, pdf), `${name}.ris`, "application/x-research-info-systems; charset=utf-8");

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Collection } from "@research-desk/papers/store/collections";
+import type { Collection } from "@fumikura/papers/store/collections";
 import { FileUp, Import } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";

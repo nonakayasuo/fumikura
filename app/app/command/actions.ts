@@ -1,10 +1,10 @@
 "use server";
 
 import { buildNewsState } from "../news/state";
-import { buildPapersState } from "@research-desk/papers/store/inbox";
-import { listDatasetsForView } from "@research-desk/sns/view";
-import { loadModules } from "@research-desk/shared";
-import { loadLibrary } from "@research-desk/papers/store/collections";
+import { buildPapersState } from "@fumikura/papers/store/inbox";
+import { listDatasetsForView } from "@fumikura/sns/view";
+import { loadModules } from "@fumikura/shared";
+import { loadLibrary } from "@fumikura/papers/store/collections";
 import { inTab, TABS, type Tab } from "../paper-view";
 
 /** ⌘K で探す相手。画面に出す最小限の欄だけを渡す */

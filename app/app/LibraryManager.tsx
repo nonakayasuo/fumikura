@@ -1,8 +1,8 @@
 "use client";
 
-import type { Collection } from "@research-desk/papers/store/collections";
+import type { Collection } from "@fumikura/papers/store/collections";
 import { FolderCog, Trash2 } from "lucide-react";
-import type { Follow } from "@research-desk/papers/store/follows";
+import type { Follow } from "@fumikura/papers/store/follows";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteCollectionAction, deleteTagAction, listFollowsAction, renameCollectionAction, renameTagAction, setFollowAction } from "./actions";

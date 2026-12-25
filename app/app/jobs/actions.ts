@@ -1,9 +1,9 @@
 "use server";
 
-import { jobsView, startJob, type JobView, type StartResult } from "@research-desk/jobs/launch";
-import { jobDef } from "@research-desk/jobs/registry";
-import { loadSchedule, saveSchedule, validTime } from "@research-desk/jobs/schedule";
-import { readLogTail } from "@research-desk/jobs/state";
+import { jobsView, startJob, type JobView, type StartResult } from "@fumikura/jobs/launch";
+import { jobDef } from "@fumikura/jobs/registry";
+import { loadSchedule, saveSchedule, validTime } from "@fumikura/jobs/schedule";
+import { readLogTail } from "@fumikura/jobs/state";
 
 export async function getJobsAction(): Promise<JobView[]> {
   return jobsView();

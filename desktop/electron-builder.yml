@@ -1,5 +1,5 @@
-appId: dev.research-desk.app
-productName: Research Desk
+appId: dev.fumikura.app
+productName: Fumikura
 directories:
   output: release
   buildResources: build
@@ -10,7 +10,7 @@ files:
   - package.json
 afterPack: ./after-pack.cjs
 npmRebuild: false
-artifactName: research-desk-${version}-${os}-${arch}.${ext}
+artifactName: fumikura-${version}-${os}-${arch}.${ext}
 mac:
   target: dmg
   category: public.app-category.education

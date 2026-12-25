@@ -1,5 +1,5 @@
-import { loadPublicSummary } from "@research-desk/sns/analysis/store";
-import { summaryCsv } from "@research-desk/sns/public/csv";
+import { loadPublicSummary } from "@fumikura/sns/analysis/store";
+import { summaryCsv } from "@fumikura/sns/public/csv";
 import { download, stamp } from "../../download";
 
 export const dynamic = "force-dynamic";
@@ -17,5 +17,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!summary) return new Response("集計が見つかりません。分析し直してから書き出してください", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   // アカウント起点は ID に @handle を含むので、ファイル名にも使わない
   const name = summary.datasetId ? `sns-${summary.datasetId}` : "sns-account";
-  return download(summaryCsv(summary), `research-desk-${name}-${stamp()}.csv`, "text/csv; charset=utf-8");
+  return download(summaryCsv(summary), `fumikura-${name}-${stamp()}.csv`, "text/csv; charset=utf-8");
 }

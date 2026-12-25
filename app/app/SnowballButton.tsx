@@ -1,6 +1,6 @@
 "use client";
 
-import type { Direction, SnowballResult } from "@research-desk/papers/discover/snowball";
+import type { Direction, SnowballResult } from "@fumikura/papers/discover/snowball";
 import { Check, GitFork, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { configPath, dataPath, onDataDirChange } from "@research-desk/shared";
+import { configPath, dataPath, onDataDirChange } from "@fumikura/shared";
 
 const SRC_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const COLLECTOR_ROOT = path.resolve(SRC_DIR, "..");

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import { generateBibliography } from "../export/bibliography.js";
 import { BIBLIOGRAPHY_MD, PAPERS_JSON, PAPERS_MANUAL_JSON } from "../paths.js";
 import { loadPapersFile, savePapersFile } from "./merge.js";

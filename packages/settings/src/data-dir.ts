@@ -1,10 +1,10 @@
 // データの置き場所（docs/gui-design.md §2.3）。
-// 画面で選んだ場所は ~/.research-desk/settings.json に書き、画面を起動し直したときから使う。
-// 環境変数（.env を含む）の RESEARCH_DESK_DATA があれば、そちらが決める（画面では変えない）。
+// 画面で選んだ場所は ~/.fumikura/settings.json に書き、画面を起動し直したときから使う。
+// 環境変数（.env を含む）の FUMIKURA_DATA があれば、そちらが決める（画面では変えない）。
 
 import fs from "node:fs";
 import path from "node:path";
-import { appSettingsFile, dataDir, dataDirSource, envSource, expandHome, loadAppSettings, saveAppSettings } from "@research-desk/shared";
+import { appSettingsFile, dataDir, dataDirSource, envSource, expandHome, loadAppSettings, saveAppSettings } from "@fumikura/shared";
 
 export type DataDirView = {
   /** いま使っている場所 */
@@ -19,7 +19,7 @@ export type DataDirView = {
 
 export function dataDirView(): DataDirView {
   const source = dataDirSource();
-  const s = envSource("RESEARCH_DESK_DATA");
+  const s = envSource("FUMIKURA_DATA");
   return {
     current: dataDir(),
     source,
@@ -32,7 +32,7 @@ export function dataDirView(): DataDirView {
 /** 置き場所を確かめて、画面の設定に書く。無ければ作る。書いた絶対パスを返す */
 export function saveDataDir(input: string): string {
   if (dataDirSource() === "demo") throw new Error("見本のデータを見ているあいだは、置き場所を変えられません。見本を閉じてから変えてください");
-  if (dataDirSource() === "env") throw new Error("データの置き場所は環境変数（.env）の RESEARCH_DESK_DATA で決まっているので、ここでは変えられません");
+  if (dataDirSource() === "env") throw new Error("データの置き場所は環境変数（.env）の FUMIKURA_DATA で決まっているので、ここでは変えられません");
   const raw = input.trim();
   if (!raw) throw new Error("場所を入れてください");
   const dir = expandHome(raw);

@@ -1,7 +1,7 @@
-import { loadConfig } from "@research-desk/news/config";
-import { rankArticles } from "@research-desk/news/rank";
-import { loadArticlesFile } from "@research-desk/news/store";
-import type { NewsArticle } from "@research-desk/news/types";
+import { loadConfig } from "@fumikura/news/config";
+import { rankArticles } from "@fumikura/news/rank";
+import { loadArticlesFile } from "@fumikura/news/store";
+import type { NewsArticle } from "@fumikura/news/types";
 
 export type NewsState = {
   articles: NewsArticle[];

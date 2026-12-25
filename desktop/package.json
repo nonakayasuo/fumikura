@@ -1,8 +1,8 @@
 {
-  "name": "@research-desk/desktop",
-  "productName": "Research Desk",
+  "name": "@fumikura/desktop",
+  "productName": "Fumikura",
   "version": "0.1.0",
-  "description": "research desk の画面を Mac・Windows のアプリとして開く",
+  "description": "Fumikura の画面を Mac・Windows のアプリとして開く",
   "author": "nonakayasuo",
   "license": "MIT",
   "private": true,
@@ -11,7 +11,7 @@
     "build": "bun build.ts && electron-builder --mac dir --publish never",
     "dist": "bun build.ts && electron-builder --publish never",
     "smoke": "bun smoke.ts",
-    "open": "open \"release/mac-arm64/Research Desk.app\"",
+    "open": "open \"release/mac-arm64/Fumikura.app\"",
     "test": "bun test src"
   },
   "devDependencies": {

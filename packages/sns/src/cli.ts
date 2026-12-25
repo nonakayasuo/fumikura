@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { Command } from "commander";
-import { dataDir, dataPath, loadEnv } from "@research-desk/shared";
-import { loadArticlesFile } from "@research-desk/news/store";
+import { dataDir, dataPath, loadEnv } from "@fumikura/shared";
+import { loadArticlesFile } from "@fumikura/news/store";
 import { blueskyAccountAdapter } from "./adapters/bluesky.js";
 import { createAdapters, NOT_PORTED_YET } from "./adapters/index.js";
 import { analyzeAndSave } from "./analysis/store.js";

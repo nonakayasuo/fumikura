@@ -1,8 +1,8 @@
 "use client";
 
-import type { DataDirView } from "@research-desk/settings/data-dir";
-import type { CategoryForm, NewsQueryForm, PaperQueryForm, PaperSourceId, ThemeForm } from "@research-desk/settings/theme";
-import type { Modules } from "@research-desk/shared";
+import type { DataDirView } from "@fumikura/settings/data-dir";
+import type { CategoryForm, NewsQueryForm, PaperQueryForm, PaperSourceId, ThemeForm } from "@fumikura/settings/theme";
+import type { Modules } from "@fumikura/shared";
 import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -572,7 +572,7 @@ function DataDirPanel({ view, onChanged }: { view: DataDirView; onChanged: () =>
         <dd>
           {fromEnv ? (
             <>
-              環境変数 <code>RESEARCH_DESK_DATA</code>
+              環境変数 <code>FUMIKURA_DATA</code>
               {view.envFile ? <>（{view.envFile}）</> : null}
             </>
           ) : view.source === "settings" ? (
@@ -583,14 +583,14 @@ function DataDirPanel({ view, onChanged }: { view: DataDirView; onChanged: () =>
         </dd>
       </dl>
       {fromEnv ? (
-        <p className="mt-4 text-[0.84rem] leading-[1.7] text-ink3">環境変数（.env）で決まっているので、ここでは変えられません。変えるときは .env の RESEARCH_DESK_DATA を直すか消してください。</p>
+        <p className="mt-4 text-[0.84rem] leading-[1.7] text-ink3">環境変数（.env）で決まっているので、ここでは変えられません。変えるときは .env の FUMIKURA_DATA を直すか消してください。</p>
       ) : (
         <div className="mt-4 grid max-w-[720px] gap-2">
           <label htmlFor="data-dir" className="text-[0.82rem] font-semibold text-ink2">
             新しい場所
           </label>
           <div className="flex flex-wrap gap-2">
-            <input id="data-dir" value={dir} onChange={(e) => setDir(e.target.value)} spellCheck={false} className={cn(inputCls, "flex-1 font-mono")} placeholder="~/Documents/Research Desk" />
+            <input id="data-dir" value={dir} onChange={(e) => setDir(e.target.value)} spellCheck={false} className={cn(inputCls, "flex-1 font-mono")} placeholder="~/Documents/Fumikura" />
             <Button variant="primary" size="md" onClick={save} disabled={pending || !dir.trim()}>
               保存
             </Button>

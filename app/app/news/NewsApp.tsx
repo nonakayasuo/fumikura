@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCw } from "lucide-react";
 import { toast } from "sonner";
-import type { NewsArticle } from "@research-desk/news/types";
+import type { NewsArticle } from "@fumikura/news/types";
 import { ActionButton, actionsFor, type PaperAction } from "../PaperDetail";
 import { useCategoryLabel } from "../CategoryLabels";
 import { BADGE, STATUS_LABEL } from "../paper-view";

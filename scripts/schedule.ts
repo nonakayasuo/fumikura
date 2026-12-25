@@ -41,7 +41,7 @@ type Job = { id: JobId; label: string; args: string[]; times: { weekday?: number
 const JOBS: Job[] = [
   {
     id: "candidates",
-    label: "dev.research-desk.candidates",
+    label: "dev.fumikura.candidates",
     args: [RUN_JOB, "candidates", "--trigger", "launchd"],
     times: [7, 12, 18].map((hour) => ({ weekday: WEEKDAY, hour, minute: 30 })),
     log: path.join(ROOT, "candidates.log"),
@@ -49,7 +49,7 @@ const JOBS: Job[] = [
   },
   {
     id: "sns-maintain",
-    label: "dev.research-desk.sns-maintain",
+    label: "dev.fumikura.sns-maintain",
     args: [RUN_JOB, "sns-maintain", "--trigger", "launchd"],
     times: [{ hour: 6, minute: 45 }],
     log: path.join(ROOT, "sns-maintain.log"),
@@ -102,6 +102,13 @@ ${times}
 // 切った機能の仕事（SNS を切っていれば sns-maintain）は登録しない。登録済みなら外す
 const enabled = new Set(enabledJobs().map((j) => j.id));
 for (const job of JOBS) {
+  // 名前を変える前（research desk）のラベルで登録したものは外す（二重に動かさない）
+  const old: Job = { ...job, label: `dev.research-desk.${job.id}` };
+  if (fs.existsSync(plistPath(old))) {
+    bootout(old);
+    fs.unlinkSync(plistPath(old));
+    console.log(`前の名前の登録を外しました: ${plistPath(old)}`);
+  }
   const file = plistPath(job);
   if (process.argv.includes("--uninstall") || !enabled.has(job.id)) {
     bootout(job);

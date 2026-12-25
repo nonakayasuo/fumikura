@@ -1,18 +1,18 @@
 "use server";
 
-import { restorePaper, updatePaper, type PaperSnapshot } from "@research-desk/papers/store/status";
+import { restorePaper, updatePaper, type PaperSnapshot } from "@fumikura/papers/store/status";
 import {
   buildPapersState,
   previewPriority,
   saveCollectorSettings,
   type CollectorSettings,
-} from "@research-desk/papers/store/inbox";
-import type { PaperStatus } from "@research-desk/papers/types";
-import { loadConfig } from "@research-desk/papers/config";
-import { describeImport, importToLibrary } from "@research-desk/papers/import/library";
-import { addSnowballPicks, snowball, type Direction, type SnowballResult } from "@research-desk/papers/discover/snowball";
-import { followTargets, type FollowTarget } from "@research-desk/papers/discover/follow";
-import { addFollow, loadFollows, removeFollow, type Follow, type FollowKind } from "@research-desk/papers/store/follows";
+} from "@fumikura/papers/store/inbox";
+import type { PaperStatus } from "@fumikura/papers/types";
+import { loadConfig } from "@fumikura/papers/config";
+import { describeImport, importToLibrary } from "@fumikura/papers/import/library";
+import { addSnowballPicks, snowball, type Direction, type SnowballResult } from "@fumikura/papers/discover/snowball";
+import { followTargets, type FollowTarget } from "@fumikura/papers/discover/follow";
+import { addFollow, loadFollows, removeFollow, type Follow, type FollowKind } from "@fumikura/papers/store/follows";
 import {
   createCollection,
   deleteCollection,
@@ -22,11 +22,11 @@ import {
   setShelf,
   type Collection,
   type Shelf,
-} from "@research-desk/papers/store/collections";
-import { setPdf, setPdfFolder, suggestPdfs, type PdfCandidate } from "@research-desk/papers/store/pdf";
-import { loadPapersFile } from "@research-desk/papers/store/merge";
-import { PAPERS_JSON } from "@research-desk/papers/paths";
-import { isDemo } from "@research-desk/shared";
+} from "@fumikura/papers/store/collections";
+import { setPdf, setPdfFolder, suggestPdfs, type PdfCandidate } from "@fumikura/papers/store/pdf";
+import { loadPapersFile } from "@fumikura/papers/store/merge";
+import { PAPERS_JSON } from "@fumikura/papers/paths";
+import { isDemo } from "@fumikura/shared";
 
 const STATUSES: PaperStatus[] = ["new", "queued", "reviewed", "rejected"];
 

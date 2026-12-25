@@ -1,7 +1,7 @@
-import { dataDirView, type DataDirView } from "@research-desk/settings/data-dir";
-import { SERVICES, serviceStatus, type FieldStatus, type Service } from "@research-desk/settings/keys";
-import { loadTheme, type ThemeForm } from "@research-desk/settings/theme";
-import { loadModules, type Modules } from "@research-desk/shared";
+import { dataDirView, type DataDirView } from "@fumikura/settings/data-dir";
+import { SERVICES, serviceStatus, type FieldStatus, type Service } from "@fumikura/settings/keys";
+import { loadTheme, type ThemeForm } from "@fumikura/settings/theme";
+import { loadModules, type Modules } from "@fumikura/shared";
 
 // 設定の画面に渡すもの（サーバー側で作る）。鍵の値は入れず、どこで決まっているかだけを渡す
 

@@ -2,7 +2,7 @@
 // PublicSummary だけを読むので、本文・ID・ハンドル・個人ごとの値は入らない。
 // R や Excel で扱いやすいよう、縦長の形（1 行 = 1 つの値）にする
 
-import { toCsv, type CsvCell } from "@research-desk/shared";
+import { toCsv, type CsvCell } from "@fumikura/shared";
 import type { Platform } from "../types.js";
 import type { PublicSummary } from "./summary.js";
 

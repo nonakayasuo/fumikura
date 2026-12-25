@@ -1,7 +1,7 @@
 // 収集の計画：キーワード・記事・アカウントから、サービスごとの検索条件を作る（§7 の articlePlan）。
 
 import { createHash } from "node:crypto";
-import type { NewsArticle } from "@research-desk/news/types";
+import type { NewsArticle } from "@fumikura/news/types";
 import type { SearchQuery } from "./adapters/types.js";
 import type { SnsConfig } from "./config.js";
 import type { DatasetKind, MatchStrategy, Platform } from "./types.js";

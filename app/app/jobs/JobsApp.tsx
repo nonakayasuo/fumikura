@@ -1,7 +1,7 @@
 "use client";
 
-import type { JobView } from "@research-desk/jobs/launch";
-import type { RunRecord } from "@research-desk/jobs/state";
+import type { JobView } from "@fumikura/jobs/launch";
+import type { RunRecord } from "@fumikura/jobs/state";
 import { LoaderCircle, Play } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";

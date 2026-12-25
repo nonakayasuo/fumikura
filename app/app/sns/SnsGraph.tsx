@@ -4,7 +4,7 @@
 // 点はアカウント、色はコミュニティ（大きい順に 7 色、それより後は灰色）、大きさは PageRank。
 // 描くのは PageRank 上位 150 のアカウントと、その間の辺だけ
 
-import type { NetworkResult } from "@research-desk/sns/analysis/network";
+import type { NetworkResult } from "@fumikura/sns/analysis/network";
 import * as d3 from "d3";
 import { useEffect, useMemo, useRef } from "react";
 import { createStage, esc } from "../graph/stage";

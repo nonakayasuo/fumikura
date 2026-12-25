@@ -1,5 +1,5 @@
-import { loadNetwork } from "@research-desk/papers/network/fetch";
-import { loadLibrary } from "@research-desk/papers/store/collections";
+import { loadNetwork } from "@fumikura/papers/network/fetch";
+import { loadLibrary } from "@fumikura/papers/store/collections";
 import { EmptyState } from "../ui/empty-state";
 import { PageHeader } from "../ui/page-header";
 import { NetworkApp } from "./NetworkApp";

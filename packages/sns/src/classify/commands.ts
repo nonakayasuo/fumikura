@@ -2,7 +2,7 @@
 
 import fs from "node:fs";
 import type { Command } from "commander";
-import { DEFAULT_MODEL } from "@research-desk/jev/client";
+import { DEFAULT_MODEL } from "@fumikura/jev/client";
 import type { SnsConfig } from "../config.js";
 import { datasetVersion, listDatasetIds, loadDataset } from "../store/dataset.js";
 import { withLock } from "../store/lock.js";

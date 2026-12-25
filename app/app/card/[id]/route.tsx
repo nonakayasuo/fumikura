@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
-import { buildPapersState } from "@research-desk/papers/store/inbox";
-import type { VenueTier } from "@research-desk/papers/validate/venue-tier";
+import { buildPapersState } from "@fumikura/papers/store/inbox";
+import type { VenueTier } from "@fumikura/papers/validate/venue-tier";
 import { cardContent, cardText, type CardContent, type CardLang } from "./content";
 import { loadCardFonts } from "./fonts";
 

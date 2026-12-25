@@ -2,7 +2,7 @@
 // 次の収集で同じ投稿を取り込まないことと、古い写しを戻してしまったときに消し直すことに使う。
 
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import { accountKey, postKey, type Platform, type PostRef } from "../types.js";
 import { safeSnsPath, tombstonesFile } from "./paths.js";
 

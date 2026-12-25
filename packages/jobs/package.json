@@ -1,12 +1,12 @@
 {
-  "name": "@research-desk/jobs",
+  "name": "@fumikura/jobs",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "bun test src"
   },
   "dependencies": {
-    "@research-desk/shared": "workspace:*"
+    "@fumikura/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",

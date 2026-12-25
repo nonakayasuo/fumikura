@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { configPath, dataDir, envSource, EXAMPLES_CONFIG_DIR, REPO_ROOT } from "@research-desk/shared";
+import { configPath, dataDir, envSource, EXAMPLES_CONFIG_DIR, REPO_ROOT } from "@fumikura/shared";
 import { formatEnvValue, setEnvLine, targetEnvFile, writeEnvKey } from "./env-file.js";
 import { testService } from "./keys.js";
 import { saveDataDir } from "./data-dir.js";
@@ -30,15 +30,15 @@ describe(".env の書き直し", () => {
     const root = path.join(REPO_ROOT, ".env");
     const hadRoot = fs.existsSync(root);
     beforeAll(() => {
-      process.env.RESEARCH_DESK_ENV_FILE = extra;
+      process.env.FUMIKURA_ENV_FILE = extra;
       fs.writeFileSync(extra, "# 鍵\nOPENALEX_API_KEY=\n");
     });
     afterAll(() => {
-      delete process.env.RESEARCH_DESK_ENV_FILE;
+      delete process.env.FUMIKURA_ENV_FILE;
       fs.rmSync(dir, { recursive: true, force: true });
     });
 
-    test("どこにも無い鍵は RESEARCH_DESK_ENV_FILE に書き、このプロセスの値も合わせる。消すとどの .env からも消える", () => {
+    test("どこにも無い鍵は FUMIKURA_ENV_FILE に書き、このプロセスの値も合わせる。消すとどの .env からも消える", () => {
       if (hadRoot && fs.readFileSync(root, "utf8").includes("OPENALEX_API_KEY=")) return; // 手元の .env に書いてあるときは飛ばす（触らない）
       expect(targetEnvFile("OPENALEX_API_KEY")).toBe(extra);
       expect(writeEnvKey("OPENALEX_API_KEY", " k-1 ")).toBe(extra);
@@ -103,10 +103,10 @@ describe("データの置き場所", () => {
 
   test("画面の設定に書いた場所は、環境変数が無いときに使う", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rd-settings-"));
-    const keep = process.env.RESEARCH_DESK_DATA;
-    const keepSettings = process.env.RESEARCH_DESK_SETTINGS;
-    process.env.RESEARCH_DESK_SETTINGS = path.join(dir, "settings.json");
-    delete process.env.RESEARCH_DESK_DATA;
+    const keep = process.env.FUMIKURA_DATA;
+    const keepSettings = process.env.FUMIKURA_SETTINGS;
+    process.env.FUMIKURA_SETTINGS = path.join(dir, "settings.json");
+    delete process.env.FUMIKURA_DATA;
     try {
       expect(() => saveDataDir("relative/path")).toThrow("から始まる");
       expect(() => saveDataDir(path.join(dir, "no", "such"))).toThrow("一つ上のフォルダ");
@@ -114,8 +114,8 @@ describe("データの置き場所", () => {
       expect(fs.existsSync(saved)).toBe(true);
       expect(JSON.parse(fs.readFileSync(path.join(dir, "settings.json"), "utf8")).dataDir).toBe(saved);
     } finally {
-      process.env.RESEARCH_DESK_DATA = keep;
-      process.env.RESEARCH_DESK_SETTINGS = keepSettings;
+      process.env.FUMIKURA_DATA = keep;
+      process.env.FUMIKURA_SETTINGS = keepSettings;
       fs.rmSync(dir, { recursive: true, force: true });
     }
     expect(dataDir()).toBe(keep!);

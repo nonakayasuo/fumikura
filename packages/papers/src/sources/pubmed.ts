@@ -10,7 +10,7 @@ import { fetchWithRetry, paperIdFor, stripMarkup } from "./http.js";
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 
 function common(mailto: string): Record<string, string> {
-  const p: Record<string, string> = { tool: "research-desk" };
+  const p: Record<string, string> = { tool: "fumikura" };
   if (mailto) p.email = mailto;
   const key = process.env.NCBI_API_KEY;
   if (key) p.api_key = key;

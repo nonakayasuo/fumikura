@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { dataDir, envKeysFromFiles, isDemo, isPackagedApp, REPO_ROOT, scriptPath } from "@research-desk/shared";
+import { dataDir, envKeysFromFiles, isDemo, isPackagedApp, REPO_ROOT, scriptPath } from "@fumikura/shared";
 import { enabledJobs, jobDef, type JobDef, type JobId } from "./registry.js";
 import { dueSlot, loadSchedule, scheduleFor, type JobSchedule } from "./schedule.js";
 import { emptyJob, isRunning, loadState, settleInterrupted, updateState, type JobState, type RunRecord } from "./state.js";
@@ -15,7 +15,7 @@ const RUN_JOB = path.join(REPO_ROOT, scriptPath("packages/jobs/src/run-job.ts"))
 /** 仕事を動かす bun。サーバーが Node で動いていても、bun で CLI を動かす。アプリの中では、サーバーと同じ Electron の Node を使う */
 export function resolveBun(): string | null {
   if (isPackagedApp()) return process.execPath;
-  if (process.env.RESEARCH_DESK_BUN) return process.env.RESEARCH_DESK_BUN;
+  if (process.env.FUMIKURA_BUN) return process.env.FUMIKURA_BUN;
   if (process.versions.bun) return process.execPath;
   const exe = process.platform === "win32" ? "bun.exe" : "bun";
   const dirs = [...(process.env.PATH ?? "").split(path.delimiter), path.join(os.homedir(), ".bun", "bin")];
@@ -39,11 +39,11 @@ function spawnRunJob(id: JobId, trigger: "manual" | "schedule"): void {
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const k of envKeysFromFiles()) delete env[k];
   // 見本に切り替わるのは画面のサーバーだけ。仕事は自分のデータを読む
-  delete env.RESEARCH_DESK_DEMO_AWARE;
+  delete env.FUMIKURA_DEMO_AWARE;
   const child = spawn(bun, [RUN_JOB, id, "--trigger", trigger], {
     cwd: REPO_ROOT,
     // 画面と同じデータを使う
-    env: { ...env, RESEARCH_DESK_DATA: dataDir() },
+    env: { ...env, FUMIKURA_DATA: dataDir() },
     detached: true,
     stdio: "ignore",
     windowsHide: true,
@@ -106,12 +106,12 @@ export function tick(now = new Date(), spawnFn: (id: JobId) => void = (id) => sp
 }
 
 const TICK_MS = 60_000;
-type G = typeof globalThis & { __researchDeskScheduler?: ReturnType<typeof setInterval> };
+type G = typeof globalThis & { __fumikuraScheduler?: ReturnType<typeof setInterval> };
 
-/** サーバーの起動時に一度だけ呼ぶ（app/instrumentation.ts）。RESEARCH_DESK_SCHEDULER=off なら回さない */
+/** サーバーの起動時に一度だけ呼ぶ（app/instrumentation.ts）。FUMIKURA_SCHEDULER=off なら回さない */
 export function startScheduler(): void {
   const g = globalThis as G;
-  if (g.__researchDeskScheduler || process.env.RESEARCH_DESK_SCHEDULER === "off") return;
+  if (g.__fumikuraScheduler || process.env.FUMIKURA_SCHEDULER === "off") return;
   const run = () => {
     try {
       const s = tick();
@@ -122,22 +122,25 @@ export function startScheduler(): void {
   };
   // 起動の直後は画面の準備を先に。逃した回はここで取り戻す
   setTimeout(run, 10_000).unref?.();
-  g.__researchDeskScheduler = setInterval(run, TICK_MS);
-  g.__researchDeskScheduler.unref?.();
+  g.__fumikuraScheduler = setInterval(run, TICK_MS);
+  g.__fumikuraScheduler.unref?.();
 }
 
 /**
  * launchd にも登録されているか（macOS だけ。scripts/schedule.ts のラベル）。
- * ラベルはパソコンに一つなので、別のフォルダに置いた research desk が登録したものは数えない
+ * ラベルはパソコンに一つなので、別のフォルダに置いた Fumikura が登録したものは数えない
  * （plist が、このフォルダの中のファイル（run-job.ts など）を動かすものだけ）
  */
 export function launchdInstalled(id: JobId): boolean {
   if (process.platform !== "darwin") return false;
-  try {
-    return plistRunsHere(fs.readFileSync(path.join(os.homedir(), "Library", "LaunchAgents", `dev.research-desk.${id}.plist`), "utf8"));
-  } catch {
-    return false;
-  }
+  // 名前を変える前に登録したもの（dev.research-desk.*）も数える
+  return ["dev.fumikura", "dev.research-desk"].some((prefix) => {
+    try {
+      return plistRunsHere(fs.readFileSync(path.join(os.homedir(), "Library", "LaunchAgents", `${prefix}.${id}.plist`), "utf8"));
+    } catch {
+      return false;
+    }
+  });
 }
 
 /** plist の中身（ProgramArguments など）に、このフォルダの中のファイルのパスがあるか */

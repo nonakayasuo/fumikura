@@ -10,14 +10,14 @@ import { PdfEditor } from "./PdfEditor";
 import { SnowballButton } from "./SnowballButton";
 import { FollowButton } from "./FollowButton";
 import { ExportMenu, PAPER_EXPORTS, type ExportItem } from "./ui/export-menu";
-import type { Collection, Shelf } from "@research-desk/papers/store/collections";
+import type { Collection, Shelf } from "@fumikura/papers/store/collections";
 import { RotateCw, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import type {
   CollectorSettings,
   PaperView,
   PapersState,
-} from "@research-desk/papers/store/inbox";
+} from "@fumikura/papers/store/inbox";
 import { getPapersStateAction, restorePaperAction, setPdfAction, setShelfAction, updatePaperAction } from "./actions";
 import { PaperDetail, actionsFor, type PaperAction } from "./PaperDetail";
 import { SettingsPanel } from "./PapersOverlays";
@@ -32,7 +32,7 @@ import { PageHeader } from "./ui/page-header";
 import { refreshMessage } from "./ui/refresh";
 import { SearchInput } from "./ui/search-input";
 import { FilterSelect } from "./ui/select";
-import { byPriority } from "@research-desk/papers/order";
+import { byPriority } from "@fumikura/papers/order";
 
 type TierFilter = "all" | "reviewed" | "notable";
 type SortKey = "priority" | "year" | "citations";

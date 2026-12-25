@@ -2,7 +2,7 @@
 
 import { Settings } from "lucide-react";
 import Link from "next/link";
-import type { Modules } from "@research-desk/shared";
+import type { Modules } from "@fumikura/shared";
 import { usePathname } from "next/navigation";
 import { CommandButton } from "./command/CommandButton";
 import { ThemeToggle } from "./ui/theme-toggle";

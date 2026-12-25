@@ -1,4 +1,4 @@
-import { buildPapersState } from "@research-desk/papers/store/inbox";
+import { buildPapersState } from "@fumikura/papers/store/inbox";
 import { redirect } from "next/navigation";
 import { loadInboxInfo } from "./inbox-server";
 import { parseTab } from "./paper-view";

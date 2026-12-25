@@ -1,4 +1,4 @@
-// research desk を Mac のアプリとして開く（docs/gui-design.md §3）。
+// Fumikura を Mac のアプリとして開く（docs/gui-design.md §3）。
 // 画面のサーバーを 127.0.0.1 で起動し、応答を待って窓に出す。窓を閉じてもメニューバー（Windows はタスクトレイ）に残り、予定の仕事を続ける。
 
 import { type ChildProcess, spawn } from "node:child_process";
@@ -54,11 +54,11 @@ async function startServer(): Promise<void> {
       NODE_ENV: "production",
       HOSTNAME: "127.0.0.1",
       PORT: String(port),
-      RESEARCH_DESK_APP_ROOT: SERVER_DIR,
-      RESEARCH_DESK_DEFAULT_DATA: process.env.RESEARCH_DESK_DEFAULT_DATA ?? path.join(app.getPath("documents"), "Research Desk"),
+      FUMIKURA_APP_ROOT: SERVER_DIR,
+      FUMIKURA_DEFAULT_DATA: process.env.FUMIKURA_DEFAULT_DATA ?? path.join(app.getPath("documents"), "Fumikura"),
       // アプリの中には書けないので、鍵と取り置きは外に置く
-      RESEARCH_DESK_ENV_FILE: process.env.RESEARCH_DESK_ENV_FILE ?? path.join(os.homedir(), ".research-desk", ".env"),
-      RESEARCH_DESK_CACHE: path.join(app.getPath("userData"), "research-desk-cache"),
+      FUMIKURA_ENV_FILE: process.env.FUMIKURA_ENV_FILE ?? path.join(os.homedir(), ".fumikura", ".env"),
+      FUMIKURA_CACHE: path.join(app.getPath("userData"), "fumikura-cache"),
     },
     stdio: ["ignore", log, log, "ipc"],
   });
@@ -89,7 +89,7 @@ async function startServer(): Promise<void> {
 
 function fail(message: string): void {
   quitting = true;
-  dialog.showErrorBox("research desk を開けませんでした", `${message}\n\nくわしい記録：${logFile()}`);
+  dialog.showErrorBox("Fumikura を開けませんでした", `${message}\n\nくわしい記録：${logFile()}`);
   app.quit();
 }
 
@@ -118,7 +118,7 @@ function openWindow(page = ""): void {
     if (page) void win.loadURL(origin + page);
     return;
   }
-  win = new BrowserWindow({ width: 1360, height: 900, minWidth: 720, minHeight: 480, title: "Research Desk", show: false });
+  win = new BrowserWindow({ width: 1360, height: 900, minWidth: 720, minHeight: 480, title: "Fumikura", show: false });
   win.once("ready-to-show", () => win?.show());
   win.on("closed", () => (win = null));
   void win.loadURL(origin + page);
@@ -138,7 +138,7 @@ function setOpenAtLogin(on: boolean): void {
   if (on && !opensAtLogin()) {
     dialog.showErrorBox(
       "ログイン時に開くようにできませんでした",
-      MAC ? "アプリを「アプリケーション」に入れてからやり直すか、「システム設定 → 一般 → ログイン項目」で Research Desk を許可してください。" : "Windows の「設定 → アプリ → スタートアップ」で Research Desk を確かめてください。",
+      MAC ? "アプリを「アプリケーション」に入れてからやり直すか、「システム設定 → 一般 → ログイン項目」で Fumikura を許可してください。" : "Windows の「設定 → アプリ → スタートアップ」で Fumikura を確かめてください。",
     );
   }
   tray?.setContextMenu(trayMenu());
@@ -147,7 +147,7 @@ function setOpenAtLogin(on: boolean): void {
 function trayMenu(): Menu {
   return Menu.buildFromTemplate([
     ...(update ? [{ label: `新しい版（${update}）をダウンロード`, click: () => void shell.openExternal(RELEASES_URL) }, { type: "separator" as const }] : []),
-    { label: "research desk を開く", click: () => openWindow() },
+    { label: "Fumikura を開く", click: () => openWindow() },
     { label: "仕事と予定を見る", click: () => openWindow("/jobs") },
     { type: "separator" },
     // 組み立て前の開発中に登録すると、Electron そのものが登録されてしまう
@@ -160,7 +160,7 @@ function trayMenu(): Menu {
 function startTray(): void {
   // macOS は名前が Template で終わる絵を、メニューバーの明るさに合わせて塗り替える
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, MAC ? "trayTemplate.png" : "tray-win.png")));
-  tray.setToolTip("research desk");
+  tray.setToolTip("Fumikura");
   const refresh = () => tray?.setContextMenu(trayMenu());
   refresh();
   // 「ログイン時に開く」は OS の設定でも変わるので、メニューを開く前に作り直す
@@ -174,7 +174,7 @@ async function lookForUpdate(): Promise<void> {
   if (!v || v === update) return;
   update = v;
   tray?.setContextMenu(trayMenu());
-  const n = new Notification({ title: "research desk の新しい版があります", body: `${v} をダウンロードできます` });
+  const n = new Notification({ title: "Fumikura の新しい版があります", body: `${v} をダウンロードできます` });
   n.on("click", () => void shell.openExternal(RELEASES_URL));
   n.show();
 }
@@ -194,7 +194,7 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   // Windows の通知に要る（electron-builder.yml の appId と同じ）
-  app.setAppUserModelId("dev.research-desk.app");
+  app.setAppUserModelId("dev.fumikura.app");
   app.on("second-instance", () => origin && openWindow());
   app.on("activate", () => origin && openWindow());
   // 窓を閉じてもアプリは残し、メニューバーだけにする（予定の仕事が続く）

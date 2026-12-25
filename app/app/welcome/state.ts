@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { jobsView, launchdInstalled } from "@research-desk/jobs/launch";
-import { loadSchedule } from "@research-desk/jobs/schedule";
-import { SERVICES } from "@research-desk/settings/keys";
-import { keyWhere } from "@research-desk/settings/env-file";
-import { isExampleTopic, loadTheme } from "@research-desk/settings/theme";
-import { dataDir, dataDirSource, dataPath, isDemo, loadAppSettings } from "@research-desk/shared";
+import { jobsView, launchdInstalled } from "@fumikura/jobs/launch";
+import { loadSchedule } from "@fumikura/jobs/schedule";
+import { SERVICES } from "@fumikura/settings/keys";
+import { keyWhere } from "@fumikura/settings/env-file";
+import { isExampleTopic, loadTheme } from "@fumikura/settings/theme";
+import { dataDir, dataDirSource, dataPath, isDemo, loadAppSettings } from "@fumikura/shared";
 
 // 初めて開いたときの案内（docs/gui-design.md §2.5）
 

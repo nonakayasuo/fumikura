@@ -1,4 +1,4 @@
-import type { InboxInfo } from "@research-desk/candidates/inbox";
+import type { InboxInfo } from "@fumikura/candidates/inbox";
 
 // 受信箱（候補の届け先が「この画面」のとき）の表示。サーバーでもブラウザでも使う
 

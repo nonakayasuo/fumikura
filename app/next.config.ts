@@ -7,12 +7,12 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Mac のアプリに入れるとき（desktop/build.ts）だけ、必要なファイルをまとめた形で作る
-  output: process.env.RESEARCH_DESK_STANDALONE ? "standalone" : undefined,
+  output: process.env.FUMIKURA_STANDALONE ? "standalone" : undefined,
   // packages/ の TypeScript をそのまま読み込む（ビルド済みの JS は置いていない）
-  transpilePackages: ["@research-desk/candidates", "@research-desk/jobs", "@research-desk/settings", "@research-desk/shared", "@research-desk/papers", "@research-desk/news", "@research-desk/sns"],
+  transpilePackages: ["@fumikura/candidates", "@fumikura/jobs", "@fumikura/settings", "@fumikura/shared", "@fumikura/papers", "@fumikura/news", "@fumikura/sns"],
   // SNS の分析（graphology）はサーバー側だけで使う。束ねずに Node から読む
   serverExternalPackages: ["graphology", "graphology-communities-louvain", "graphology-metrics"],
-  // データは app/ の外（RESEARCH_DESK_DATA）にあり、Server Component から fs で読む
+  // データは app/ の外（FUMIKURA_DATA）にあり、Server Component から fs で読む
   outputFileTracingRoot: path.resolve(dirname, ".."),
   // 文献庫の取り込みで RIS・BibTeX のファイルを送る（Zotero の書き出しは 1MB を超えることがある）
   experimental: { serverActions: { bodySizeLimit: "20mb" } },

@@ -19,8 +19,8 @@ bun run papers:jev-compare -- --include-unlabeled  # 未処理の論文も Jev �
   未処理の論文や手動登録の文献は [`jev-labels.yaml`](../examples/config/jev-labels.yaml) に書いたものだけ採点に入る（そちらが優先）
 - Jev への問いは 2 つ: `relevant`（はい／いいえ、P ≥ 0.5 で関連あり）と `relevance`（4 段階、Related 以上で関連あり）。
   渡すのはタイトルと要旨だけで、カテゴリは渡さない（キーワード判定の答えを漏らすため）
-- 結果は `$RESEARCH_DESK_DATA/papers/jev-compare-report.md`（指標・食い違い・取り違え・未処理の並び）。
-  Jev の返りは `$RESEARCH_DESK_DATA/papers/jev-compare.json` に取っておき、同じモデル・同じ問いなら再実行しても呼び直さない（`--fresh` で全件やり直す）
+- 結果は `$FUMIKURA_DATA/papers/jev-compare-report.md`（指標・食い違い・取り違え・未処理の並び）。
+  Jev の返りは `$FUMIKURA_DATA/papers/jev-compare.json` に取っておき、同じモデル・同じ問いなら再実行しても呼び直さない（`--fresh` で全件やり直す）
 - モデルは版を固定した `typesafe/jev-1.13` が既定（`--model typesafe/jev-latest` で変えられる）
 - コードは [`src/jev/`](../packages/papers/src/jev/)
 
@@ -97,8 +97,8 @@ OpenRouter の残高が少ないときは `in_flight_budget_exhausted`（同時�
 
 判定を変えたときは、次の 2 つの正解データで効果と副作用の両方を必ず測ること。
 
-- `$RESEARCH_DESK_DATA/papers/papers.json` の `queued`／`reviewed`／`rejected`（人手の判断）
-- `$RESEARCH_DESK_DATA/papers/rejected-sample.json` と `jev-labels.yaml`（落とした側の人手ラベル）
+- `$FUMIKURA_DATA/papers/papers.json` の `queued`／`reviewed`／`rejected`（人手の判断）
+- `$FUMIKURA_DATA/papers/rejected-sample.json` と `jev-labels.yaml`（落とした側の人手ラベル）
 
 ### 収集元（`sources`）
 

@@ -1,4 +1,4 @@
-import { analysisForView, captureKey, frameworksForView, metricInfo } from "@research-desk/sns/view";
+import { analysisForView, captureKey, frameworksForView, metricInfo } from "@fumikura/sns/view";
 import { notFound } from "next/navigation";
 import { SnsDataset } from "../SnsDataset";
 

@@ -1,30 +1,36 @@
 // データと設定の置き場所、.env の読み込み。すべてのパッケージがここを通る。
 //
-// - データ: 環境変数 RESEARCH_DESK_DATA（無ければリポジトリ直下の data/）
+// - データ: 環境変数 FUMIKURA_DATA（無ければリポジトリ直下の data/）
 //     papers/      papers.json・papers.manual.json・dismissed.json など
 //     news/        articles.json・dismissed.json
 //     candidates/  posted.json（Discord に送った候補の記録）
 //     config/      papers.yaml・guardrails.yaml・jev-labels.yaml・news.yaml・candidates.json
 // - 設定: data/config/ に無ければ examples/config/ の雛形を写してから使う（--dry-run のときは写さずに雛形を読む）
-// - .env: 優先順は「プロセスの環境変数 → リポジトリ直下の .env → RESEARCH_DESK_ENV_FILE で指した .env」。
+// - .env: 優先順は「プロセスの環境変数 → リポジトリ直下の .env → FUMIKURA_ENV_FILE で指した .env」。
 //   空の値（OPENROUTER_API_KEY= など）は「書いていない」とみなし、後ろのファイルの値を遮らない
-// - データの置き場所は、環境変数（.env を含む）の RESEARCH_DESK_DATA → 画面の設定（~/.research-desk/settings.json）→ data/（アプリでは「書類」の Research Desk）の順
+// - データの置き場所は、環境変数（.env を含む）の FUMIKURA_DATA → 画面の設定（~/.fumikura/settings.json）→ data/（アプリでは「書類」の Fumikura）の順
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+/** 名前を変える前（research desk）の変数 RESEARCH_DESK_* を、FUMIKURA_* として読む。今までの .env や launchd の設定をそのまま使えるように */
+function currentName(key: string): string {
+  return key.replace(/^RESEARCH_DESK_/, "FUMIKURA_");
+}
+for (const [k, v] of Object.entries(process.env)) if (currentName(k) !== k) process.env[currentName(k)] ||= v;
+
 /**
  * Mac のアプリ（desktop/）の中で動いているときの、同梱したファイルの置き場所。アプリが起動するときに渡す。
  * 束ねたあとの import.meta.url は組み立てたパソコンのパスになるので、リポジトリの場所はそこから求められない
  */
-const APP_ROOT = process.env.RESEARCH_DESK_APP_ROOT;
+const APP_ROOT = process.env.FUMIKURA_APP_ROOT;
 export const REPO_ROOT = APP_ROOT ? path.resolve(APP_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 /** アプリの中か（TypeScript の代わりに、束ねた .mjs を Electron の Node で動かす） */
 export function isPackagedApp(): boolean {
-  return !!process.env.RESEARCH_DESK_APP_ROOT;
+  return !!process.env.FUMIKURA_APP_ROOT;
 }
 
 /** リポジトリ直下から見たスクリプトのパス。アプリの中では、同じ場所に置いた .mjs を指す */
@@ -53,17 +59,18 @@ export function applyEnvText(text: string, env: Record<string, string | undefine
     if (!m) continue;
     const value = m[2].replace(/^(['"])(.*)\1$/, "$2");
     if (value === "") continue;
-    if (env[m[1]] === undefined || env[m[1]] === "") {
-      env[m[1]] = value;
-      onSet?.(m[1]);
+    const key = currentName(m[1]);
+    if (env[key] === undefined || env[key] === "") {
+      env[key] = value;
+      onSet?.(key);
     }
   }
 }
 
-/** 読む順の .env（リポジトリ直下 → RESEARCH_DESK_ENV_FILE） */
+/** 読む順の .env（リポジトリ直下 → FUMIKURA_ENV_FILE） */
 export function envFiles(): string[] {
   loadEnv();
-  const extra = process.env.RESEARCH_DESK_ENV_FILE;
+  const extra = process.env.FUMIKURA_ENV_FILE;
   return [path.join(REPO_ROOT, ".env"), ...(extra ? [path.resolve(REPO_ROOT, expandHome(extra))] : [])];
 }
 
@@ -102,7 +109,7 @@ export type AppSettings = {
 };
 
 export function appSettingsFile(): string {
-  return process.env.RESEARCH_DESK_SETTINGS ? path.resolve(expandHome(process.env.RESEARCH_DESK_SETTINGS)) : path.join(os.homedir(), ".research-desk", "settings.json");
+  return process.env.FUMIKURA_SETTINGS ? path.resolve(expandHome(process.env.FUMIKURA_SETTINGS)) : path.join(os.homedir(), ".fumikura", "settings.json");
 }
 
 export function loadAppSettings(): AppSettings {
@@ -119,8 +126,8 @@ export function saveAppSettings(s: AppSettings): void {
 }
 
 // ---- 見本のデータ（docs/gui-design.md §2.5） ----
-// 見本を開いているあいだ、画面のサーバーは見本の写し（~/.research-desk/demo-data）を読む。
-// CLI や仕事のプロセスは見本に切り替わらない（RESEARCH_DESK_DEMO_AWARE=1 の画面のサーバーだけが見る）
+// 見本を開いているあいだ、画面のサーバーは見本の写し（~/.fumikura/demo-data）を読む。
+// CLI や仕事のプロセスは見本に切り替わらない（FUMIKURA_DEMO_AWARE=1 の画面のサーバーだけが見る）
 
 export const DEMO_SOURCE_DIR = path.join(REPO_ROOT, "examples", "demo");
 
@@ -128,7 +135,7 @@ export function demoDataDir(): string {
   return path.join(path.dirname(appSettingsFile()), "demo-data");
 }
 
-type DemoGlobal = typeof globalThis & { __researchDeskDemo?: boolean; __researchDeskDirListeners?: Set<() => void> };
+type DemoGlobal = typeof globalThis & { __fumikuraDemo?: boolean; __fumikuraDirListeners?: Set<() => void> };
 
 /**
  * データの置き場所が切り替わったら呼ぶ関数を登録する。読み込んだときにパスを決める
@@ -136,19 +143,19 @@ type DemoGlobal = typeof globalThis & { __researchDeskDemo?: boolean; __research
  */
 export function onDataDirChange(fn: () => void): void {
   const g = globalThis as DemoGlobal;
-  (g.__researchDeskDirListeners ??= new Set()).add(fn);
+  (g.__fumikuraDirListeners ??= new Set()).add(fn);
 }
 
 function dataDirChanged(): void {
-  for (const fn of (globalThis as DemoGlobal).__researchDeskDirListeners ?? []) fn();
+  for (const fn of (globalThis as DemoGlobal).__fumikuraDirListeners ?? []) fn();
 }
 
 /** 見本を開いているか（画面のサーバーの中だけ） */
 export function isDemo(): boolean {
-  if (process.env.RESEARCH_DESK_DEMO_AWARE !== "1") return false;
+  if (process.env.FUMIKURA_DEMO_AWARE !== "1") return false;
   const g = globalThis as DemoGlobal;
-  g.__researchDeskDemo ??= !!loadAppSettings().demo;
-  return g.__researchDeskDemo;
+  g.__fumikuraDemo ??= !!loadAppSettings().demo;
+  return g.__fumikuraDemo;
 }
 
 /** 見本を開く。毎回、見本から写し直す（前に触った跡を残さない） */
@@ -168,13 +175,13 @@ export function startDemo(): void {
     // 見本に受信箱が無い
   }
   saveAppSettings({ ...loadAppSettings(), demo: true });
-  (globalThis as DemoGlobal).__researchDeskDemo = true;
+  (globalThis as DemoGlobal).__fumikuraDemo = true;
   dataDirChanged();
 }
 
 export function endDemo(): void {
   saveAppSettings({ ...loadAppSettings(), demo: false });
-  (globalThis as DemoGlobal).__researchDeskDemo = false;
+  (globalThis as DemoGlobal).__fumikuraDemo = false;
   dataDirChanged();
 }
 
@@ -185,7 +192,7 @@ let settingsAtStart: AppSettings | null = null;
 export function dataDirSource(): "demo" | "env" | "settings" | "default" {
   loadEnv();
   if (isDemo()) return "demo";
-  if (process.env.RESEARCH_DESK_DATA) return "env";
+  if (process.env.FUMIKURA_DATA) return "env";
   settingsAtStart ??= loadAppSettings();
   return settingsAtStart.dataDir ? "settings" : "default";
 }
@@ -199,7 +206,7 @@ export function loadEnv(): void {
   if (envLoaded) return;
   envLoaded = true;
   readEnvFile(path.join(REPO_ROOT, ".env"));
-  const extra = process.env.RESEARCH_DESK_ENV_FILE;
+  const extra = process.env.FUMIKURA_ENV_FILE;
   if (extra) readEnvFile(path.resolve(REPO_ROOT, expandHome(extra)));
 }
 
@@ -207,12 +214,12 @@ export function loadEnv(): void {
 export function dataDir(): string {
   loadEnv();
   if (isDemo()) return demoDataDir();
-  const d = process.env.RESEARCH_DESK_DATA;
+  const d = process.env.FUMIKURA_DATA;
   if (d) return path.resolve(REPO_ROOT, expandHome(d));
   settingsAtStart ??= loadAppSettings();
   if (settingsAtStart.dataDir) return path.resolve(expandHome(settingsAtStart.dataDir));
   // アプリでは「書類」の中（アプリの中には書かない。入れ替えたときに消えるため）
-  if (process.env.RESEARCH_DESK_DEFAULT_DATA) return path.resolve(process.env.RESEARCH_DESK_DEFAULT_DATA);
+  if (process.env.FUMIKURA_DEFAULT_DATA) return path.resolve(process.env.FUMIKURA_DEFAULT_DATA);
   return path.join(REPO_ROOT, "data");
 }
 
@@ -222,7 +229,7 @@ export function dataPath(...parts: string[]): string {
 
 /** 試運転（--dry-run）では手元のファイルを作らない */
 export function isReadOnlyRun(): boolean {
-  return process.argv.includes("--dry-run") || process.env.RESEARCH_DESK_READONLY === "1";
+  return process.argv.includes("--dry-run") || process.env.FUMIKURA_READONLY === "1";
 }
 
 /** 設定ファイルのパス。data/config/ に無ければ examples/config/ の雛形を写す（試運転では写さずに雛形を返す） */

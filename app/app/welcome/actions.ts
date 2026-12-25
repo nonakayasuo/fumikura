@@ -1,7 +1,7 @@
 "use server";
 
-import { startJob } from "@research-desk/jobs/launch";
-import { endDemo, loadAppSettings, saveAppSettings, startDemo } from "@research-desk/shared";
+import { startJob } from "@fumikura/jobs/launch";
+import { endDemo, loadAppSettings, saveAppSettings, startDemo } from "@fumikura/shared";
 import { redirect } from "next/navigation";
 import { welcomeSteps } from "./state";
 

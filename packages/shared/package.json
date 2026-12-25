@@ -1,5 +1,5 @@
 {
-  "name": "@research-desk/shared",
+  "name": "@fumikura/shared",
   "private": true,
   "type": "module",
   "exports": {

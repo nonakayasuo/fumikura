@@ -4,7 +4,7 @@
 // 期限（adopt_window_days）を過ぎても選ばなかった候補は、Discord のときと同じく dismissed.json に記録して外す。
 
 import fs from "node:fs";
-import { configPath, dataPath, writeFileAtomic } from "@research-desk/shared";
+import { configPath, dataPath, writeFileAtomic } from "@fumikura/shared";
 
 export type Delivery = "app" | "discord";
 export type CandidateKind = "paper" | "news";

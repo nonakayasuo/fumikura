@@ -1,4 +1,4 @@
-import { loadModules } from "@research-desk/shared";
+import { loadModules } from "@fumikura/shared";
 import { ModuleOff } from "../module-off";
 
 export const dynamic = "force-dynamic";

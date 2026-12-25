@@ -4,7 +4,7 @@
 // 文献庫に入れたいものなので、最初から「採用」に入れる。手元に同じ論文があれば足さずに、未処理・却下なら「採用」に移す
 
 import fs from "node:fs";
-import { writeFileAtomic } from "@research-desk/shared";
+import { writeFileAtomic } from "@fumikura/shared";
 import { generateBibliography } from "../export/bibliography.js";
 import { doiKey, normalizeTitle, slugify } from "../filter/relevance.js";
 import { BIBLIOGRAPHY_MD, PAPERS_JSON, PAPERS_MANUAL_JSON } from "../paths.js";
