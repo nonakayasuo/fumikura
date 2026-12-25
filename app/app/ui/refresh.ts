@@ -1,4 +1,4 @@
-/** 再読込の結果を一言で。増えた件数と、状態が変わった件数（Discord からの取り込みなど） */
+/** 再読込の結果を一言で。増えた件数と、状態が変わった件数（別のタブでの操作など） */
 export function refreshMessage<T extends { id: string; status: string }>(next: T[], before: Map<string, string>): string {
   const added = next.filter((x) => !before.has(x.id)).length;
   const changed = next.filter((x) => before.has(x.id) && before.get(x.id) !== x.status).length;

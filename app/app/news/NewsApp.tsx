@@ -361,7 +361,7 @@ export function NewsApp({
                 : filtered
                   ? "条件に合う記事がありません。"
                   : tab === "new"
-                    ? inboxEmptyText(inbox, "ニュース")
+                    ? inboxEmptyText(inbox)
                     : "該当する記事がありません。"}
             </p>
           ) : (

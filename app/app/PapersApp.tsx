@@ -51,14 +51,14 @@ const snap = (p: Snapshot): Snapshot => ({ status: p.status, readAt: p.readAt, m
 
 function emptyMessage(tab: Tab, filtered: boolean, inbox: InboxInfo): string {
   if (filtered) return "条件に合う論文がありません。";
-  if (tab === "new") return inboxEmptyText(inbox, "論文");
+  if (tab === "new") return inboxEmptyText(inbox);
   if (tab === "check") return "要確認はありません。上流メタデータの破損は見つかっていません。";
   return "該当する論文がありません。";
 }
 
 /**
  * 論文の受信箱。上の状態タブで切り替え、左に一覧・右に選んだ論文の詳細を出す。
- * 候補の届け先が「この画面」なら、候補は「未処理」に届き、ここで採用・却下する。Discord なら 👍 で「採用」に入る。
+ * 候補は「未処理」に届き、ここで採用・却下する。
  */
 export function PapersApp({
   initialState,
@@ -321,7 +321,7 @@ export function PapersApp({
     }
   }
 
-  /** 画面を保ったまま取り直す（CLI で収集した後・Discord から取り込んだ後の反映用） */
+  /** 画面を保ったまま取り直す（CLI で収集した後の反映用） */
   async function refresh() {
     if (refreshing) return;
     setRefreshing(true);
@@ -531,7 +531,7 @@ export function PapersApp({
       {papers.length === 0 ? (
         <EmptyState title="まだ論文がありません" actions={<StartActions />}>
           OpenAlex と arXiv から、研究テーマ（画面の「設定」）に合う論文を集めます。
-          {inbox.delivery === "app" ? "候補は週 1 回、ここの「未処理」に届きます。" : "候補は Discord に届き、👍 を付けたものが「採用」に入ります。"}
+          候補は週 1 回、ここの「未処理」に届きます。
         </EmptyState>
       ) : (
       <div className="grid gap-5 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:items-start">

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
 import { dataDir } from "@fumikura/shared";
-import { activeRefs, addToInbox, deliveryOf, inboxInfo, inboxRef, loadInbox, pruneInbox, saveInbox, shouldDrop, type InboxFile } from "./inbox.js";
+import { activeRefs, addToInbox, inboxInfo, inboxRef, loadInbox, pruneInbox, saveInbox, shouldDrop, type InboxFile } from "./inbox.js";
 
 const DAY = 86400_000;
 const NOW = new Date("2026-12-13T07:30:00+09:00");
@@ -14,12 +14,6 @@ afterEach(() => {
 });
 
 describe("受信箱", () => {
-  test("届け先は、書いていなければ Discord（今までの使い方を変えない）", () => {
-    expect(deliveryOf({})).toBe("discord");
-    expect(deliveryOf({ delivery: "discord" })).toBe("discord");
-    expect(deliveryOf({ delivery: "app" })).toBe("app");
-  });
-
   test("同じ候補は二度入れず、期限の内のものだけを残す", () => {
     const f: InboxFile = { schemaVersion: 1, entries: [] };
     expect(addToInbox(f, [{ kind: "paper", key: "doi:10.1/a", id: "p1", title: "A" }], ago(30))).toBe(1);
@@ -45,16 +39,15 @@ describe("受信箱", () => {
     expect(f.entries.map((e) => e.id)).toEqual(["p2"]);
   });
 
-  test("画面に出す情報：届け先・期限・候補ごとの外れる日時", () => {
+  test("画面に出す情報：期限・候補ごとの外れる日時", () => {
     const cfgFile = path.join(dataDir(), "config", "candidates.json");
     fs.mkdirSync(path.dirname(cfgFile), { recursive: true });
-    fs.writeFileSync(cfgFile, JSON.stringify({ delivery: "app", adopt_window_days: 7 }));
+    fs.writeFileSync(cfgFile, JSON.stringify({ adopt_window_days: 7 }));
     const f = loadInbox();
     addToInbox(f, [{ kind: "news", key: "u:b", id: "n1", title: "B" }], ago(2));
     addToInbox(f, [{ kind: "paper", key: "old", id: "p9", title: "古い" }], ago(10));
     saveInbox(f);
     const info = inboxInfo(NOW);
-    expect(info.delivery).toBe("app");
     expect(info.windowDays).toBe(7);
     expect(info.until).toEqual({ "news:n1": new Date(ago(2).getTime() + 7 * DAY).toISOString() });
   });

@@ -219,7 +219,7 @@ export function restoreArticle(id: string, prev: ArticleSnapshot, after: Article
 }
 
 // ---- 手元から外した記事（research/news/dismissed.json） ----
-// 候補は Discord に回し、手元には溜めない。ここに載った記事は収集し直しても取り込まない。
+// 候補は手元に溜めない。ここに載った記事は収集し直しても取り込まない。
 // 中継 URL と元 URL で分かれても拾えるよう、URL と「媒体＋見出し」の両方で覚える。
 
 type DismissedFile = { updatedAt: string; keys: string[] };

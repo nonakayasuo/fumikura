@@ -151,21 +151,6 @@ describe("launchd の登録", () => {
   });
 });
 
-describe("候補の仕事の説明", () => {
-  test("届け先が受信箱なら受信箱の説明、Discord（書いていないときも）なら 👍 の説明", () => {
-    const file = configPath("candidates.json");
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const describe = () => jobDef("candidates")!.describe!();
-    fs.writeFileSync(file, JSON.stringify({ delivery: "app" }));
-    expect(describe()).toContain("受信箱");
-    expect(describe()).not.toContain("👍");
-    fs.writeFileSync(file, JSON.stringify({ max_papers: 10 }));
-    expect(describe()).toContain("👍");
-    fs.rmSync(file);
-    expect(describe()).toContain("受信箱");
-  });
-});
-
 describe("機能を切った仕事", () => {
   test("SNS を切っていれば、SNS の保守は一覧に出ず、動かせない", () => {
     expect(enabledJobs({ news: false, sns: false }).map((j) => j.id)).toEqual(["candidates"]);

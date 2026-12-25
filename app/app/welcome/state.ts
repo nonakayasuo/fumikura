@@ -29,12 +29,10 @@ export function welcomeSteps(): WelcomeStep[] {
   const source = dataDirSource();
   let topic = "";
   let queries = 0;
-  let delivery: "app" | "discord" = "app";
   try {
     const t = loadTheme();
     topic = t.papers.topic;
     queries = t.papers.queries.reduce((n, q) => n + q.openalex.length + q.arxiv.length, 0);
-    delivery = t.candidates.delivery;
   } catch {
     // 設定がまだ読めない
   }
@@ -42,7 +40,6 @@ export function welcomeSteps(): WelcomeStep[] {
   const sched = loadSchedule();
   const scheduled = Object.values(sched.jobs).some((j) => j?.enabled) || launchdInstalled("candidates");
   const last = jobsView().find((j) => j.id === "candidates")?.last ?? null;
-  const discordReady = keyWhere("RESEARCH_CANDIDATES_WEBHOOK_URL").state !== "unset";
   return [
     {
       key: "data",
@@ -73,14 +70,6 @@ export function welcomeSteps(): WelcomeStep[] {
       optional: true,
       href: "/settings",
       linkLabel: "鍵を入れる",
-    },
-    {
-      key: "delivery",
-      title: "候補の届け先を選ぶ",
-      status: delivery === "app" ? "届け先：この画面の受信箱" : discordReady ? "届け先：Discord" : "届け先：Discord（Webhook の URL がまだ入っていません）",
-      done: delivery === "app" || discordReady,
-      href: "/settings?tab=theme",
-      linkLabel: "届け先を選ぶ",
     },
     {
       key: "first",

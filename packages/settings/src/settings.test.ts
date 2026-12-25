@@ -70,20 +70,16 @@ describe("鍵を試す", () => {
   };
 
   test("入れた値で一回だけ問い合わせ、結果を一言で返す（値は返さない）", async () => {
-    const ok = fake(200, { username: "desk-bot" });
-    const r = await testService("discord-bot", { DISCORD_BOT_TOKEN: "tok" }, ok.f);
-    expect(r).toEqual({ ok: true, message: "使えます（Bot「desk-bot」）" });
-    expect((ok.calls[0].init?.headers as Record<string, string>).Authorization).toBe("Bot tok");
+    const ok = fake(200, {});
+    const r = await testService("openrouter", { OPENROUTER_API_KEY: "tok" }, ok.f);
+    expect(r).toEqual({ ok: true, message: "使えます" });
+    expect(ok.calls).toHaveLength(1);
+    expect((ok.calls[0].init?.headers as Record<string, string>).Authorization).toBe("Bearer tok");
     expect((await testService("openrouter", { OPENROUTER_API_KEY: "bad" }, fake(401).f)).message).toContain("鍵が違う");
   });
 
-  test("Webhook は URL の形を確かめ、GET だけで送らない。X は試さない。足りない値は言う", async () => {
-    const w = fake(200, { name: "研究" });
-    expect((await testService("discord-webhook", { RESEARCH_CANDIDATES_WEBHOOK_URL: "https://example.com/x" }, w.f)).message).toContain("URL の形");
-    expect(w.calls).toHaveLength(0);
-    const r = await testService("discord-webhook", { RESEARCH_CANDIDATES_WEBHOOK_URL: "https://discord.com/api/webhooks/123/abc-DEF" }, w.f);
-    expect(r.message).toBe("使えます（Webhook「研究」）");
-    expect(w.calls[0].init?.method).toBeUndefined();
+  test("X は試さない。足りない値は言う", async () => {
+    const w = fake(200);
     expect((await testService("x", { X_BEARER_TOKEN: "t" }, w.f)).ok).toBe(false);
     expect((await testService("bluesky", { BLUESKY_HANDLE: "a.bsky.social" }, w.f)).message).toBe("アプリパスワードが入っていません");
   });
@@ -135,7 +131,6 @@ describe("研究テーマ", () => {
     expect(t.news.queries).toEqual([]);
     expect(t.sns.keywords).toEqual([]);
     expect(t.candidates.maxPapers).toBe(10);
-    expect(t.candidates.delivery).toBe("app");
     expect(validateTheme(t)).toEqual(["研究テーマを書いてください", "論文の検索語 1 に、OpenAlex か arXiv の検索語を 1 つ以上書いてください"]);
   });
 
@@ -150,7 +145,7 @@ describe("研究テーマ", () => {
     t.news.queries = [{ id: "", category: "#0", ja: ["がん検診"], en: [] }];
     t.news.googleNews = false;
     t.sns.keywords = ["がん検診"];
-    t.candidates.adoptUserIds = ["123456789012345678"];
+    t.candidates.maxPapers = 7;
     const r = saveTheme(t);
     expect(r.ok).toBe(true);
     const papers = fs.readFileSync(configPath("papers.yaml"), "utf8");
@@ -165,8 +160,8 @@ describe("研究テーマ", () => {
     expect(news).toContain("ja: [ がん検診 ]");
     const c = JSON.parse(fs.readFileSync(configPath("candidates.json"), "utf8"));
     expect(Object.keys(c)[0]).toBe("_comment");
-    expect(c.adopt_user_ids).toEqual(["123456789012345678"]);
-    expect(c.delivery).toBe("app");
+    expect(c.max_papers).toBe(7);
+    expect(c.adopt_window_days).toBe(28); // 画面に出していない項目は触らない
     if (r.ok) expect(r.theme.papers.categories.map((x) => x.id)).toEqual(["oncology", "main"]);
   });
 
@@ -190,10 +185,9 @@ describe("研究テーマ", () => {
     t.papers.topic = " ";
     t.papers.queries[0].category = "no-such";
     t.candidates.maxNews = 99;
-    t.candidates.adoptUserIds = ["me"];
     const r = saveTheme(t);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors).toEqual(["研究テーマを書いてください", "論文の検索語 1 の分類を選んでください", "1 回に届けるニュースの数は 0〜50 にしてください", "👍 を数える人は、Discord のユーザー ID（数字）で書いてください"]);
+    if (!r.ok) expect(r.errors).toEqual(["研究テーマを書いてください", "論文の検索語 1 の分類を選んでください", "1 回に届けるニュースの数は 0〜50 にしてください"]);
     expect(fs.readFileSync(configPath("papers.yaml"), "utf8")).toBe(before);
   });
 

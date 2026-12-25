@@ -172,7 +172,7 @@ export function jobsView(): JobView[] {
     return {
       id: def.id,
       label: def.label,
-      description: def.describe?.() ?? def.description,
+      description: def.description,
       every: def.every,
       schedule: scheduleFor(def, sched),
       running: isRunning(j),

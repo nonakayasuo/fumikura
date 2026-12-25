@@ -153,7 +153,7 @@ async function runCollect(): Promise<void> {
 
   // 古い記事は取り込まない（日付不明は残す）
   const cutoff = Date.now() - config.limits.since_days * 24 * 60 * 60 * 1000;
-  // 一度 Discord に回した・手元から外した記事も取り込み直さない（dismissed.json）
+  // 一度手元から外した記事も取り込み直さない（dismissed.json）
   const dismissed = loadDismissed();
   const recent = incoming.filter((a) => {
     if (isDismissed(a, dismissed)) return false;

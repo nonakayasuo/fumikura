@@ -60,7 +60,7 @@ async function runCollect(): Promise<void> {
   );
 
   console.log(keyStatusLine());
-  // 一度 Discord に回した・手元から外した論文は取り込み直さない（dismissed.json）
+  // 一度手元から外した論文は取り込み直さない（dismissed.json）
   const dismissed = loadDismissed();
   const known = new Set(existing.map(paperKey));
 

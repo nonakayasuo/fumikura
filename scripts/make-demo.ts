@@ -36,9 +36,6 @@ const configDir = path.join(OUT, "config");
 fs.cpSync(path.join(ROOT, "examples", "config"), configDir, { recursive: true });
 fs.cpSync(path.join(ROOT, "examples", "themes", "climate-misinformation"), configDir, { recursive: true });
 fs.writeFileSync(path.join(configDir, "modules.json"), `${JSON.stringify({ news: true, sns: true }, null, 2)}\n`);
-const cand = JSON.parse(fs.readFileSync(path.join(configDir, "candidates.json"), "utf8"));
-cand.delivery = "app";
-fs.writeFileSync(path.join(configDir, "candidates.json"), `${JSON.stringify(cand, null, 2)}\n`);
 
 const { savePapersFile } = await import("../packages/papers/src/store/merge.ts");
 const { PAPERS_JSON, NETWORK_JSON } = await import("../packages/papers/src/paths.ts");

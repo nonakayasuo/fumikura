@@ -3,7 +3,7 @@
 // - データ: 環境変数 FUMIKURA_DATA（無ければリポジトリ直下の data/）
 //     papers/      papers.json・papers.manual.json・dismissed.json など
 //     news/        articles.json・dismissed.json
-//     candidates/  posted.json（Discord に送った候補の記録）
+//     candidates/  inbox.json（受信箱に入れた候補）・state.json（最後に届けた日）
 //     config/      papers.yaml・guardrails.yaml・jev-labels.yaml・news.yaml・candidates.json
 // - 設定: data/config/ に無ければ examples/config/ の雛形を写してから使う（--dry-run のときは写さずに雛形を読む）
 // - .env: 優先順は「プロセスの環境変数 → リポジトリ直下の .env → FUMIKURA_ENV_FILE で指した .env」。

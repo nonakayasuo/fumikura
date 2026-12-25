@@ -62,22 +62,6 @@ export const SERVICES: Service[] = [
     fields: [{ name: "OPENROUTER_API_KEY", label: "API キー", secret: true, placeholder: "sk-or-…" }],
   },
   {
-    id: "discord-webhook",
-    label: "Discord（候補の送り先）",
-    purpose: "候補を Discord のチャンネルに送るときだけ。送り先チャンネルの「連携サービス → ウェブフック」で作った URL",
-    optional: true,
-    howto: "https://support.discord.com/hc/ja/articles/228383668",
-    fields: [{ name: "RESEARCH_CANDIDATES_WEBHOOK_URL", label: "Webhook の URL", secret: true, placeholder: "https://discord.com/api/webhooks/…" }],
-  },
-  {
-    id: "discord-bot",
-    label: "Discord（👍 を読む Bot）",
-    purpose: "Discord に送った候補の 👍 を読むときだけ。Bot をサーバーに招待し、送り先チャンネルの「メッセージ履歴を読む」を許可します",
-    optional: true,
-    howto: "https://discord.com/developers/applications",
-    fields: [{ name: "DISCORD_BOT_TOKEN", label: "Bot のトークン", secret: true }],
-  },
-  {
     id: "bluesky",
     label: "Bluesky",
     purpose: "SNS の投稿の検索を深く取るとき。無くても検索はできます（1 回 100 件まで）。アプリパスワードを使い、ふだんのパスワードは入れません",
@@ -157,21 +141,6 @@ export async function testService(id: string, values: Record<string, string | un
       }
       case "openrouter":
         return verdict(await call(fetchFn, "https://openrouter.ai/api/v1/key", { headers: { Authorization: `Bearer ${v("OPENROUTER_API_KEY")}` } }), "使えます");
-      case "discord-webhook": {
-        const url = v("RESEARCH_CANDIDATES_WEBHOOK_URL");
-        if (!/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+$/.test(url)) return { ok: false, message: "Discord の Webhook の URL の形ではありません" };
-        // GET は送り先の情報を返すだけで、チャンネルには何も送らない
-        const res = await call(fetchFn, url);
-        if (!res.ok) return verdict(res, "");
-        const name = ((await res.json()) as { name?: string }).name;
-        return { ok: true, message: name ? `使えます（Webhook「${name}」）` : "使えます" };
-      }
-      case "discord-bot": {
-        const res = await call(fetchFn, "https://discord.com/api/v10/users/@me", { headers: { Authorization: `Bot ${v("DISCORD_BOT_TOKEN")}` } });
-        if (!res.ok) return verdict(res, "");
-        const name = ((await res.json()) as { username?: string }).username;
-        return { ok: true, message: name ? `使えます（Bot「${name}」）` : "使えます" };
-      }
       case "bluesky":
         return verdict(
           await call(fetchFn, "https://bsky.social/xrpc/com.atproto.server.createSession", {

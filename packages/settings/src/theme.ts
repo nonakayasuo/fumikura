@@ -1,5 +1,5 @@
 // 研究テーマの、よく直す項目を画面で読み書きする（docs/gui-design.md §2.3）。
-// 対象：papers.yaml（テーマ・分類・検索語）、news.yaml（Google ニュース・検索語・媒体を絞る語）、sns.yaml（キーワード）、candidates.json（届ける数・👍 を数える人）。
+// 対象：papers.yaml（テーマ・分類・検索語）、news.yaml（Google ニュース・検索語・媒体を絞る語）、sns.yaml（キーワード）、candidates.json（届ける数）。
 // YAML は注釈を保つ yaml パッケージの Document で書き直し、画面に出していない項目には触らない。
 
 import fs from "node:fs";
@@ -28,7 +28,7 @@ export type ThemeForm = {
   papers: { topic: string; categories: CategoryForm[]; queries: PaperQueryForm[]; sources: Record<PaperSourceId, boolean> };
   news: { googleNews: boolean; queries: NewsQueryForm[]; outletKeywords: { ja: string[]; en: string[] } };
   sns: { keywords: string[] };
-  candidates: { delivery: "app" | "discord"; maxPapers: number; maxNews: number; adoptUserIds: string[] };
+  candidates: { maxPapers: number; maxNews: number };
 };
 
 export const THEME_FILES = ["papers.yaml", "news.yaml", "sns.yaml", "candidates.json"] as const;
@@ -80,11 +80,8 @@ export function loadTheme(): ThemeForm {
     },
     sns: { keywords: strs(s.keywords) },
     candidates: {
-      // 書いていなければ Discord（今までの使い方を変えない）
-      delivery: c.delivery === "app" ? "app" : "discord",
       maxPapers: Number(c.max_papers ?? 10),
       maxNews: Number(c.max_news ?? 10),
-      adoptUserIds: strs(c.adopt_user_ids),
     },
   };
 }
@@ -129,7 +126,7 @@ export function normalizeTheme(f: ThemeForm): ThemeForm {
       outletKeywords: { ja: clean(f.news.outletKeywords.ja), en: clean(f.news.outletKeywords.en) },
     },
     sns: { keywords: clean(f.sns.keywords) },
-    candidates: { delivery: f.candidates.delivery === "app" ? "app" : "discord", maxPapers: Number(f.candidates.maxPapers), maxNews: Number(f.candidates.maxNews), adoptUserIds: clean(f.candidates.adoptUserIds) },
+    candidates: { maxPapers: Number(f.candidates.maxPapers), maxNews: Number(f.candidates.maxNews) },
   };
 }
 
@@ -202,7 +199,6 @@ export function validateTheme(f: ThemeForm): string[] {
   ] as const) {
     if (!Number.isInteger(n) || n < 0 || n > 50) errs.push(`${label}は 0〜50 にしてください`);
   }
-  if (f.candidates.adoptUserIds.some((x) => !/^\d{5,25}$/.test(x))) errs.push("👍 を数える人は、Discord のユーザー ID（数字）で書いてください");
   return errs;
 }
 
@@ -292,10 +288,8 @@ export function renderTheme(form: ThemeForm): Record<(typeof THEME_FILES)[number
   const sns = readDoc("sns.yaml");
   setList(sns, ["keywords"], f.sns.keywords);
   const c = readCandidates();
-  c.delivery = f.candidates.delivery;
   c.max_papers = f.candidates.maxPapers;
   c.max_news = f.candidates.maxNews;
-  c.adopt_user_ids = f.candidates.adoptUserIds;
   const out = {
     "papers.yaml": papers.toString({ lineWidth: 0 }),
     "news.yaml": news.toString({ lineWidth: 0 }),

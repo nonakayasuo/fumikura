@@ -1,12 +1,11 @@
 // 候補を画面の受信箱に届ける（docs/gui-design.md §2.4）。
-// candidates.json の delivery が "app" のとき、候補の仕事は Discord に送る代わりに、選んだ候補を受信箱（論文・ニュースの「未処理」）に残す。
+// 候補の仕事は、選んだ候補を受信箱（論文・ニュースの「未処理」）に残す。
 // どれを受信箱に入れたかは candidates/inbox.json に持つ（論文と記事のファイルは収集のたびに作り直されるので、そこには書かない）。
-// 期限（adopt_window_days）を過ぎても選ばなかった候補は、Discord のときと同じく dismissed.json に記録して外す。
+// 期限（adopt_window_days）を過ぎても選ばなかった候補は、dismissed.json に記録して外す。
 
 import fs from "node:fs";
 import { configPath, dataPath, writeFileAtomic } from "@fumikura/shared";
 
-export type Delivery = "app" | "discord";
 export type CandidateKind = "paper" | "news";
 
 export type InboxEntry = {
@@ -36,11 +35,6 @@ export function loadInbox(): InboxFile {
 
 export function saveInbox(f: InboxFile): void {
   writeFileAtomic(inboxFile(), `${JSON.stringify(f, null, 2)}\n`);
-}
-
-/** 書いていなければ Discord（今までの使い方を変えない）。新しく始める人の雛形は "app" */
-export function deliveryOf(cfg: { delivery?: unknown }): Delivery {
-  return cfg.delivery === "app" ? "app" : "discord";
 }
 
 const ref = (kind: CandidateKind, key: string) => `${kind}:${key}`;
@@ -81,10 +75,10 @@ export function shouldDrop(kind: CandidateKind, key: string, active: Set<string>
 export { ref as inboxRef };
 
 /** 画面に出す受信箱の情報。until は候補の id ごとの「外れる日時」 */
-export type InboxInfo = { delivery: Delivery; windowDays: number; until: Record<string, string> };
+export type InboxInfo = { windowDays: number; until: Record<string, string> };
 
 export function inboxInfo(now = new Date()): InboxInfo {
-  let cfg: { delivery?: unknown; adopt_window_days?: number } = {};
+  let cfg: { adopt_window_days?: number } = {};
   try {
     cfg = JSON.parse(fs.readFileSync(configPath("candidates.json"), "utf8"));
   } catch {
@@ -97,5 +91,5 @@ export function inboxInfo(now = new Date()): InboxInfo {
     const at = Date.parse(e.at);
     if (at >= since) until[`${e.kind}:${e.id}`] = new Date(at + windowDays * DAY).toISOString();
   }
-  return { delivery: deliveryOf(cfg), windowDays, until };
+  return { windowDays, until };
 }

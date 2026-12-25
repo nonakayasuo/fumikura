@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nonakayasuo/fumikura/actions/workflows/ci.yml/badge.svg)](https://github.com/nonakayasuo/fumikura/actions/workflows/ci.yml)
 
-Fumikura（ふみくら・文庫）は、書物を納める蔵の古い呼び名です。研究テーマに合う論文を集め、候補を画面の受信箱（または Discord）に届け、選んだものだけを文献庫に溜めて、論文どうしのつながりを分析する道具。分野は問いません。
+Fumikura（ふみくら・文庫）は、書物を納める蔵の古い呼び名です。研究テーマに合う論文を集め、候補を画面の受信箱に届け、選んだものだけを文献庫に溜めて、論文どうしのつながりを分析する道具。分野は問いません。
 A small research inbox for any field: collect papers (OpenAlex, arXiv, PubMed, Crossref, Semantic Scholar), pick what to read, keep a library, and map how papers connect. News and social media analysis are optional modules.
 
 | いつでも使う（核） | 研究に合わせて足す（設定 → 機能） |
@@ -14,18 +14,18 @@ A small research inbox for any field: collect papers (OpenAlex, arXiv, PubMed, C
 ```
 収集（OpenAlex・arXiv、入れていれば PubMed・Crossref・Semantic Scholar。ニュースを入れていれば Google ニュース・RSS も）
    ↓ 週 1 回
-画面の受信箱（論文／ニュースの「未処理」）に届く ─ または ─ Discord に 1 件 1 通で送る（日本語の紹介つき）
-   ↓ 画面で「採用」を押す                                ↓ 読みたいものに 👍
+画面の受信箱（論文／ニュースの「未処理」）に届く
+   ↓ 画面で「採用」を押す
 画面（論文／ニュース）の「採用」に入る → 読了・メモ・カード画像・つながりの図
 ```
 
-手元に「未処理」を溜めないのが方針です。送った候補も送らなかった候補も手元から外し、`dismissed.json` に記録して二度と取り込みません。
+手元に「未処理」を溜めないのが方針です。選ばなかった候補は手元から外し、`dismissed.json` に記録して二度と取り込みません。
 
 ## はじめかた
 
 画面だけで使う人は [使い方の手引き（docs/guide.md）](./docs/guide.md) を見てください。初めて開くと「はじめかた」の画面が出て、架空の見本のデータで全部の画面を試せます。
 
-必要なもの: [Bun](https://bun.sh) 1.3 以上（画面の Next.js も Bun で動かす）。Discord に送るなら、自分だけが読むサーバーとチャンネル。
+必要なもの: [Bun](https://bun.sh) 1.3 以上（画面の Next.js も Bun で動かす）。
 
 1. **入れる**
    ```bash
@@ -36,18 +36,14 @@ A small research inbox for any field: collect papers (OpenAlex, arXiv, PubMed, C
 3. **研究テーマを書く**：画面の「設定」（右上の歯車、`/settings`）の「研究テーマ」で、研究テーマ（英語で 1〜2 文）・分類・論文の検索語を書く（鍵・機能・データの置き場所もここで入れられる）。検索語が無いまま「候補を集める」を動かすと、集めずに止まって、書くように言う。書き方の例は [examples/themes/](./examples/themes/)（作者のテーマ：気候変動 × 偽情報）。ファイルを直接直すなら
    - `papers.yaml` の `topic`・`queries`（検索語と分類）・`categories`（分類の名前と、関係あるとみなす条件）
    - ニュースを入れたら、`news.yaml` の `queries`・`outlets`（媒体の RSS）
-   - Discord に届けるなら、`candidates.json` の `adopt_user_ids`（自分の Discord ユーザー ID）
-4. **届け先を選ぶ**：既定は画面の受信箱（`candidates.json` の `"delivery": "app"`）。届いた候補は論文・ニュースの「未処理」に入り、`adopt_window_days` 日（既定 28 日）のうちに採用・却下しなかったものは外れる。Discord に届けるなら「設定 → 研究テーマ → 候補を届ける」で Discord を選び（`"delivery": "discord"`）、次を用意する。`delivery` を書いていない設定ファイルは Discord として動く
-   **Discord を使うとき**
-   - 送り先チャンネルの「連携サービス → ウェブフック」で Webhook を作り、URL を `.env` の `RESEARCH_CANDIDATES_WEBHOOK_URL` に
-   - 👍 を読むには [Discord の開発者ポータル](https://discord.com/developers/applications)で自分の Bot を作り、トークンを `DISCORD_BOT_TOKEN` に。Bot をサーバーに招待し、送り先チャンネルの「チャンネルを見る」「メッセージ履歴を読む」を許可する
+4. **候補の届き方**：届いた候補は論文・ニュースの「未処理」（受信箱）に入り、`adopt_window_days` 日（既定 28 日）のうちに採用・却下しなかったものは外れる
 5. **試す**
    ```bash
    bun run candidates --dry-run   # 収集も送信もせず、送る内容だけ表示（外部の API は呼ばない）
-   bun run candidates --force     # 収集 → 候補を届ける（受信箱か Discord）
+   bun run candidates --force     # 収集 → 候補を届ける（受信箱）
    bun run dev                    # 画面 http://localhost:8770
    ```
-   受信箱なら、届いた候補を画面の「未処理」で採用・却下する。Discord なら、読みたい候補に 👍 を付けると、**次の実行**（`bun run candidates --force --no-collect` でもよい）で画面の「採用」に入る
+   届いた候補は、画面の「未処理」で採用・却下する
 6. **毎週動かす**：画面の「仕事」（`/jobs`）で、決まった時刻に動かす予定を入れる（画面のサーバーが動いているあいだに動く。逃した回は次に起動したときに取り戻す）。macOS で画面を開いていないときも動かすなら `bun run schedule:install`（launchd）
 
 ### Mac・Windows のアプリとして開く（試験中）
@@ -68,7 +64,7 @@ bun run desktop:open
 | `papers.yaml` | 研究テーマ（`topic`）、分類の名前と関連度の条件（`categories`）、OpenAlex・arXiv などの検索語と分野、使う収集元（`sources`）、取得上限、和訳のモデル |
 | `guardrails.yaml` | 照合の厳しさ、スコアの上限、除外する論文（blocklist）、「査読あり・上位」と表示する掲載先の名簿（自分の分野の上位誌を足す） |
 | `news.yaml` | ニュース（機能を入れたとき）：Google ニュースを使うか、検索語、媒体の RSS、並び順の重み |
-| `candidates.json` | 1 回に送る本数、取り込みに使う絵文字、取り込む期間、👍 を数える人（`adopt_user_ids`） |
+| `candidates.json` | 1 回に届ける本数、受信箱に残す日数 |
 | `jev-labels.yaml` | 関連度判定の検証（Jev）で使う正解ラベル（任意） |
 | `sns.yaml` | SNS（機能を入れたとき）の投稿の収集：使うサービス、保存してよい日数（`retention_days`）、検索の上限、既定のキーワード、本文を Jev に送ってよいサービス（`classify.external_send`）（任意） |
 | `codebooks/*.yaml` | SNS の投稿の分類の問いと定義（コードブック）。雛形は `codebooks/example.yaml`（任意） |
@@ -96,7 +92,7 @@ FUMIKURA_ENV_FILE=~/my-notes/.env   # 鍵を別の .env にまとめていると
 $FUMIKURA_DATA/
   papers/      papers.json（本体）・papers.manual.json（手で足す論文）・library.json（コレクション・タグ・結び付けた PDF の場所）・dismissed.json・bibliography.md・network.json（つながりの図）など
   news/        articles.json・dismissed.json
-  candidates/  posted.json（Discord に送った候補の記録）
+  candidates/  inbox.json（受信箱に入れた候補）・state.json（最後に届けた日）
   sns/         集めた SNS の投稿（data/）・消した投稿の記録（tombstones.jsonl）・分類の作業データ（coding/）
   config/      上の設定ファイル
 ```
@@ -110,8 +106,6 @@ $FUMIKURA_DATA/
 | `OPENALEX_API_KEY` | OpenAlex の専用枠 | 共有の無料枠で動く（使い切ると止まる） |
 | `CLOUDFLARE_ACCOUNT_ID`・`CLOUDFLARE_API_TOKEN` | 要旨の和訳、候補の日本語紹介（既定のモデル `@cf/openai/gpt-oss-120b` は Cloudflare Workers AI で動く。トークンは「Workers AI」の権限で作る） | 和訳しない・原文の抜粋を送る |
 | `OPENROUTER_API_KEY` | Jev（関連度判定の検証・SNS の分類）。和訳・紹介のモデルを OpenRouter のもの（`anthropic/…` など）にしたとき | Jev を使わない |
-| `RESEARCH_CANDIDATES_WEBHOOK_URL` | 候補の送り先（Discord の Webhook） | 送信できない |
-| `DISCORD_BOT_TOKEN` | 👍 を読む。Bot を送り先のチャンネルに入れ、「チャンネルを見る」「メッセージ履歴を読む」を許可する | 送信だけ行い、取り込みは飛ばす |
 | `BLUESKY_HANDLE`・`BLUESKY_APP_PASSWORD` | Bluesky の投稿の検索を深く取る（[アプリパスワード](https://bsky.app/settings/app-passwords)を使い、本人のパスワードは入れない） | 認証なしの検索で 1 回 100 件まで |
 | `X_BEARER_TOKEN` | X の投稿の検索・展開・ID での確かめ（有料。`sns.yaml` の `platforms.x.enabled: true` と両方そろったときだけ使う） | X は使わない |
 
@@ -129,9 +123,9 @@ $FUMIKURA_DATA/
 | `bun run papers:validate` | 照合の検査とレポート |
 | `bun run papers:network` | 「採用」「読了」の論文の引用・共著・所属を OpenAlex から引き、「つながり」の図（`/network`）のデータを作る（`candidates` の最後にも自動で走る。`--refresh` で取り置きを捨てて引き直す） |
 | `bun run news:collect` / `news:rank` | ニュースを集める／点数だけ付け直す |
-| `bun run candidates` | （Discord のとき）👍 の取り込み → 収集 → 候補を受信箱に入れるか Discord に送る → 手元の未処理を外す（週 1 回。`--dry-run`・`--force`・`--no-collect`・`--clear`）。画面の「仕事」の「候補を集めて届ける」と同じ |
+| `bun run candidates` | 収集 → 候補を受信箱に入れる → 手元の未処理を外す（週 1 回。`--dry-run`・`--force`・`--no-collect`・`--clear`）。画面の「仕事」の「候補を集めて届ける」と同じ |
 | `bun run sns:keyword` / `sns:article <記事 ID>` / `sns:account <handle>` | SNS（Bluesky と、有効にしたときは X）の投稿を、キーワード・ニュース記事・アカウントを起点に集める |
-| `bun run sns:track` | 採用したニュース記事の SNS での広がりを、初回と取り直しの回（既定は 7・28 日後）に集める（`track.enabled: true` のとき。`--dry-run`・`--force`・`--status`）。candidates が 👍 で採用した記事を積み、画面で採用した記事も拾う。毎日の `sns:maintain` からも動く |
+| `bun run sns:track` | 採用したニュース記事の SNS での広がりを、初回と取り直しの回（既定は 7・28 日後）に集める（`track.enabled: true` のとき。`--dry-run`・`--force`・`--status`）。画面で採用した記事を拾う。毎日の `sns:maintain` からも動く |
 | `bun run sns:analyze [ID]` | 分析して、内部用の `analysis.json` と外に出せる集計 `public-summary.json` を作る（`--all` ですべて。収集のあとにも自動で走る） |
 | `bun run sns:datasets` / `sns:check` | 集めたデータセットの一覧／鍵とデータの置き場所の確かめ |
 | `bun run sns:verify` / `sns:expire` / `sns:maintain` | 保存している投稿を ID で確かめて消えたものを消す／保持の期限を過ぎたものを消す／追跡とその両方（毎日） |
@@ -147,7 +141,7 @@ $FUMIKURA_DATA/
 | --- | --- |
 | `packages/papers` | 論文の収集（OpenAlex・arXiv・PubMed・Crossref・Semantic Scholar）、関連度の判定、照合、優先度、和訳、書き出し |
 | `packages/news` | ニュースの収集（Google ニュースの RSS 検索・媒体の RSS）、重複のまとめ、並び順の点数 |
-| `packages/candidates` | Discord への送信と 👍 の取り込み |
+| `packages/candidates` | 候補を受信箱に届ける |
 | `packages/sns` | SNS の投稿の収集（Bluesky・X）、ニュースの追跡、削除の確かめ・削除の依頼・保持の期限、旧形式からの移行、分析、分類（標本・ラベル・Jev・採点） |
 | `packages/jev` | 判断専用のモデル Jev の呼び出しと、人のラベルとの一致の指標（papers と sns が使う） |
 | `packages/shared` | データと設定の置き場所、`.env` の読み込み |
@@ -158,7 +152,6 @@ $FUMIKURA_DATA/
 ## 外部サービスと注意
 
 - **画面は自分の PC だけで使う前提**です。認証が無いので、`127.0.0.1`（自分の PC）でだけ待ち受ける
-- **Discord**：送るのは論文・記事の題名・リンク・要旨や抜粋の一部と日本語の紹介。読むのは送ったメッセージに付いたリアクション（押した人の ID）だけで、手元には採用したかどうかだけを残す（`candidates/posted.json`）。自分だけが読むチャンネルで使い、Bot は自分で作ったものを使う。[Discord 開発者規約](https://support-dev.discord.com/hc/en-us/articles/8562894815383-Discord-Developer-Terms-of-Service)に従う
 - **Google ニュース**：RSS 検索は個人のフィードリーダー用途に限られる。集めた見出しを公開・再配布しない。共有のチャンネルに流さない。不要なら `news.yaml` の `google_news.enabled: false` で止められる
 - **媒体の RSS**：見出し・リンク・媒体・日時・短い抜粋だけを保存し、本文は取得も保存もしない。各媒体の利用条件に従う
 - **OpenAlex**：論文のメタデータは [CC0](https://openalex.org/about)。鍵（`OPENALEX_API_KEY`）が無いと共有の無料枠になる

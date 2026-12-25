@@ -31,7 +31,7 @@ export type TrackRound = {
 export type TrackItem = {
   articleId: string;
   adoptedAt: string;
-  /** candidates = 👍 で採用したとき積んだ / articles = sns:track が採用済みの記事から拾った */
+  /** candidates = 前の版で、候補の仕事が採用と同時に積んだ / articles = sns:track が採用済みの記事から拾った */
   source: "candidates" | "articles";
   /** 積んだ時点で有効だったサービス（あとで有効にしたサービスは、次に積む記事から） */
   platforms: Platform[];
