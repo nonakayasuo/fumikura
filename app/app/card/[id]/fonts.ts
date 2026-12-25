@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const CACHE_DIR = path.join(process.cwd(), ".next", "cache", "og-fonts");
+const CACHE_DIR = path.join(process.env.RESEARCH_DESK_CACHE ?? path.join(process.cwd(), ".next", "cache"), "og-fonts");
 const FAMILY = "Noto Sans JP";
 
 export type CardFont = { name: string; data: ArrayBuffer; weight: 400 | 700; style: "normal" };

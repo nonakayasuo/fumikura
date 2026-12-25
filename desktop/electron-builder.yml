@@ -1,0 +1,18 @@
+appId: dev.research-desk.app
+productName: Research Desk
+directories:
+  output: release
+  buildResources: build
+# 画面のサーバーと CLI は dist/server にまとめ、after-pack.cjs で Resources/server に写す
+files:
+  - dist/main.cjs
+  - package.json
+afterPack: ./after-pack.cjs
+npmRebuild: false
+mac:
+  category: public.app-category.education
+  icon: build/icon.png
+  # 開発者の署名はしない（docs/gui-design.md §3）。Apple シリコンで動かすのに要る、名前の無い署名（ad-hoc）だけ付ける
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false

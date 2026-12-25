@@ -8,14 +8,29 @@
 // - 設定: data/config/ に無ければ examples/config/ の雛形を写してから使う（--dry-run のときは写さずに雛形を読む）
 // - .env: 優先順は「プロセスの環境変数 → リポジトリ直下の .env → RESEARCH_DESK_ENV_FILE で指した .env」。
 //   空の値（OPENROUTER_API_KEY= など）は「書いていない」とみなし、後ろのファイルの値を遮らない
-// - データの置き場所は、環境変数（.env を含む）の RESEARCH_DESK_DATA → 画面の設定（~/.research-desk/settings.json）→ data/ の順
+// - データの置き場所は、環境変数（.env を含む）の RESEARCH_DESK_DATA → 画面の設定（~/.research-desk/settings.json）→ data/（アプリでは「書類」の Research Desk）の順
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+/**
+ * Mac のアプリ（desktop/）の中で動いているときの、同梱したファイルの置き場所。アプリが起動するときに渡す。
+ * 束ねたあとの import.meta.url は組み立てたパソコンのパスになるので、リポジトリの場所はそこから求められない
+ */
+const APP_ROOT = process.env.RESEARCH_DESK_APP_ROOT;
+export const REPO_ROOT = APP_ROOT ? path.resolve(APP_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+
+/** アプリの中か（TypeScript の代わりに、束ねた .mjs を Electron の Node で動かす） */
+export function isPackagedApp(): boolean {
+  return !!process.env.RESEARCH_DESK_APP_ROOT;
+}
+
+/** リポジトリ直下から見たスクリプトのパス。アプリの中では、同じ場所に置いた .mjs を指す */
+export function scriptPath(rel: string): string {
+  return isPackagedApp() ? rel.replace(/\.ts$/, ".mjs") : rel;
+}
 export const EXAMPLES_CONFIG_DIR = path.join(REPO_ROOT, "examples", "config");
 
 function expandHome(p: string): string {
@@ -196,6 +211,8 @@ export function dataDir(): string {
   if (d) return path.resolve(REPO_ROOT, expandHome(d));
   settingsAtStart ??= loadAppSettings();
   if (settingsAtStart.dataDir) return path.resolve(expandHome(settingsAtStart.dataDir));
+  // アプリでは「書類」の中（アプリの中には書かない。入れ替えたときに消えるため）
+  if (process.env.RESEARCH_DESK_DEFAULT_DATA) return path.resolve(process.env.RESEARCH_DESK_DEFAULT_DATA);
   return path.join(REPO_ROOT, "data");
 }
 

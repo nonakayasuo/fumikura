@@ -187,6 +187,19 @@
   - Mac の自動更新（Squirrel.Mac）は署名が要るので使わない。起動時に GitHub Releases を見て「新しい版があります」と知らせ、ダウンロードの場所を開く。
     Windows も同じ形にそろえる
 
+### 3.1 実装で決めたこと（PR 1：Mac で開く）
+
+- `desktop/` に置く。`bun run desktop:build` で `desktop/release/mac-arm64/Research Desk.app` ができる（Apple シリコンだけ。配布はまだしない）
+- 画面のサーバーは、アプリと同じ実行ファイルを Node として（`ELECTRON_RUN_AS_NODE`）別のプロセスで動かす。アプリが落ちたらサーバーも終わる。動いている仕事は最後まで動く
+- CLI は esbuild で束ね、リポジトリと同じ相対パスに `.mjs` で置く。`packages/shared` の `scriptPath` が読み替えるので、仕事の一覧（`registry.ts`）は一つのまま。
+  束ねると `import.meta.url` からリポジトリの場所を求められないので、アプリが `RESEARCH_DESK_APP_ROOT` で渡す
+- ポートは 18770（埋まっていれば空いているところ）。配色の覚えが住所ごとなので、なるべく変えない
+- データの既定は「書類」の `Research Desk`、鍵は `~/.research-desk/.env`（キーチェーンに移すのは次）。リポジトリの `.env` は読まない
+- 窓を閉じてもアプリは Dock に残り、予定の仕事を続ける。⌘Q で終わる。よそへのリンクはいつものブラウザで開き、http(s) でない住所は開かない
+- 組み立てのときは空のデータの置き場所を渡し、`.env` が紛れ込んだら止める
+
+残り：鍵をキーチェーンに・メニューバーの常駐・ログイン時に開く・Intel と Windows・`.dmg` と GitHub Releases（組み立てたパソコンのパスが中に残るので、配るものは GitHub Actions で作る）
+
 ## 4. 段階 3（あとで決める）
 
 - ~~Zotero と直接つなぐ~~：しない（2026-12-13 に決定。このアプリの中で完結させる）
