@@ -62,6 +62,8 @@ await esbuild.build({
 await esbuild.build({ entryPoints: [path.join(DESKTOP, "src/main.ts")], outfile: path.join(DIST, "main.cjs"), bundle: true, platform: "node", format: "cjs", target: "node22", external: ["electron"], logLevel: "warning" });
 await esbuild.build({ entryPoints: [path.join(DESKTOP, "src/server-entry.ts")], outfile: path.join(SERVER, "entry.cjs"), bundle: true, platform: "node", format: "cjs", target: "node22", logLevel: "warning" });
 
+for (const f of ["trayTemplate.png", "trayTemplate@2x.png", "tray-win.png"]) fs.copyFileSync(path.join(DESKTOP, "build", f), path.join(DIST, f));
+
 // 鍵が紛れ込んでいないか、切れたリンクが無いかを最後に確かめる
 const bad: string[] = [];
 for (const f of fs.readdirSync(SERVER, { recursive: true, withFileTypes: true })) {
