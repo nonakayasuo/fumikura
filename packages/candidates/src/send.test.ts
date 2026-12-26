@@ -14,6 +14,8 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
+const env = () => ({ ...process.env, FUMIKURA_DATA: dir, FUMIKURA_SETTINGS: path.join(dir, "settings.json"), FUMIKURA_ENV_FILE: path.join(dir, "none.env") });
+
 /** 外に問い合わせない設定（OpenAlex の語が無く、arXiv は使わない）で動かす */
 function send(limits: string) {
   fs.writeFileSync(
@@ -22,7 +24,7 @@ function send(limits: string) {
   );
   const r = spawnSync(process.execPath, [path.join(REPO_ROOT, "packages/candidates/src/send.ts"), "--force"], {
     encoding: "utf8",
-    env: { ...process.env, FUMIKURA_DATA: dir, FUMIKURA_SETTINGS: path.join(dir, "settings.json"), FUMIKURA_ENV_FILE: path.join(dir, "none.env") },
+    env: env(),
   });
   return { code: r.status, err: r.stderr, delivered: fs.existsSync(path.join(dir, "candidates", "state.json")) };
 }
@@ -49,4 +51,15 @@ test("収集はできて 0 本だったときは、失敗にしない", () => {
   const r = send("limits: { per_query: 5, min_relevance_score: 2 }\n");
   expect(r.code).toBe(0);
   expect(r.delivered).toBe(true);
+}, 30_000);
+
+test("検証は、papers.json が無い・壊れているときは失敗のまま（0 本とは分ける）", () => {
+  const validate = () => spawnSync(process.execPath, [path.join(REPO_ROOT, "packages/papers/src/cli.ts"), "validate"], { encoding: "utf8", env: env() }).status;
+  const file = path.join(dir, "papers", "papers.json");
+  expect(validate()).toBe(1);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ papers: {} }));
+  expect(validate()).toBe(1);
+  fs.writeFileSync(file, JSON.stringify({ papers: [] }));
+  expect(validate()).toBe(0);
 }, 30_000);

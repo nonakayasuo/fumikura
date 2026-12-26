@@ -241,6 +241,11 @@ async function runCollect(): Promise<void> {
 
 async function runValidate(): Promise<void> {
   const file = loadPapersFile(PAPERS_JSON);
+  // ファイルが無い・壊れているのは失敗。正常な 0 本（下）とは分ける
+  if (!fs.existsSync(PAPERS_JSON) || !Array.isArray(file.papers)) {
+    console.error(`[validate] papers.json が無いか、壊れています: ${PAPERS_JSON}`);
+    process.exit(1);
+  }
   if (!file.papers.length) {
     // 収集はできたが 1 本も合わなかったとき。収集の失敗とは分ける
     console.log("[validate] 論文がまだ無いので、何もしない");

@@ -128,6 +128,7 @@ describe("結果の一言", () => {
     expect(explainFailure("…\nHTTP 401 Unauthorized")).toContain("鍵が違う");
     expect(explainFailure("TypeError: fetch failed\n  at x")).toContain("インターネット");
     expect(explainFailure("error: Unable to connect. Is the computer able to access the url?")).toContain("インターネット");
+    expect(explainFailure("The socket connection was closed unexpectedly.")).toContain("インターネット");
     // 仕事の名前の network を、通信の失敗と取り違えない
     expect(explainFailure("> papers:network（network）\n[network] 論文 0\n論文の収集に失敗しました")).toBe("論文の収集に失敗しました");
     // 論文の題名の語を、失敗の原因と取り違えない。後ろに別の行が来ても、失敗の一言を出す
