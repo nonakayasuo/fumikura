@@ -9,6 +9,8 @@
 import fs from "node:fs";
 import yaml from "js-yaml";
 import { CONFIG_YAML, PAPERS_JSON } from "../paths.js";
+import type { Affinity } from "../network/affinity.js";
+import { loadAffinity } from "./affinity.js";
 import { loadPapersFile } from "./merge.js";
 import { loadLibrary, shelfOf, type Collection } from "./collections.js";
 import { openAccessPdf, pdfOf } from "./pdf.js";
@@ -19,6 +21,8 @@ import { normalizePaper } from "../types.js";
 import type { CollectorConfig, Paper } from "../types.js";
 
 export type PaperView = Paper & {
+  /** 文献庫とのつながりの点と理由（papers/affinity.json）。未処理の論文だけ。無ければ null */
+  affinity: Affinity | null;
   /** 査読の有無と掲載先の水準 */
   venueVerdict: ReturnType<typeof classifyVenue>;
   /** guardrails.yaml の blocklist に該当する。未処理には出さない */
@@ -65,11 +69,13 @@ function settingsOf(cfg: CollectorConfig): CollectorSettings {
 export function buildPapersState(): PapersState {
   const guardrails = loadGuardrails();
   const lib = loadLibrary();
+  const affinity = loadAffinity();
   const papers = loadPapersFile(PAPERS_JSON).papers.map((raw): PaperView => {
     const p = normalizePaper(raw);
     const pdf = pdfOf(lib, p.id);
     return {
       ...p,
+      affinity: p.status === "new" ? (affinity[p.id] ?? null) : null,
       venueVerdict: classifyVenue(p, guardrails),
       blocked: isBlocklisted(p, guardrails),
       ...shelfOf(lib, p.id),

@@ -1,4 +1,5 @@
 import { loadNetwork, staleNetworkKey } from "@fumikura/papers/network/fetch";
+import { rejectedOf } from "@fumikura/papers/network/score";
 import { PAPERS_JSON } from "@fumikura/papers/paths";
 import { loadLibrary } from "@fumikura/papers/store/collections";
 import { loadFollows } from "@fumikura/papers/store/follows";
@@ -48,9 +49,7 @@ export default function NetworkPage() {
   // 「次に読む候補」から手元にある論文を除き、却下を点数に入れるために渡す。未処理の論文は、まだ決めていないので候補に残す
   const mine = loadPapersFile(PAPERS_JSON).papers;
   const knownTitles = mine.filter((p) => p.status !== "new").map((p) => p.title);
-  const rejected = mine
-    .filter((p) => p.status === "rejected")
-    .map((p) => ({ venue: p.venue ?? null, authors: (p.authors ?? "").replace(/\s*他$/, "").split(/,|、/).map((s) => s.trim()).filter(Boolean) }));
+  const rejected = rejectedOf(mine);
   const follows = loadFollows().map((f) => ({ kind: f.kind, id: f.id, name: f.name }));
   return (
     <>

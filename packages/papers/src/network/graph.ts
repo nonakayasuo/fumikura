@@ -85,15 +85,9 @@ function paperAuthors(p: Paper, w: Work | null): NetworkPaper["authors"] {
     .map((name) => ({ name: name.replace(/\s*(他|et al\.?)$/i, ""), institutions: [] }));
 }
 
-export function buildGraph(
-  targets: Paper[],
-  works: Map<string, Work | null>,
-  rootMeta: Map<string, RootMeta>,
-  opts: GraphOptions = DEFAULT_GRAPH_OPTIONS,
-  now = new Date(),
-): NetworkFile {
-  const links: NetworkLink[] = [];
-  const papers: NetworkPaper[] = targets.map((p) => {
+/** 論文を図の点にする。OpenAlex の記録があれば、著者・年・掲載誌はそちらを使う */
+export function networkPapers(targets: Paper[], works: Map<string, Work | null>): NetworkPaper[] {
+  return targets.map((p) => {
     const w = works.get(p.id) ?? null;
     const authors = paperAuthors(p, w);
     const year = w?.year ?? p.year;
@@ -113,6 +107,17 @@ export function buildGraph(
       topic: w?.topic ?? null,
     };
   });
+}
+
+export function buildGraph(
+  targets: Paper[],
+  works: Map<string, Work | null>,
+  rootMeta: Map<string, RootMeta>,
+  opts: GraphOptions = DEFAULT_GRAPH_OPTIONS,
+  now = new Date(),
+): NetworkFile {
+  const links: NetworkLink[] = [];
+  const papers = networkPapers(targets, works);
 
   const matched = targets.filter((p) => works.get(p.id)).map((p) => ({ p, w: works.get(p.id)! }));
   const byWork = new Map(matched.map(({ p, w }) => [w.id, p.id]));

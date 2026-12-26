@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import type { PaperStatus } from "@fumikura/papers/types";
 import type { PaperView } from "@fumikura/papers/store/inbox";
+import { reasonText } from "@fumikura/papers/network/affinity";
+import { totalPriority } from "@fumikura/papers/order";
 import { PaperCardButton } from "./PaperCardButton";
 import { useCategoryLabel } from "./CategoryLabels";
 import { BADGE, FLAG_INFO, STATUS_LABEL, TIER_CLS, countryNames } from "./paper-view";
@@ -106,7 +108,7 @@ export function PaperDetail({
         <Meta k="年">{p.year ?? "—"}</Meta>
         <Meta k="掲載誌">{p.venue || "—"}</Meta>
         <Meta k="被引用">{p.citedByCount ?? "—"}</Meta>
-        <Meta k="優先度">{p.priorityScore ?? "—"}</Meta>
+        <Meta k="優先度">{totalPriority(p) ?? "—"}</Meta>
         {p.fwci ? (
           <Meta k="分野平均比" title="FWCI（同じ分野・年・種類の論文と比べた引用の多さ。1.0 が平均）">
             {p.fwci.toFixed(1)}×
@@ -128,6 +130,24 @@ export function PaperDetail({
         </span>
         <Flags flags={p.qualityFlags} />
       </div>
+      {p.affinity && (
+        <section className="mt-4 max-w-[74ch] border-t border-border pt-4">
+          <h3 className="text-[0.8rem] font-bold text-ink3">文献庫とのつながり（優先度に +{p.affinity.points}）</h3>
+          <ul className="mt-1.5 space-y-1.5 text-[0.86rem] leading-[1.6] text-ink2">
+            {p.affinity.reasons.map((r) => (
+              <li key={r.kind}>
+                <span className="font-semibold text-ink">{reasonText(r)}</span>
+                {"titles" in r && (
+                  <span className="block text-[0.8rem] text-ink3">
+                    {r.titles.map((t) => `「${t}」`).join("")}
+                    {r.n > r.titles.length && ` ほか ${r.n - r.titles.length} 本`}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {abstract && (
         <section className="mt-4 max-w-[74ch] border-t border-border pt-4">
           <h3 className="text-[0.8rem] font-bold text-ink3">要旨{abstractJa ? "（日本語訳）" : ""}</h3>
