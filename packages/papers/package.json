@@ -15,7 +15,7 @@
     "network": "bun src/cli.ts network"
   },
   "dependencies": {
-    "commander": "^13.1.0",
+    "commander": "^15.1.0",
     "js-yaml": "^4.1.0",
     "@fumikura/shared": "workspace:*",
     "@fumikura/jev": "workspace:*"
