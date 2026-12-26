@@ -1,7 +1,7 @@
 {
   "name": "@fumikura/desktop",
   "productName": "Fumikura",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Fumikura の画面を Mac・Windows のアプリとして開く",
   "author": "nonakayasuo",
   "license": "MIT",
