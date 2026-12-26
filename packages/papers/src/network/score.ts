@@ -8,7 +8,8 @@
 //   掲載誌 … 載った論文の重みの合計 × 採用した割合。arXiv などのリポジトリは数えない
 //   採用した割合 … 採用・読了 ÷（採用・読了 + 却下）。期限切れは「見なかった」だけかもしれないので数えない
 //
-// 1 本だけでは偶然と区別できないので、どれも 2 本以上あるものだけを出す
+// 1 本だけでは偶然と区別できないので、どれも 2 本以上あるものだけを出す。
+// 著者と掲載誌は、丸めて 0 点になるもの（著者が数百人いる論文の共著者など）も出さない
 
 import type { Paper } from "../types.js";
 import { isRepository } from "../validate/venue-tier.js";
@@ -63,6 +64,7 @@ export function scoreAuthors(papers: NetworkPaper[], rejected: RejectedPaper[] =
       const sum = ps.reduce((s, p) => s + weight(p) * Math.min(1, TEAM / new Set(p.authors.map(authorKey)).size), 0);
       return { key: a.key, name: a.name, score: round(sum * rate(counts)), counts, papers: a.papers };
     })
+    .filter((s) => s.score > 0)
     .sort(byScore);
 }
 
@@ -76,6 +78,7 @@ export function scoreVenues(papers: NetworkPaper[], rejected: RejectedPaper[] = 
       const counts = countOf(ps, no.get(nameKey(v.name)) ?? 0);
       return { key: nameKey(v.name), name: v.name, score: round(ps.reduce((s, p) => s + weight(p), 0) * rate(counts)), counts, papers: v.papers };
     })
+    .filter((s) => s.score > 0)
     .sort(byScore);
 }
 
