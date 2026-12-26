@@ -10,7 +10,7 @@ import { loadPapersFile } from "../store/merge.js";
 import type { Paper } from "../types.js";
 import { titleSimilarity } from "../validate/title-similarity.js";
 import { NETWORK_CACHE_JSON, NETWORK_JSON, PAPERS_JSON } from "../paths.js";
-import { buildGraph, commonRefs, DEFAULT_GRAPH_OPTIONS, networkTargets, type GraphOptions, type NetworkFile, type RootMeta, type Work } from "./graph.js";
+import { buildGraph, commonRefs, DEFAULT_GRAPH_OPTIONS, MIN_COMMON, networkTargets, type GraphOptions, type NetworkFile, type RootMeta, type Work } from "./graph.js";
 
 type Cache = { works: Record<string, Work | null>; roots: Record<string, RootMeta> };
 
@@ -165,9 +165,10 @@ export async function buildNetwork(opts: { refresh?: boolean; graph?: GraphOptio
   const targets = networkTargets(chosen, works);
   const matched = targets.flatMap((p) => (works.get(p.id) ? [{ id: p.id, refs: works.get(p.id)!.refs }] : []));
   const inSet = new Map(targets.flatMap((p) => (works.get(p.id) ? [[works.get(p.id)!.id, p.id] as [string, string]] : [])));
-  const needRoots = [...commonRefs(matched, inSet, graphOpts.minRoot).keys()].filter((id) => !cache.roots[id]);
+  const needRoots = [...commonRefs(matched, inSet, Math.min(graphOpts.minRoot, MIN_COMMON)).keys()].filter((id) => !cache.roots[id]);
   if (needRoots.length) {
     try {
+      // 論文が増えると 2 本以上が引用する文献は数百本になるが、50 本ずつまとめて引くので問い合わせは数回で済む
       for (const m of await fetchRootMeta(needRoots)) cache.roots[m.id] = m;
     } catch (e) {
       failed++;
@@ -197,7 +198,8 @@ export function staleNetworkKey(): string | null {
   const unasked = chosen.some((p) => !(p.id in works));
   const targets = networkTargets(chosen, new Map(Object.entries(works)));
   const same = targets.length === inNet.size && targets.every((p) => inNet.get(p.id) === p.status);
-  if (net && same && !unasked) return null;
+  // common の無い古い図も、一度作り直して「次に読む候補」をそろえる
+  if (net?.common && same && !unasked) return null;
   return chosen.map((p) => `${p.id}:${p.status}`).sort().join("|") || "none";
 }
 

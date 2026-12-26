@@ -538,6 +538,60 @@
    "n": 8
   }
  ],
+ "common": [
+  {
+   "id": "W9900001",
+   "label": "Archetype 1995",
+   "title": "A Classic Fictional Study of Rumors",
+   "year": 1995,
+   "by": [
+    "demo-paper-3",
+    "demo-paper-4",
+    "demo-paper-5",
+    "demo-paper-8",
+    "demo-paper-12",
+    "demo-paper-15",
+    "demo-paper-17",
+    "demo-paper-19",
+    "demo-paper-20",
+    "demo-paper-23",
+    "demo-paper-24"
+   ]
+  },
+  {
+   "id": "W9900003",
+   "label": "Exemplar 2005",
+   "title": "An Invented Theory of Climate Attitudes",
+   "year": 2005,
+   "by": [
+    "demo-paper-5",
+    "demo-paper-7",
+    "demo-paper-8",
+    "demo-paper-11",
+    "demo-paper-12",
+    "demo-paper-16",
+    "demo-paper-17",
+    "demo-paper-19",
+    "demo-paper-24"
+   ]
+  },
+  {
+   "id": "W9900002",
+   "label": "Prototype 2000",
+   "title": "Foundations of Imaginary Network Science",
+   "year": 2000,
+   "by": [
+    "demo-paper-7",
+    "demo-paper-8",
+    "demo-paper-15",
+    "demo-paper-17",
+    "demo-paper-19",
+    "demo-paper-20",
+    "demo-paper-23",
+    "demo-paper-24"
+   ]
+  }
+ ],
  "links": [
   {
    "s": "demo-paper-3",

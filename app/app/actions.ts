@@ -11,6 +11,7 @@ import type { PaperStatus } from "@fumikura/papers/types";
 import { loadConfig } from "@fumikura/papers/config";
 import { describeImport, importToLibrary } from "@fumikura/papers/import/library";
 import { addSnowballPicks, snowball, type Direction, type SnowballResult } from "@fumikura/papers/discover/snowball";
+import { addCommon, followFromNetwork, type FollowRequest } from "@fumikura/papers/discover/common";
 import { followTargets, type FollowTarget } from "@fumikura/papers/discover/follow";
 import { addFollow, loadFollows, removeFollow, type Follow, type FollowKind } from "@fumikura/papers/store/follows";
 import {
@@ -175,6 +176,27 @@ export async function setFollowAction(t: { kind: FollowKind; id: string; name: s
     else removeFollow(String(t.id));
     return null;
   });
+}
+
+/** 「つながり」の「次に読む候補」を文献庫に入れる */
+export async function addCommonAction(id: string): Promise<ShelfResult<string>> {
+  if (isDemo()) return { ok: false, message: "サンプルの表示中は文献庫に追加できません" };
+  try {
+    return { ok: true, value: describeImport(await addCommon(String(id))) };
+  } catch (e) {
+    return { ok: false, message: `追加できませんでした（${(e as Error).message}）` };
+  }
+}
+
+/** 「つながり」から著者・掲載誌をフォローする・やめる */
+export async function followFromNetworkAction(t: FollowRequest, on: boolean): Promise<ShelfResult<null>> {
+  if (isDemo()) return { ok: false, message: "サンプルの表示中はフォローできません" };
+  try {
+    await followFromNetwork({ kind: t.kind === "venue" ? "venue" : "author", key: String(t.key), name: String(t.name), paperId: String(t.paperId) }, on);
+    return { ok: true, value: null };
+  } catch (e) {
+    return { ok: false, message: `フォローを変更できませんでした（${(e as Error).message}）` };
+  }
 }
 
 export async function listFollowsAction(): Promise<Follow[]> {
