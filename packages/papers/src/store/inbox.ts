@@ -7,7 +7,7 @@
  *  - config.yaml    … 収集設定（設定パネルから更新する）
  */
 import fs from "node:fs";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import { CONFIG_YAML, PAPERS_JSON } from "../paths.js";
 import { loadPapersFile } from "./merge.js";
 import { loadLibrary, shelfOf, type Collection } from "./collections.js";

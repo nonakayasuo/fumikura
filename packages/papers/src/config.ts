@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import type { CollectorConfig, GuardrailsConfig } from "./types.js";
 import { CONFIG_YAML, GUARDRAILS_YAML } from "./paths.js";
 
