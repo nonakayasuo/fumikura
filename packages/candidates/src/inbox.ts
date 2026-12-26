@@ -20,14 +20,49 @@ const DAY = 86400_000;
 
 export const inboxFile = () => dataPath("candidates", "inbox.json");
 
+/**
+ * 受信箱の記録を読む。まだ無ければ空。壊れているときは空とみなさずに失敗する
+ * （空とみなすと、届いていた候補がすべて「受信箱にない未処理」になり、まとめて外れてしまう）
+ */
 export function loadInbox(): InboxFile {
+  const file = inboxFile();
+  if (!fs.existsSync(file)) return { schemaVersion: 1, entries: [] };
+  let f: Partial<InboxFile> | null = null;
   try {
-    const f = JSON.parse(fs.readFileSync(inboxFile(), "utf8")) as InboxFile;
-    if (f && f.schemaVersion === 1 && Array.isArray(f.entries)) return f;
-  } catch {
-    // 無い・壊れている
+    f = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    // 読めない（権限・ほかの処理が使用中など）のは、中身が壊れているのとは違う
+    if (!(e instanceof SyntaxError)) throw e;
   }
-  return { schemaVersion: 1, entries: [] };
+  if (typeof f?.schemaVersion === "number" && f.schemaVersion > 1) throw new Error(`受信箱の記録（${file}）は、新しい版の Fumikura で作られています。Fumikura を最新版にしてください`);
+  const ok = f?.schemaVersion === 1 && Array.isArray(f.entries) && f.entries.every((e) => typeof e?.key === "string" && typeof e.id === "string" && !Number.isNaN(Date.parse(e.at)));
+  if (!ok) throw new BrokenInboxError(file);
+  return f as InboxFile;
+}
+
+export class BrokenInboxError extends Error {
+  constructor(file: string) {
+    super(`受信箱の記録（${file}）が壊れています`);
+  }
+}
+
+/**
+ * 受信箱の記録が壊れていたら、手元の未処理の論文から作り直す。期限は now から数え直す。壊れた記録は名前を変えて残す。
+ * 収集の前に呼ぶ（収集のあとだと、まだ届けていない候補まで届いたことになる）。作り直したら、残した記録の場所を返す
+ */
+export function repairInbox(unread: Omit<InboxEntry, "at">[], now: Date): string | null {
+  try {
+    loadInbox();
+    return null;
+  } catch (e) {
+    if (!(e instanceof BrokenInboxError)) throw e;
+  }
+  const backup = inboxFile().replace(/\.json$/, `.broken-${now.toISOString().replace(/\D/g, "").slice(0, 14)}.json`);
+  fs.copyFileSync(inboxFile(), backup);
+  const f: InboxFile = { schemaVersion: 1, entries: [] };
+  addToInbox(f, unread, now);
+  saveInbox(f);
+  return backup;
 }
 
 export function saveInbox(f: InboxFile): void {
@@ -75,7 +110,13 @@ export function inboxInfo(now = new Date()): InboxInfo {
   const windowDays = Number(cfg.adopt_window_days ?? 28);
   const since = now.getTime() - windowDays * DAY;
   const until: Record<string, string> = {};
-  for (const e of loadInbox().entries) {
+  let entries: InboxEntry[] = [];
+  try {
+    entries = loadInbox().entries;
+  } catch {
+    // 壊れていても一覧は開く（期限だけ出さない）。次の収集のときに直す
+  }
+  for (const e of entries) {
     const at = Date.parse(e.at);
     if (at >= since) until[e.id] = new Date(at + windowDays * DAY).toISOString();
   }
