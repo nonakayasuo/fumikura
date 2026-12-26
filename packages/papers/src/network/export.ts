@@ -7,13 +7,13 @@ import type { NetworkFile, NetworkLink, NetworkPaper } from "./graph.js";
 
 export type ExportInput = { papers: NetworkPaper[]; links: NetworkLink[]; clusterOf: Map<string, number>; categoryLabel?: (c: string) => string };
 
-/** 論文どうしの線だけ（機関・土台の文献への線は除く） */
+/** 論文どうしの線だけ（機関・共通文献への線は除く） */
 export function paperLinks(data: Pick<NetworkFile, "links">, ids: Set<string>): NetworkLink[] {
   return data.links.filter((l) => (l.k === "cite" || l.k === "share" || l.k === "author") && ids.has(l.s) && ids.has(l.t));
 }
 
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const LINK_LABEL: Record<NetworkLink["k"], string> = { cite: "引用", share: "参考文献の重なり", author: "同じ著者", inst: "所属", root: "土台の文献" };
+const LINK_LABEL: Record<NetworkLink["k"], string> = { cite: "引用", share: "参考文献の重なり", author: "同じ著者", inst: "所属", root: "共通文献" };
 
 export function toGraphML({ papers, links, clusterOf, categoryLabel = (c) => c }: ExportInput): string {
   const keys: [string, string, "node" | "edge", "string" | "int" | "double"][] = [

@@ -61,8 +61,8 @@ export async function saveSettingsAction(patch: Partial<CollectorSettings>) {
 
 /** 文献庫に取り込む（DOI・arXiv ID を貼る、RIS・BibTeX のファイルを読む）。docs/library-design.md §3 */
 export async function importPapersAction(input: { ids: string; files: { name: string; text: string }[]; category: string; collection?: string | null }): Promise<{ ok: boolean; message: string; added: number; moved: number }> {
-  // 見本の写しに本物の論文を混ぜない・外に問い合わせない
-  if (isDemo()) return { ok: false, message: "見本のデータを見ているあいだは取り込みません。見本を閉じてから取り込んでください", added: 0, moved: 0 };
+  // サンプルの写しに本物の論文を混ぜない・外に問い合わせない
+  if (isDemo()) return { ok: false, message: "サンプルの表示中は取り込めません。サンプルを閉じてから取り込んでください", added: 0, moved: 0 };
   try {
     const config = loadConfig();
     const category = config.categories && input.category in config.categories ? input.category : (Object.keys(config.categories ?? {})[0] ?? "main");
@@ -115,7 +115,7 @@ export async function deleteTagAction(tag: string): Promise<ShelfResult<number>>
 
 /* ───────── PDF（docs/library-design.md §3） ───────── */
 
-/** 手元の PDF を結び付ける（path が空なら外す）。ファイルはコピーせず、場所だけ覚える */
+/** 手元の PDF を関連付ける（path が空なら外す）。ファイルはコピーせず、場所だけ覚える */
 export async function setPdfAction(paperId: string, input: string | null): Promise<ShelfResult<{ pdf: string | null; pdfFound: boolean }>> {
   return shelfTry(() => {
     const pdf = setPdf(String(paperId), input == null ? null : String(input));
@@ -132,7 +132,7 @@ export async function setPdfFolderAction(input: string | null): Promise<ShelfRes
 export async function suggestPdfsAction(paperId: string): Promise<ShelfResult<{ folder: string | null; candidates: PdfCandidate[] }>> {
   return shelfTry(() => {
     const p = loadPapersFile(PAPERS_JSON).papers.find((x) => x.id === String(paperId));
-    if (!p) throw new Error("その論文は手元にありません");
+    if (!p) throw new Error("その論文は文献庫にありません");
     return suggestPdfs(p);
   });
 }
@@ -141,34 +141,34 @@ export async function suggestPdfsAction(paperId: string): Promise<ShelfResult<{ 
 
 /** 起点の論文から、参考文献か被引用をたどる（OpenAlex。7 日取り置く） */
 export async function snowballAction(paperId: string, direction: Direction, refresh = false): Promise<ShelfResult<SnowballResult>> {
-  if (isDemo()) return { ok: false, message: "見本のデータを見ているあいだは、たどれません（外に問い合わせないため）。見本を閉じてから使ってください" };
-  if (direction !== "references" && direction !== "citations") return { ok: false, message: "たどる向きが違います" };
+  if (isDemo()) return { ok: false, message: "サンプルの表示中は、外部に問い合わせないため引用をたどれません。サンプルを閉じてから使ってください" };
+  if (direction !== "references" && direction !== "citations") return { ok: false, message: "たどる方向の指定が正しくありません" };
   try {
     return { ok: true, value: await snowball(String(paperId), direction, { refresh: !!refresh }) };
   } catch (e) {
-    return { ok: false, message: `たどれませんでした（${(e as Error).message}）` };
+    return { ok: false, message: `引用をたどれませんでした（${(e as Error).message}）` };
   }
 }
 
 /** たどった候補のうち選んだものを文献庫に入れる（起点と同じコレクションに入れる） */
 export async function addSnowballAction(paperId: string, direction: Direction, ids: string[]): Promise<ShelfResult<string>> {
-  if (isDemo()) return { ok: false, message: "見本のデータを見ているあいだは入れません" };
+  if (isDemo()) return { ok: false, message: "サンプルの表示中は文献庫に追加できません" };
   return shelfTry(() => describeImport(addSnowballPicks(String(paperId), direction, (ids ?? []).map(String))));
 }
 
-/* ───────── 追いかける（docs/library-design.md §4） ───────── */
+/* ───────── フォロー（docs/library-design.md §4） ───────── */
 
-/** 論文の著者と掲載誌（追いかけているかの印つき） */
+/** 論文の著者と掲載誌（フォロー中のかの印つき） */
 export async function followTargetsAction(paperId: string): Promise<ShelfResult<{ notFound: boolean; targets: FollowTarget[] }>> {
-  if (isDemo()) return { ok: false, message: "見本のデータを見ているあいだは使えません（外に問い合わせないため）" };
+  if (isDemo()) return { ok: false, message: "サンプルの表示中は、外部に問い合わせないため使えません" };
   try {
     return { ok: true, value: await followTargets(String(paperId)) };
   } catch (e) {
-    return { ok: false, message: `著者と掲載誌を取れませんでした（${(e as Error).message}）` };
+    return { ok: false, message: `著者と掲載誌を取得できませんでした（${(e as Error).message}）` };
   }
 }
 
-/** 追いかける・やめる */
+/** フォロー・やめる */
 export async function setFollowAction(t: { kind: FollowKind; id: string; name: string; category: string }, on: boolean): Promise<ShelfResult<null>> {
   return shelfTry(() => {
     if (on) addFollow({ kind: t.kind === "venue" ? "venue" : "author", id: String(t.id), name: String(t.name), category: String(t.category) });

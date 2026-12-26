@@ -96,7 +96,7 @@ export function cardContent(p: PaperView, lang: CardLang): CardContent {
   })();
 
   if (lang === "ja") {
-    const [studied, found] = p.abstractJa ? splitJa(p.abstractJa) : ["日本語の要旨はまだありません。", "英語版のカードを使うか、papers:translate で要旨を訳してください。"];
+    const [studied, found] = p.abstractJa ? splitJa(p.abstractJa) : ["日本語の要旨はまだありません。", "英語版を使うか、papers:translate で要旨を翻訳してください。"];
     return {
       lang,
       eyebrow: "論文サマリー",

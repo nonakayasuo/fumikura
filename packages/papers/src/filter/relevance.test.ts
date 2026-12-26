@@ -244,7 +244,7 @@ describe("設定で書く判定（categories.<id>.relevance）", () => {
   test("preset は無くなったので、書き換え方を言って失敗する", () => {
     expect(() => score("x", "t", null, MIN, { preset: "climate-misinformation" } as never)).toThrow("terms と rules");
   });
-  test("rules は上から順に見て、最初に当たった規則の点数。題名・回数・all・any・not・ignore・pass", () => {
+  test("rules は上から順に見て、最初に当たった規則の点数。タイトル・回数・all・any・not・ignore・pass", () => {
     const rule: RelevanceRule = {
       ignore: ["political  climate"],
       terms: { c: ["cancer", "tumor"], i: ["immunotherapy"], m: ["mouse", "mice"] },

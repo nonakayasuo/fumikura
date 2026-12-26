@@ -71,19 +71,19 @@ export function SnowballButton({ paperId, onAdded }: { paperId: string; onAdded:
 
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)} title="参考文献・被引用をたどって、関係する論文を探す">
+      <Button onClick={() => setOpen(true)} title="この論文の参考文献と被引用文献から、関連する論文を探す">
         <GitFork aria-hidden />
-        たどる
+        引用をたどる
       </Button>
       <Modal
         open={open}
         onOpenChange={setOpen}
         title="参考文献・被引用をたどる"
-        description="この論文が引いている文献（参考文献）と、この論文を引いている文献（被引用）から、読むものを選んで文献庫に入れます。入れた論文は、この論文と同じコレクションに入ります。"
+        description="この論文が引用している文献（参考文献）と、この論文を引用している文献（被引用）から、読みたいものを選んで文献庫に追加します。追加した論文は、この論文と同じコレクションに入ります。"
       >
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Segmented
-            label="たどる向き"
+            label="たどる方向"
             value={direction}
             onValueChange={setDirection}
             options={[
@@ -91,17 +91,17 @@ export function SnowballButton({ paperId, onAdded }: { paperId: string; onAdded:
               { value: "citations", label: "被引用" },
             ]}
           />
-          <Check2 label="手元に無いものだけ" on={onlyNew} onChange={setOnlyNew} />
+          <Check2 label="文献庫にないものだけ" on={onlyNew} onChange={setOnlyNew} />
           <Check2 label="テーマに合いそうなものだけ" on={onlyFits} onChange={setOnlyFits} />
           <button
             type="button"
             onClick={() => load(direction, true)}
             disabled={loading}
             className="ml-auto inline-flex cursor-pointer items-center gap-1 text-[0.78rem] text-ink3 hover:text-accent disabled:opacity-50"
-            title="取り置き（7 日）を使わずに問い合わせ直す"
+            title="キャッシュ（7 日間）を使わず、もう一度問い合わせる"
           >
             <RefreshCw aria-hidden className="size-3.5" />
-            取り直す
+            再取得
           </button>
         </div>
 
@@ -148,7 +148,7 @@ export function SnowballButton({ paperId, onAdded }: { paperId: string; onAdded:
                             {c.paper.venue ? <span className="max-w-64 truncate">{c.paper.venue}</span> : null}
                             <span>被引用 {c.paper.citedByCount ?? "—"}</span>
                             {c.fits ? <span className={`${BADGE} bg-success-bg text-success-ink`}>テーマに合いそう</span> : null}
-                            {c.have ? <span className={`${BADGE} ${STATUS_LABEL[c.have].cls}`}>手元：{STATUS_LABEL[c.have].label}</span> : null}
+                            {c.have ? <span className={`${BADGE} ${STATUS_LABEL[c.have].cls}`}>文献庫：{STATUS_LABEL[c.have].label}</span> : null}
                           </p>
                         </div>
                       </li>
@@ -156,7 +156,7 @@ export function SnowballButton({ paperId, onAdded }: { paperId: string; onAdded:
                   })}
                 </ul>
               ) : (
-                <p className="px-4 py-10 text-center text-[0.86rem] text-ink3">出せる論文がありません。上の絞り込みを外してみてください。</p>
+                <p className="px-4 py-10 text-center text-[0.86rem] text-ink3">表示できる論文がありません。上の絞り込みを外してください。</p>
               )}
             </>
           ) : null}
@@ -169,11 +169,11 @@ export function SnowballButton({ paperId, onAdded }: { paperId: string; onAdded:
             disabled={!selectable.length}
             onClick={() => setPicked(new Set(selectable.filter((c) => c.fits).map((c) => c.paper.id)))}
           >
-            テーマに合いそうなものを全部選ぶ
+            テーマに合いそうなものをすべて選ぶ
           </button>
           <span className="ml-auto text-[0.8rem] text-ink3">{picked.size} 本を選択</span>
           <Button variant="primary" onClick={add} disabled={!picked.size || adding}>
-            文献庫に入れる
+            文献庫に追加
           </Button>
         </div>
       </Modal>

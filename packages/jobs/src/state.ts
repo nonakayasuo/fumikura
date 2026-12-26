@@ -79,7 +79,7 @@ export function settleInterrupted(f: JobsFile, now = new Date()): boolean {
     if (r && r.status === "running" && (r.pid === null || !alive(r.pid))) {
       r.status = "interrupted";
       r.finishedAt = now.toISOString();
-      r.summary = r.summary ?? "途中で止まりました（パソコンの再起動・スリープなど）";
+      r.summary = r.summary ?? "途中で止まりました（パソコンの再起動やスリープなど）";
       const h = j!.history.find((x) => x.runId === r.runId);
       if (h) Object.assign(h, r);
       changed = true;
@@ -125,7 +125,7 @@ export function withStateLock<T>(fn: () => T, timeoutMs = 10_000): T {
     } catch {
       // 既に外れた
     }
-    if (Date.now() > deadline) throw new Error(`仕事の状態のファイルを、ほかの処理が使っています（${dir}）`);
+    if (Date.now() > deadline) throw new Error(`実行状態のファイルを、ほかの処理が使っています（${dir}）`);
     sleepSync(50);
   }
   try {

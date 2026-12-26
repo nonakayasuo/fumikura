@@ -27,9 +27,9 @@ export type PaperView = Paper & {
   collections: string[];
   /** 付けたタグ */
   tags: string[];
-  /** 結び付けた手元の PDF（絶対パス）。無ければ null */
+  /** 関連付けた手元の PDF（絶対パス）。無ければ null */
   pdf: string | null;
-  /** 結び付けた PDF がいまその場所にあるか（動かした・消したら false） */
+  /** 関連付けた PDF がいまその場所にあるか（動かした・消したら false） */
   pdfFound: boolean;
   /** オープンアクセスで読める版（oaUrl、arXiv の論文は arXiv の PDF） */
   openPdf: string | null;
@@ -81,7 +81,7 @@ export function buildPapersState(): PapersState {
   return { papers, settings: settingsOf(loadConfig()), collections: lib.collections, pdfFolder: lib.pdfFolder ?? null };
 }
 
-/** 推薦の優先度下限を変えたとき何件残るか（設定パネルのプレビュー用） */
+/** 「おすすめ」にする優先度の下限を変えたとき何件残るか（設定パネルのプレビュー用） */
 export function previewPriority(minPriority: number): { kept: number; total: number } {
   const papers = loadPapersFile(PAPERS_JSON).papers;
   const kept = papers.filter((p) => (p.priorityScore ?? 0) >= minPriority).length;

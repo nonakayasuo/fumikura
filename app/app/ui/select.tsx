@@ -31,7 +31,7 @@ export function FilterSelect({
       <S.Trigger
         aria-label={label}
         className={cn(
-          "inline-flex min-h-10 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface pr-2.5 pl-3.5 text-[0.82rem] font-semibold text-ink2 outline-none transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 data-[state=open]:border-accent",
+          "inline-flex min-h-10 max-w-full cursor-pointer items-center gap-1.5 rounded-card-sm border border-border bg-surface pr-2.5 pl-3.5 text-[0.82rem] font-semibold text-ink2 outline-none transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 data-[state=open]:border-accent",
           className,
         )}
       >

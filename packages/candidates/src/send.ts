@@ -57,7 +57,7 @@ function run(script: keyof typeof SCRIPTS): boolean {
     console.log(`> ${script}（${step}）`);
     const r = spawnSync(process.execPath, [scriptPath(cli), step], { cwd: REPO_ROOT, stdio: "inherit", windowsHide: true });
     if (r.status !== 0) {
-      console.error(`${script} が失敗した (${r.error?.message ?? `exit ${r.status}`})。手元にある未処理だけで続ける`);
+      console.error(`${script} が失敗しました（${r.error?.message ?? `exit ${r.status}`}）。すでにある未処理の論文だけで続けます`);
       return false;
     }
   }
@@ -94,13 +94,13 @@ function main() {
 
   if (clearOnly) {
     const c = clearLocal(cfg);
-    console.log(`${date} 手元の未処理を外した: 論文 ${c} 本${dryRun ? "（dry-run）" : ""}`);
+    console.log(`${date} 未処理から外しました: 論文 ${c} 本${dryRun ? "（dry-run）" : ""}`);
     return;
   }
 
   // 週 1 回。朝に失敗したときのため昼・夕方にも起動するが、届けていれば何もしない
   if (!args.has("--force") && state.lastRun && Date.parse(date) - Date.parse(state.lastRun) < cfg.min_days_between_runs * 86400_000) {
-    console.log(`${date} 今週は ${state.lastRun} に届け済み`);
+    console.log(`${date} 今週の候補は ${state.lastRun} に届いています`);
     return;
   }
 
@@ -108,7 +108,7 @@ function main() {
   if (!args.has("--no-collect") && !dryRun) {
     // 検索語がまだ無いまま集めると、何も集まらずに失敗したように見えるので、先に言う
     if (!hasPaperQueries(loadPapersConfig())) {
-      console.error("論文の検索語がまだありません。画面の「設定 → 研究テーマ」で、研究テーマと論文の検索語を書いてから動かしてください");
+      console.error("論文の検索語がまだありません。画面の「設定 → 研究テーマ」で入力してから実行してください");
       process.exit(1);
     }
     if (!run("papers:collect")) collectFailed = true;
@@ -136,11 +136,11 @@ function main() {
     if (!collectFailed) writeFileAtomic(STATE, `${JSON.stringify({ lastRun: date } satisfies State, null, 2)}\n`);
   }
   console.log(
-    `${date} 受信箱に入れた: 論文 ${papers.length} 本（${cfg.adopt_window_days} 日のうちに画面で採用・却下する） / 手元から外した: 論文 ${cleared} 本${dryRun ? "（dry-run）" : ""}`,
+    `${date} 未処理に届けました: 論文 ${papers.length} 本（${cfg.adopt_window_days} 日以内に採用・却下してください） / 未処理から外しました: 論文 ${cleared} 本${dryRun ? "（dry-run）" : ""}`,
   );
-  // 手元の分を届けられても、収集の失敗は失敗として終える（画面の「仕事」に「成功」と出さない）
+  // 手元の分を届けられても、収集の失敗は失敗として終える（画面の「収集」に「成功」と出さない）
   if (collectFailed) {
-    console.error(`論文の収集に失敗しました（${papers.length ? `手元にあった ${papers.length} 本だけ届けました` : "届けた候補はありません"}）。ログを見てください`);
+    console.error(`論文の収集に失敗しました（${papers.length ? `手元にあった ${papers.length} 本だけ届けました` : "届けた候補はありません"}）。ログを確認してください`);
     process.exitCode = 1;
   }
 }

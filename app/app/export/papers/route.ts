@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * 論文を RIS（既定）か BibTeX で。?format=bibtex・?scope=all（既定は採用と読了）。
- * ?collection=<ID> でそのコレクションの論文だけにする。付けたタグはキーワードに、結び付けた PDF は RIS の L1・BibTeX の file に入る
+ * ?collection=<ID> でそのコレクションの論文だけにする。付けたタグはキーワードに、関連付けた PDF は RIS の L1・BibTeX の file に入る
  */
 export function GET(req: Request): Response {
   const params = new URL(req.url).searchParams;

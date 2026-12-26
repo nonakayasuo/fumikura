@@ -1,11 +1,10 @@
 @import "tailwindcss";
 
-/* 夜の配色は <html class="dark">（layout.tsx の小さなスクリプトと ui/theme-toggle.tsx が付け外しする） */
+/* ダークの配色は <html class="dark">（layout.tsx の小さなスクリプトと ui/theme-toggle.tsx が付け外しする） */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* 配色トークンを Tailwind のユーティリティとして使えるように公開する。
-   `inline` なので値は var(--name) 経由の参照になり、.theme-papers による
-   カスケード上書きがそのまま bg-accent 等のユーティリティにも反映される。 */
+   `inline` なので値は var(--name) 経由の参照になり、html.dark の上書きがそのまま bg-accent などにも反映される。 */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -23,11 +22,14 @@
   --color-success-border: var(--success-border);
   --color-success-ink: var(--success-ink);
   --color-border: var(--border);
-  --color-blue: var(--blue);
-  --color-blue-bg: var(--blue-bg);
-  --color-red: var(--red);
-  --color-red-bg: var(--red-bg);
   --color-on-accent: var(--on-accent);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-line: var(--rail-line);
+  --color-seal: var(--seal);
+  --color-seal-hover: var(--seal-hover);
+  --color-seal-soft: var(--seal-soft);
+  --color-on-seal: var(--on-seal);
   --color-danger: var(--danger);
   --color-overlay: var(--overlay);
   --color-status-new-bg: var(--status-new-bg);
@@ -51,112 +53,92 @@
 }
 
 :root {
-  /* Scholar（既定）— 編集紙面。温かい紙の地に濃い墨、差し色は朱。
-     淡いグレーグリーンで全体が同じ明度に沈んでいたため、地と文字のコントラストを上げ、
-     影ではなく罫線で構造を出す方針に変えた（2026-09-27 刷新）。 */
-  --bg: #f4f1ea;
-  --surface: #fffdf8;
-  --surface2: #efeade;
-  --ink: #191714;
-  --ink2: #57514a;
-  --ink3: #8d857a;
-  --accent: #b8412c;
-  --accent-hover: #93301f;
-  --accent-soft: #f8ebe5;
-  --warn-bg: #faf0d8;
-  --warn-border: #e6d3a0;
-  --warn-ink: #7a5c17;
-  --success-bg: #e8f0e9;
-  --success-border: #c5d9c8;
-  --success-ink: #2f6b46;
-  --border: #ddd5c7;
-  --blue: #3b82f6;
-  --blue-bg: #eff6ff;
-  --red: #ef4444;
-  --red-bg: #fef2f2;
-  /* 影は輪郭の補助にとどめ、構造は罫線で出す */
-  --shadow: 0 1px 2px rgba(25, 23, 20, 0.05);
-  --shadow-lg: 0 12px 32px rgba(25, 23, 20, 0.1);
-  --radius: 10px;
-  --radius-sm: 6px;
-  --toc-w: 240px;
-
-  --font-family-sans: var(--font-dm-sans), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
-    "Noto Sans JP", Meiryo, sans-serif;
-  --font-family-serif: var(--font-source-serif), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-}
-
-/* Ledger（家計簿）。画面はすべてこの配色で、昼（ここ）と夜（html.dark）の2つを持つ。
-   文字の濃さは WCAG AA（4.5:1）を地・surface2・accent-soft のどれの上でも満たす値にしている */
-.theme-papers {
+  /* 和本（既定・ライト）。藍の表紙、白い紙、墨の字に、朱の印。
+     --rail は左の柱（表紙の藍）、--seal は「採用」の印にだけ使う朱。
+     文字の濃さは WCAG AA（4.5:1）を地・surface2・accent-soft のどれの上でも満たす値にしている */
   color-scheme: light;
-  --bg: #f4f1ec;
-  --surface: #fffefb;
-  --surface2: #f4f1ec;
-  --ink: #1a1814;
-  --ink2: #5c574f;
-  /* 補足の文字（年・掲載誌など）。以前の #9a9488 は地の上で 2.7:1 しかなかった */
-  --ink3: #6e675d;
-  --accent: #1d4f6f;
-  --accent-hover: #163f59;
-  --accent-soft: #e8f0f5;
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --surface2: #f4f6f9;
+  --ink: #17202c;
+  --ink2: #465262;
+  --ink3: #5d6a7b;
+  --accent: #234576;
+  --accent-hover: #17315a;
+  --accent-soft: #e7edf6;
   --on-accent: #ffffff;
-  --border: #e2ddd4;
-  --danger: #8c3b3b;
-  --overlay: rgba(26, 24, 20, 0.42);
-  --warn-bg: #faf0d8;
-  --warn-border: #e6d3a0;
-  --warn-ink: #7a5c17;
-  --success-bg: #e8f0e9;
-  --success-border: #c5d9c8;
-  --success-ink: #2f6b46;
-  --status-new-bg: #fef3e2;
-  --status-new-ink: #9a5b00;
-  --status-reviewed-bg: #eef0f2;
-  --status-reviewed-ink: #4a5568;
-  --status-rejected-bg: #f6e9e5;
-  --status-rejected-ink: #8c3b3b;
-  --status-rejected-border: #e7cfc8;
-  --shadow: 0 2px 16px rgba(26, 24, 20, 0.06);
-  --shadow-lg: 0 8px 28px rgba(26, 24, 20, 0.1);
-  --shadow-modal: 0 16px 48px rgba(26, 24, 20, 0.24);
-  --radius: 14px;
-  --radius-sm: 10px;
-  --font-family-sans: var(--font-dm-sans), "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
-  --font-family-serif: var(--font-source-serif), "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --rail: #234576;
+  --rail-ink: #dce6f3;
+  --rail-line: rgba(238, 243, 248, 0.55);
+  --seal: #b5371f;
+  --seal-hover: #942b17;
+  --seal-soft: #fbece8;
+  --on-seal: #ffffff;
+  --border: #d5dce5;
+  --danger: #a3302a;
+  --overlay: rgba(18, 28, 44, 0.45);
+  --warn-bg: #fdf3d9;
+  --warn-border: #ead59c;
+  --warn-ink: #74540d;
+  --success-bg: #e6f2ea;
+  --success-border: #bfdac8;
+  --success-ink: #27643f;
+  --status-new-bg: #e9edf2;
+  --status-new-ink: #465262;
+  --status-reviewed-bg: #e7edf6;
+  --status-reviewed-ink: #234576;
+  --status-rejected-bg: #eceff3;
+  --status-rejected-ink: #5d6a7b;
+  --status-rejected-border: #d5dce5;
+  --shadow: 0 1px 2px rgba(23, 32, 44, 0.05);
+  --shadow-lg: 0 10px 30px rgba(23, 32, 44, 0.14);
+  --shadow-modal: 0 16px 48px rgba(23, 32, 44, 0.26);
+  --radius: 10px;
+  --radius-sm: 7px;
+
+  --font-family-sans: var(--font-dm-sans), "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", Meiryo, system-ui, sans-serif;
+  /* 欧文の題は Source Serif、和文の見出しは Zen Old Mincho */
+  --font-family-serif: var(--font-source-serif), var(--font-zen-mincho), "Hiragino Mincho ProN", "Yu Mincho", serif;
 }
 
-/* 夜。紙の温かさを残した暗い地に、明るめの藍を差し色にする。値は WCAG AA で検証済み */
-html.dark .theme-papers {
+/* ダーク。藍を沈めた地に、明るい藍と朱。値は WCAG AA で検証済み */
+html.dark {
   color-scheme: dark;
-  --bg: #141311;
-  --surface: #1c1a17;
-  --surface2: #24211d;
-  --ink: #ece6dc;
-  --ink2: #c0b8ab;
-  --ink3: #9b9286;
-  --accent: #86b6d9;
-  --accent-hover: #a9cbe5;
-  --accent-soft: #1d2d38;
-  --on-accent: #0f1d27;
-  --border: #3a352e;
-  --danger: #ec958a;
+  --bg: #0f141c;
+  --surface: #171e29;
+  --surface2: #1e2734;
+  --ink: #e7ecf3;
+  --ink2: #b6c1cf;
+  --ink3: #94a1b2;
+  --accent: #93b8e8;
+  --accent-hover: #b4cff1;
+  --accent-soft: #1f304a;
+  --on-accent: #0d1a2c;
+  --rail: #172b4a;
+  --rail-ink: #c9d6e8;
+  --rail-line: rgba(201, 214, 232, 0.4);
+  --seal: #f2917d;
+  --seal-hover: #f7ab9b;
+  --seal-soft: #3b231f;
+  --on-seal: #2a0f09;
+  --border: #2f3a4a;
+  --danger: #f0978d;
   --overlay: rgba(0, 0, 0, 0.6);
-  --warn-bg: #322812;
-  --warn-border: #5a4820;
-  --warn-ink: #e8c879;
-  --success-bg: #17291d;
-  --success-border: #2b4a34;
-  --success-ink: #8fd0a3;
-  --status-new-bg: #3a2b12;
-  --status-new-ink: #f1bd6b;
-  --status-reviewed-bg: #2a2d31;
-  --status-reviewed-ink: #bcc4cf;
-  --status-rejected-bg: #3b221f;
-  --status-rejected-ink: #ec958a;
-  --status-rejected-border: #5c3530;
-  --shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --warn-bg: #2f2814;
+  --warn-border: #574920;
+  --warn-ink: #e8ca80;
+  --success-bg: #152a1e;
+  --success-border: #2a4b37;
+  --success-ink: #8fd0a6;
+  --status-new-bg: #263040;
+  --status-new-ink: #b6c1cf;
+  --status-reviewed-bg: #1f304a;
+  --status-reviewed-ink: #93b8e8;
+  --status-rejected-bg: #222b38;
+  --status-rejected-ink: #94a1b2;
+  --status-rejected-border: #2f3a4a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
   --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.6);
 }
 
@@ -170,7 +152,11 @@ html.dark .theme-papers {
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.7;
-    min-height: 100vh;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
   }
   a {
     color: var(--color-accent);
@@ -178,6 +164,20 @@ html.dark .theme-papers {
   a:hover {
     color: var(--color-accent-hover);
   }
+}
+
+/* 和本の綴じ糸。左の柱（ResearchTabs）の右端に、縦の糸と四つの綴じ目を描く */
+@utility binding {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 12px;
+  border-left: 1.5px solid var(--rail-line);
+  background-image: linear-gradient(var(--rail-line), var(--rail-line)), linear-gradient(var(--rail-line), var(--rail-line)),
+    linear-gradient(var(--rail-line), var(--rail-line)), linear-gradient(var(--rail-line), var(--rail-line));
+  background-size: 100% 1.5px;
+  background-repeat: no-repeat;
+  background-position: 0 8%, 0 36%, 0 64%, 0 92%;
 }
 
 /* 選択肢・窓の出かた（ui/select.tsx・ui/dialog.tsx）。動きを減らす設定では出さない。

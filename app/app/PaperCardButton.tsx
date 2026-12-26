@@ -60,7 +60,7 @@ function CardModal({ paperId, nonce, onClose }: { paperId: string; nonce: number
   return (
     <div className="mt-3.5 flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <div role="radiogroup" aria-label="画像の言語" className="flex rounded-full border border-border p-0.5">
+        <div role="radiogroup" aria-label="画像の言語" className="flex rounded-card-sm border border-border p-0.5">
           {(
             [
               ["ja", "日本語"],
@@ -73,7 +73,7 @@ function CardModal({ paperId, nonce, onClose }: { paperId: string; nonce: number
               role="radio"
               aria-checked={lang === key}
               onClick={() => switchLang(key)}
-              className={`min-h-9 cursor-pointer rounded-full px-4 text-[0.84rem] font-semibold transition-colors ${
+              className={`min-h-9 cursor-pointer rounded-card-sm px-4 text-[0.84rem] font-semibold transition-colors ${
                 lang === key ? "bg-accent text-on-accent" : "text-ink2 hover:text-accent"
               }`}
             >
@@ -89,7 +89,7 @@ function CardModal({ paperId, nonce, onClose }: { paperId: string; nonce: number
         )}
         {failed ? (
           <p className="absolute inset-0 grid place-items-center px-6 text-center text-[0.86rem] text-danger">
-            画像を作れませんでした。初回は日本語フォントの取得にネット接続が必要です。
+            画像を作れませんでした。初回は日本語フォントをダウンロードするため、インターネット接続が必要です。
           </p>
         ) : (
           // next/image は使わない（毎回生成する PNG で、最適化の対象にしないため）
@@ -106,7 +106,7 @@ function CardModal({ paperId, nonce, onClose }: { paperId: string; nonce: number
 
       {lang === "en" && (
         <p className="text-[0.78rem] text-ink3">
-          英語版は、英語の要約がまだ無いため要旨の「目的の文」と「結果の文」から作っています。
+          英語版は、要旨のうち目的と結果を述べた文から作っています。
         </p>
       )}
 

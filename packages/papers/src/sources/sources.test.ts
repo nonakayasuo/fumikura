@@ -17,7 +17,7 @@ describe("PubMed", () => {
 <PubmedArticle><MedlineCitation><PMID Version="1">222</PMID><Article><Journal><Title>J</Title><JournalIssue><PubDate><MedlineDate>2021 Jan-Feb</MedlineDate></PubDate></JournalIssue></Journal>
 <ArticleTitle>No DOI here</ArticleTitle><Abstract><AbstractText>Plain.</AbstractText></Abstract></Article></MedlineCitation></PubmedArticle>
 </PubmedArticleSet>`;
-  test("題名・要旨（段落の見出し付き）・著者・年・DOI・掲載誌・PMC を読む。DOI が無ければ PMID の ID", () => {
+  test("タイトル・要旨（段落の見出し付き）・著者・年・DOI・掲載誌・PMC を読む。DOI が無ければ PMID の ID", () => {
     const [a, b] = parsePubmedXml(xml, "main", now);
     expect(a).toMatchObject({
       id: "doi-10-1016-s0140-6736-24-00001-x",
@@ -36,7 +36,7 @@ describe("PubMed", () => {
 });
 
 describe("Crossref", () => {
-  test("JATS の要旨を文にし、著者・年・掲載誌を読む。題名の無いものは外す", () => {
+  test("JATS の要旨を文にし、著者・年・掲載誌を読む。タイトルの無いものは外す", () => {
     const p = mapCrossrefWork(
       {
         DOI: "10.1177/ABC",

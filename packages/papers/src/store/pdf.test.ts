@@ -28,13 +28,13 @@ describe("手元の PDF", () => {
   test("絶対パス・.pdf・あるファイルだけ受け付ける", () => {
     const p = file("ok.pdf");
     expect(checkPdfFile(p)).toBe(path.resolve(p));
-    expect(() => checkPdfFile("")).toThrow("書いてください");
+    expect(() => checkPdfFile("")).toThrow("入力してください");
     expect(() => checkPdfFile("rel/x.pdf")).toThrow("絶対パス");
     expect(() => checkPdfFile(file("note.txt"))).toThrow(".pdf");
     expect(() => checkPdfFile(path.join(dir, "none.pdf"))).toThrow("見つかりません");
   });
 
-  test("結び付ける・外す。コレクションとタグは残し、タグを変えても PDF は残る", () => {
+  test("関連付ける・外す。コレクションとタグは残し、タグを変えても PDF は残る", () => {
     const p = file("a.pdf");
     setShelf("p1", { tags: ["x"] });
     expect(setPdf("p1", p)).toBe(path.resolve(p));
@@ -57,7 +57,7 @@ describe("手元の PDF", () => {
     expect(pdfOf(lib, "p3")).toBeNull();
   });
 
-  test("探すフォルダを決めると、題名・著者・年の合う PDF を並べる（隠しフォルダは見ない）", () => {
+  test("探すフォルダを決めると、タイトル・著者・年の合う PDF を並べる（隠しフォルダは見ない）", () => {
     const root = path.join(dir, "zotero");
     file("zotero/storage/AB12CD/Lewandowsky et al. - 2017 - Beyond Misinformation Understanding and Coping with the Post-Truth Era.pdf");
     file("zotero/storage/EF34GH/Cook - 2017 - Neutralizing misinformation through inoculation.pdf");

@@ -42,7 +42,7 @@ export function ShelfEditor({
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-1 text-[0.76rem] font-bold text-ink3">コレクション</span>
         {shelf.collections.map((id) => (
-          <Chip key={id} label={nameOf(id)} onRemove={() => onChange({ ...shelf, collections: shelf.collections.filter((c) => c !== id) })} removeLabel={`${nameOf(id)}から出す`} />
+          <Chip key={id} label={nameOf(id)} onRemove={() => onChange({ ...shelf, collections: shelf.collections.filter((c) => c !== id) })} removeLabel={`${nameOf(id)}から外す`} />
         ))}
         <CollectionPicker
           selected={shelf.collections}
@@ -74,9 +74,9 @@ export function ShelfEditor({
           }}
           onBlur={addTag}
           list={listId}
-          placeholder="タグを足す"
-          aria-label="タグを足す"
-          className="min-h-8 w-36 rounded-full border border-dashed border-border bg-surface px-3 text-[0.8rem] text-ink outline-none focus:border-accent"
+          placeholder="タグを追加"
+          aria-label="タグを追加"
+          className="min-h-8 w-36 rounded-card-sm border border-dashed border-border bg-surface px-3 text-[0.8rem] text-ink outline-none focus:border-accent"
         />
         <datalist id={listId}>
           {allTags
@@ -92,7 +92,7 @@ export function ShelfEditor({
 
 function Chip({ label, onRemove, removeLabel, icon = false }: { label: string; onRemove: () => void; removeLabel: string; icon?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-bg py-0.5 pr-1 pl-2.5 text-[0.78rem] text-ink2">
+    <span className="inline-flex items-center gap-1 rounded-card-sm border border-border bg-bg py-0.5 pr-1 pl-2.5 text-[0.78rem] text-ink2">
       {icon ? <Tag aria-hidden className="size-3 text-ink3" /> : null}
       {label}
       <button type="button" onClick={onRemove} aria-label={removeLabel} className="inline-flex size-5 cursor-pointer items-center justify-center rounded-full text-ink3 hover:bg-surface hover:text-ink">
@@ -132,17 +132,17 @@ function CollectionPicker({
       <Popover.Trigger asChild>
         <button
           type="button"
-          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border border-dashed border-border px-3 text-[0.8rem] text-ink2 hover:border-accent hover:text-accent"
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-card-sm border border-dashed border-border px-3 text-[0.8rem] text-ink2 hover:border-accent hover:text-accent"
         >
           <FolderPlus aria-hidden className="size-3.5" />
-          入れる
+          追加
         </button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           align="start"
           sideOffset={6}
-          aria-label="コレクションに入れる"
+          aria-label="コレクションに追加"
           className="z-50 w-72 max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface p-2 shadow-card-lg outline-none data-[state=open]:animate-[rd-pop_140ms_ease-out]"
         >
           {collections.length ? (
@@ -168,7 +168,7 @@ function CollectionPicker({
               })}
             </ul>
           ) : (
-            <p className="px-2.5 py-2 text-[0.8rem] text-ink3">まだコレクションがありません。下で作れます。</p>
+            <p className="px-2.5 py-2 text-[0.8rem] text-ink3">まだコレクションがありません。下で作成できます。</p>
           )}
           <div className="mt-1.5 flex gap-1.5 border-t border-border px-1 pt-2">
             <input
@@ -185,9 +185,9 @@ function CollectionPicker({
               aria-label="新しいコレクションの名前"
               className="min-h-9 min-w-0 flex-1 rounded-card-sm border border-border bg-surface px-2.5 text-[0.84rem] text-ink outline-none focus:border-accent"
             />
-            <Button onClick={() => void create()} disabled={!name.trim() || busy} aria-label="作って入れる">
+            <Button onClick={() => void create()} disabled={!name.trim() || busy} aria-label="作成して追加">
               <Plus aria-hidden />
-              作る
+              作成
             </Button>
           </div>
         </Popover.Content>

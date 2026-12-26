@@ -37,7 +37,7 @@ describe("年ごとの流れ", () => {
     expect(bins).toHaveLength(8);
   });
 
-  test("群ごとの最初・最後・真ん中の年と、新しい論文（最新の年から 2 年以内）の割合", () => {
+  test("グループごとの最初・最後・真ん中の年と、新しい論文（最新の年から 2 年以内）の割合", () => {
     const s = groupSpans(papers, groupOf, ["1", "2"]);
     expect(s).toEqual([
       { key: "1", n: 3, first: 2020, last: 2024, median: 2022, recent: 1 / 3 },

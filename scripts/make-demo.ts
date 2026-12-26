@@ -1,5 +1,5 @@
 /**
- * 見本のデータ（examples/demo/）を作り直す（docs/gui-design.md §2.5）。
+ * サンプルデータ（examples/demo/）を作り直す（docs/gui-design.md §2.5）。
  * 論文・受信箱・つながりの図を、すべて架空の中身で作る。
  * 実在の論文・著者は使わない（DOI は例示用の 10.5555、URL は example.org）。
  *
@@ -17,7 +17,7 @@ const DEMO_NOW = new Date("2026-12-01T09:00:00+09:00");
 const DAY = 86400_000;
 const at = (daysAgo: number, hours = 0) => new Date(DEMO_NOW.getTime() - daysAgo * DAY + hours * 3600_000).toISOString();
 
-// 書く先をデータの置き場所にしてから、各パッケージを読み込む（パスは読み込んだときに決まる）
+// 書く先をデータの保存先にしてから、各パッケージを読み込む（パスは読み込んだときに決まる）
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 process.env.FUMIKURA_DATA = OUT;
@@ -94,12 +94,12 @@ const papers = PAPER_SEEDS.map((s, i) => {
     url: `https://example.org/papers/${i + 1}`,
     doi: `10.5555/demo.${i + 1}`,
     abstract: `This is a fictional abstract written for the Fumikura demo. It describes "${s.title}" so that every screen has something to show. No real study, author, or result is implied.`,
-    abstractJa: `Fumikura の見本のために書いた架空の要旨です。「${s.ja}」という設定で、画面を埋めるためだけに置いています。実在の研究・著者・結果ではありません。`,
+    abstractJa: `Fumikura のサンプルのために書いた架空の要旨です。「${s.ja}」という設定で、画面を埋めるためだけに置いています。実在の研究・著者・結果ではありません。`,
     source: "openalex" as const,
     status,
     readAt: status === "reviewed" ? at(3 + i) : null,
     collectedAt: at(10 + i),
-    memo: status === "reviewed" ? "見本のメモ：研究の問いとの関係を一言で書いておく。" : null,
+    memo: status === "reviewed" ? "サンプルのメモ：研究の問いとの関係を一言で書いておく。" : null,
     extra: [],
     venue: VENUES[i % VENUES.length],
     citedByCount: Math.floor(rand() * 120),
@@ -112,7 +112,7 @@ const papers = PAPER_SEEDS.map((s, i) => {
 savePapersFile(PAPERS_JSON, papers.map(({ authorsList: _a, ...p }) => p) as never);
 
 // ---------- コレクションとタグ（papers/library.json） ----------
-// ID は決まった値にする（見本は作り直しても同じ中身にする）
+// ID は決まった値にする（サンプルは作り直しても同じ中身にする）
 const COLLECTIONS = [
   { id: "c-demo-thesis", name: "修士論文の先行研究" },
   { id: "c-demo-methods", name: "方法の参考" },
@@ -175,5 +175,5 @@ for (const f of [PAPERS_JSON]) {
   fs.writeFileSync(f, `${JSON.stringify(j, null, 2)}\n`);
 }
 fs.rmSync(process.env.FUMIKURA_SETTINGS!, { force: true });
-console.log(`見本のデータを書きました: ${OUT}`);
+console.log(`サンプルデータを書きました: ${OUT}`);
 console.log(`  論文 ${papers.length}・受信箱 ${inbox.entries.length}・つながり 論文 ${graph.papers.length}／線 ${graph.links.length}`);

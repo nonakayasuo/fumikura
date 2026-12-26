@@ -19,7 +19,7 @@ export const SERVICES: Service[] = [
   {
     id: "openalex",
     label: "OpenAlex",
-    purpose: "論文の収集。無くても集められます（共有の無料枠を使うので、混んでいると遅くなります）",
+    purpose: "論文の収集に使います。なくても集められますが、共有の無料枠を使うため、混雑時は遅くなります",
     optional: true,
     howto: "https://help.openalex.org/api/authentication/",
     fields: [{ name: "OPENALEX_API_KEY", label: "API キー", secret: true }],
@@ -27,7 +27,7 @@ export const SERVICES: Service[] = [
   {
     id: "semanticscholar",
     label: "Semantic Scholar",
-    purpose: "論文の収集で Semantic Scholar を入れたとき。無くても集められますが、共有の枠が混んでいると断られることがあります",
+    purpose: "収集元に Semantic Scholar を加えたときに使います。なくても集められますが、混雑時は失敗することがあります",
     optional: true,
     howto: "https://www.semanticscholar.org/product/api#api-key-form",
     fields: [{ name: "SEMANTIC_SCHOLAR_API_KEY", label: "API キー", secret: true }],
@@ -35,7 +35,7 @@ export const SERVICES: Service[] = [
   {
     id: "ncbi",
     label: "PubMed（NCBI）",
-    purpose: "論文の収集で PubMed を入れたとき。無くても集められます（鍵があると速く問い合わせられます）",
+    purpose: "収集元に PubMed を加えたときに使います。なくても集められますが、あると速くなります",
     optional: true,
     howto: "https://support.nlm.nih.gov/kbArticle/?pn=KA-05317",
     fields: [{ name: "NCBI_API_KEY", label: "API キー", secret: true }],
@@ -43,7 +43,7 @@ export const SERVICES: Service[] = [
   {
     id: "workers-ai",
     label: "Cloudflare Workers AI",
-    purpose: "要旨の和訳（既定のモデル @cf/… を使うとき）。無ければ和訳をしません",
+    purpose: "要旨を日本語に翻訳するときに使います（初期設定のモデル @cf/… の場合）。なければ翻訳しません",
     optional: true,
     howto: "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
     fields: [
@@ -54,7 +54,7 @@ export const SERVICES: Service[] = [
   {
     id: "openrouter",
     label: "OpenRouter",
-    purpose: "Jev（関連度判定の検証）と、OpenRouter のモデル名（anthropic/… など）で和訳をするとき",
+    purpose: "関連度の判定を Jev で確かめるときと、OpenRouter のモデル（anthropic/… など）で翻訳するときに使います",
     optional: true,
     howto: "https://openrouter.ai/keys",
     fields: [{ name: "OPENROUTER_API_KEY", label: "API キー", secret: true, placeholder: "sk-or-…" }],
@@ -83,10 +83,10 @@ async function call(fetchFn: Fetch, url: string, init: RequestInit = {}): Promis
 
 function verdict(res: Response, okMessage: string): TestResult {
   if (res.ok) return { ok: true, message: okMessage };
-  if (res.status === 401 || res.status === 403) return { ok: false, message: `鍵が違うか、期限が切れています（${res.status}）` };
-  if (res.status === 404) return { ok: false, message: "見つかりません。URL か鍵を確かめてください（404）" };
-  if (res.status === 429) return { ok: false, message: "問い合わせの回数の上限に当たりました。時間をおいて試してください（429）" };
-  return { ok: false, message: `うまくいきませんでした（${res.status}）` };
+  if (res.status === 401 || res.status === 403) return { ok: false, message: `API キーが間違っているか、期限が切れています（${res.status}）` };
+  if (res.status === 404) return { ok: false, message: "見つかりません。URL か API キーを確認してください（404）" };
+  if (res.status === 429) return { ok: false, message: "利用回数の上限に達しました。時間をおいて試してください（429）" };
+  return { ok: false, message: `失敗しました（${res.status}）` };
 }
 
 /**
@@ -94,18 +94,18 @@ function verdict(res: Response, okMessage: string): TestResult {
  */
 export async function testService(id: string, values: Record<string, string | undefined>, fetchFn: Fetch = fetch): Promise<TestResult> {
   const s = service(id);
-  if (!s) return { ok: false, message: "そのサービスはありません" };
+  if (!s) return { ok: false, message: "そのサービスには対応していません" };
   const v = (name: string) => (values[name]?.trim() || process.env[name] || "").trim();
   const missing = s.fields.filter((f) => !v(f.name)).map((f) => f.label);
-  if (missing.length) return { ok: false, message: `${missing.join("と")}が入っていません` };
+  if (missing.length) return { ok: false, message: `${missing.join("と")}が入力されていません` };
   try {
     switch (id) {
       case "openalex":
-        return verdict(await call(fetchFn, `https://api.openalex.org/works?per-page=1&api_key=${encodeURIComponent(v("OPENALEX_API_KEY"))}`), "使えます");
+        return verdict(await call(fetchFn, `https://api.openalex.org/works?per-page=1&api_key=${encodeURIComponent(v("OPENALEX_API_KEY"))}`), "接続できました");
       case "semanticscholar":
-        return verdict(await call(fetchFn, "https://api.semanticscholar.org/graph/v1/paper/search?query=test&limit=1&fields=title", { headers: { "x-api-key": v("SEMANTIC_SCHOLAR_API_KEY") } }), "使えます");
+        return verdict(await call(fetchFn, "https://api.semanticscholar.org/graph/v1/paper/search?query=test&limit=1&fields=title", { headers: { "x-api-key": v("SEMANTIC_SCHOLAR_API_KEY") } }), "接続できました");
       case "ncbi":
-        return verdict(await call(fetchFn, `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi?db=pubmed&retmode=json&api_key=${encodeURIComponent(v("NCBI_API_KEY"))}`), "使えます");
+        return verdict(await call(fetchFn, `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi?db=pubmed&retmode=json&api_key=${encodeURIComponent(v("NCBI_API_KEY"))}`), "接続できました");
       case "workers-ai": {
         // モデルの一覧を 1 件だけ引く。推論はしないのでお金はかからない
         const account = encodeURIComponent(v("CLOUDFLARE_ACCOUNT_ID"));
@@ -113,16 +113,16 @@ export async function testService(id: string, values: Record<string, string | un
           await call(fetchFn, `https://api.cloudflare.com/client/v4/accounts/${account}/ai/models/search?per_page=1`, {
             headers: { Authorization: `Bearer ${v("CLOUDFLARE_API_TOKEN")}` },
           }),
-          "使えます",
+          "接続できました",
         );
       }
       case "openrouter":
-        return verdict(await call(fetchFn, "https://openrouter.ai/api/v1/key", { headers: { Authorization: `Bearer ${v("OPENROUTER_API_KEY")}` } }), "使えます");
+        return verdict(await call(fetchFn, "https://openrouter.ai/api/v1/key", { headers: { Authorization: `Bearer ${v("OPENROUTER_API_KEY")}` } }), "接続できました");
     }
   } catch (e) {
     const name = (e as Error).name;
-    if (name === "TimeoutError" || name === "AbortError") return { ok: false, message: "返事がありませんでした。時間をおいて試してください" };
-    return { ok: false, message: "インターネットにつながりませんでした" };
+    if (name === "TimeoutError" || name === "AbortError") return { ok: false, message: "応答がありませんでした。時間をおいて試してください" };
+    return { ok: false, message: "インターネットに接続できませんでした" };
   }
-  return { ok: false, message: "試し方がありません" };
+  return { ok: false, message: "このサービスは確認に対応していません" };
 }

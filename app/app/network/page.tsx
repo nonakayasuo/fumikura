@@ -12,9 +12,9 @@ export default function NetworkPage() {
   if (!data) {
     return (
       <main className="mx-auto max-w-[1280px] px-5 pb-10">
-        <PageHeader section="network" title="論文どうしのつながり" />
+        <PageHeader title="論文どうしのつながり" />
         <EmptyState title="まだ図のデータがありません" command="bun run papers:network" className="mt-6">
-          「採用」「読了」の論文の引用・共著・所属を OpenAlex から引いて図にします。
+          「採用」と「読了」の論文の引用・共著・所属を OpenAlex で調べ、図にします。
         </EmptyState>
       </main>
     );

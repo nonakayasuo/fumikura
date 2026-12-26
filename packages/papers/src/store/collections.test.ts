@@ -11,10 +11,10 @@ describe("コレクションとタグ", () => {
     const a = createCollection("  卒論  の  先行研究 ");
     expect(a.name).toBe("卒論 の 先行研究");
     const b = createCollection("Methods");
-    expect(() => createCollection("methods")).toThrow("もうあります");
-    expect(() => createCollection(" ")).toThrow("名前を書いて");
+    expect(() => createCollection("methods")).toThrow("すでにあります");
+    expect(() => createCollection(" ")).toThrow("名前を入力して");
     expect(renameCollection(b.id, "手法").name).toBe("手法");
-    expect(() => renameCollection(b.id, "卒論 の 先行研究")).toThrow("もうあります");
+    expect(() => renameCollection(b.id, "卒論 の 先行研究")).toThrow("すでにあります");
 
     setShelf("p1", { collections: [a.id, b.id, "no-such"], tags: ["x"] });
     expect(shelfOf(loadLibrary(), "p1")).toEqual({ collections: [a.id, b.id], tags: ["x"] });

@@ -9,11 +9,11 @@ const LINE = (key: string) => new RegExp(`^\\s*${key}\\s*=`);
 
 /** .env に書ける形にする。改行は入れられない。空白や # などを含むときは引用符で囲む */
 export function formatEnvValue(v: string): string {
-  if (/[\r\n]/.test(v)) throw new Error("改行は入れられません");
+  if (/[\r\n]/.test(v)) throw new Error("改行は使えません");
   if (!/[\s#"'`$\\]/.test(v)) return v;
   if (!v.includes('"')) return `"${v}"`;
   if (!v.includes("'")) return `'${v}'`;
-  throw new Error("「\"」と「'」の両方を含む値は入れられません");
+  throw new Error("「\"」と「'」の両方を含む値は保存できません");
 }
 
 /** .env の本文で key の値を置き換える（null なら空にする）。無ければ最後に足す */
@@ -60,8 +60,8 @@ function writeFile(file: string, text: string) {
 
 /** 鍵を書く（value が null なら消す）。書いたファイルを返す */
 export function writeEnvKey(key: string, value: string | null): string {
-  if (!/^[A-Z][A-Z0-9_]*$/.test(key)) throw new Error(`鍵の名前が違います: ${key}`);
-  if (envSource(key) === "process") throw new Error(`${key} は環境変数で決まっているので、ここでは変えられません`);
+  if (!/^[A-Z][A-Z0-9_]*$/.test(key)) throw new Error(`API キーの名前が違います: ${key}`);
+  if (envSource(key) === "process") throw new Error(`${key} は環境変数で設定されているため、ここでは変えられません`);
   if (value !== null) {
     value = value.trim();
     if (!value) throw new Error("値が空です");

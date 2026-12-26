@@ -1,4 +1,4 @@
-// 追いかけている著者・掲載誌（docs/library-design.md §4）。papers/follows.json に置く。
+// フォロー中の著者・掲載誌（docs/library-design.md §4）。papers/follows.json に置く。
 // 毎週の収集（papers:collect）で、ここに書いた著者・掲載誌の新しい論文を OpenAlex で引いて候補にする
 
 import fs from "node:fs";
@@ -11,7 +11,7 @@ export type Follow = {
   /** OpenAlex の ID（著者は A…、掲載誌は S…） */
   id: string;
   name: string;
-  /** 新しい論文を入れる分類（追いかけ始めた論文の分類） */
+  /** 新しい論文を追加先の分類（フォロー始めた論文の分類） */
   category: string;
   /** この日より後に出た論文を候補にする（YYYY-MM-DD） */
   since: string;
@@ -19,7 +19,7 @@ export type Follow = {
 };
 export type FollowsFile = { schemaVersion: 1; follows: Follow[] };
 
-/** 追いかけ始めた日より少し前から拾う（出たばかりで OpenAlex に載るのが遅れた論文も入るように） */
+/** フォローした日より少し前から拾う（出たばかりで OpenAlex に載るのが遅れた論文も入るように） */
 const LOOKBACK_DAYS = 90;
 
 export function loadFollows(file = FOLLOWS_JSON): Follow[] {

@@ -9,7 +9,7 @@ import { followTargetsAction, setFollowAction } from "./actions";
 import { Button } from "./ui/button";
 
 /**
- * 論文の詳細の「追いかける」（docs/library-design.md §4）。
+ * 論文の詳細の「フォロー」（docs/library-design.md §4）。
  * この論文の著者・掲載誌を選ぶと、毎週の収集でその新しい論文が候補（未処理）に届く
  */
 export function FollowButton({ paperId, category }: { paperId: string; category: string }) {
@@ -38,26 +38,26 @@ export function FollowButton({ paperId, category }: { paperId: string; category:
       return;
     }
     setTargets((ts) => ts?.map((x) => (x.id === t.id ? { ...x, following: !x.following } : x)) ?? null);
-    toast.success(t.following ? `「${t.name}」を追いかけるのをやめました` : `「${t.name}」を追いかけます。次の収集から新しい論文が届きます`);
+    toast.success(t.following ? `「${t.name}」をフォローを解除しました` : `「${t.name}」をフォローしました。次の収集から新しい論文が届きます`);
   };
 
   return (
     <Popover.Root onOpenChange={(o) => o && void load()}>
       <Popover.Trigger asChild>
-        <Button variant="secondary" title="この論文の著者・掲載誌の新しい論文を、毎週の候補に入れる">
+        <Button title="この論文の著者や掲載誌をフォローして、新しい論文を候補に加える">
           <BellPlus aria-hidden />
-          追いかける
+          フォロー
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           align="end"
           sideOffset={6}
-          aria-label="著者・掲載誌を追いかける"
+          aria-label="著者・掲載誌をフォローする"
           className="z-50 w-[24rem] max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface p-3 shadow-card-lg outline-none data-[state=open]:animate-[rd-pop_140ms_ease-out]"
         >
           <p className="text-[0.78rem] leading-relaxed text-ink3">
-            選んだ著者・掲載誌の新しい論文が、毎週の収集で「未処理」に届きます。著者の論文はテーマの判定で落としません。掲載誌の論文は、ほかの収集と同じ判定にかけます。
+            選んだ著者・掲載誌の新しい論文が、毎週の収集で「未処理」に届きます。著者の論文は、研究テーマとの関連を問わずすべて届きます。掲載誌の論文は、研究テーマに合うものだけが届きます。
           </p>
           {message ? <p className="mt-2 text-[0.82rem] text-ink2">{message}</p> : null}
           {targets === null && !message ? (

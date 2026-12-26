@@ -1,5 +1,5 @@
 // 引用ネットワーク図の材料を OpenAlex から引く。
-// 引いた結果は network-cache.json に取り置き、次からは新しく入った論文の分だけ問い合わせる。
+// 引いた結果は network-cache.json にキャッシュ、次からは新しく入った論文の分だけ問い合わせる。
 
 import fs from "node:fs";
 import { writeFileAtomic } from "@fumikura/shared";
@@ -87,7 +87,7 @@ export async function lookupWork(p: Paper): Promise<Work | null> {
   return hit ? toWork(hit) : null;
 }
 
-/** 論文に当たる OpenAlex の記録（つながりの図の取り置きにあればそれを使い、無ければ探して取り置く） */
+/** 論文に当たる OpenAlex の記録（つながりの図のキャッシュにあればそれを使い、無ければ探して取り置く） */
 export async function cachedWork(p: Paper): Promise<Work | null> {
   const cache = loadCache();
   if (p.id in cache.works && cache.works[p.id]) return cache.works[p.id];
@@ -146,7 +146,7 @@ export async function buildNetwork(opts: { refresh?: boolean; graph?: GraphOptio
     log(`${cache.works[p.id] ? "OK" : "--"} ${p.title.slice(0, 70)}`);
   }
 
-  // 古い取り置きにはトピックが無い。ID がわかっているので、トピックだけを 50 本ずつまとめて引く
+  // 古いキャッシュにはトピックが無い。ID がわかっているので、トピックだけを 50 本ずつまとめて引く
   const noTopic = chosen.map((p) => cache.works[p.id]).filter((w): w is Work => !!w && w.topic === undefined);
   for (let i = 0; i < noTopic.length; i += 50) {
     const chunk = noTopic.slice(i, i + 50);
@@ -154,10 +154,10 @@ export async function buildNetwork(opts: { refresh?: boolean; graph?: GraphOptio
       const res = await getJson(`${OPENALEX_ROOT}/works?${q({ filter: `openalex_id:${chunk.map((w) => w.id).join("|")}`, "per-page": "50", select: "id,primary_topic" })}`);
       const got = new Map<string, Work["topic"]>((res?.results ?? []).map((r: OaWork) => [shortId(r.id), toTopic(r.primary_topic)]));
       for (const w of chunk) w.topic = got.get(w.id) ?? null;
-      log(`[network] トピックを引いた：${chunk.length} 本`);
+      log(`[network] トピックを取得しました：${chunk.length} 本`);
     } catch (e) {
       failed++;
-      log(`!! トピックを取れませんでした: ${(e as Error).message}`);
+      log(`!! トピックを取得できませんでした: ${(e as Error).message}`);
     }
   }
 
@@ -171,15 +171,15 @@ export async function buildNetwork(opts: { refresh?: boolean; graph?: GraphOptio
       for (const m of await fetchRootMeta(needRoots)) cache.roots[m.id] = m;
     } catch (e) {
       failed++;
-      log(`!! 土台の文献の題名を取れませんでした: ${(e as Error).message}`);
+      log(`!! 共通文献のタイトルを取得できませんでした: ${(e as Error).message}`);
     }
   }
 
   writeFileAtomic(NETWORK_CACHE_JSON, `${JSON.stringify(cache, null, 1)}\n`);
   const graph = buildGraph(targets, works, new Map(Object.entries(cache.roots)), graphOpts);
   writeFileAtomic(NETWORK_JSON, `${JSON.stringify(graph, null, 1)}\n`);
-  if (failed) log(`[network] ${failed} 件は問い合わせに失敗した。次の実行で取り直す`);
-  log(`[network] 論文 ${graph.papers.length}（OpenAlex で見つかった ${graph.papers.filter((p) => p.matched).length}）・機関 ${graph.institutions.length}・土台の文献 ${graph.roots.length}・線 ${graph.links.length}（新しく問い合わせ ${asked}）`);
+  if (failed) log(`[network] ${failed} 件は問い合わせに失敗しました。次の実行で取得し直します`);
+  log(`[network] 論文 ${graph.papers.length}（OpenAlex で見つかった ${graph.papers.filter((p) => p.matched).length}）・機関 ${graph.institutions.length}・共通文献 ${graph.roots.length}・線 ${graph.links.length}（新しく問い合わせ ${asked}）`);
   return graph;
 }
 

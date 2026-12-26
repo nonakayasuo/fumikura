@@ -34,9 +34,9 @@ export function openCommandPalette() {
 const PAGES: { href: string; label: string; icon: LucideIcon; keywords: string[] }[] = [
   { href: "/", label: "論文", icon: FileText, keywords: ["papers", "ronbun"] },
   { href: "/network", label: "つながり（論文どうしの図）", icon: Network, keywords: ["network", "graph", "引用"] },
-  { href: "/jobs", label: "仕事（収集・予定）", icon: Timer, keywords: ["jobs", "schedule", "予定", "実行"] },
-  { href: "/welcome", label: "はじめかた（見本のデータ・最初の手順）", icon: Sprout, keywords: ["welcome", "demo", "見本", "はじめ"] },
-  { href: "/settings", label: "設定（鍵・研究テーマ・データの置き場所）", icon: Settings, keywords: ["settings", "鍵", "api key", "テーマ", "設定"] },
+  { href: "/jobs", label: "収集（実行・定期実行）", icon: Timer, keywords: ["jobs", "schedule", "予定", "実行"] },
+  { href: "/welcome", label: "はじめかた（サンプル・最初の手順）", icon: Sprout, keywords: ["welcome", "demo", "サンプル", "はじめ"] },
+  { href: "/settings", label: "設定（API キー・研究テーマ・データの保存先）", icon: Settings, keywords: ["settings", "API キー", "鍵", "api key", "テーマ", "設定"] },
 ];
 
 const PAPER_TABS: { tab: string; label: string }[] = [
@@ -65,7 +65,7 @@ function filterItems(_value: string, search: string, keywords?: string[]): numbe
 
 /**
  * ⌘K（Windows・Linux は Ctrl+K）で開く、どの画面からでも使える移動と操作の窓。
- * 画面の移動・論文のタブ・分野で絞る・配色はいつでも出し、論文・コレクションの名前は何か打ったときだけ出す
+ * 画面の移動・論文のタブ・分野で絞り込む・配色はいつでも出し、論文・コレクションの名前は何か打ったときだけ出す
  * （空のまま何百件も並べると、目当ての操作が埋もれるため）。
  */
 export function CommandPalette() {
@@ -114,7 +114,7 @@ export function CommandPalette() {
   }
   const go = (href: string) => run(() => router.push(href));
 
-  /** 分野で絞る。論文の画面にいればそのタブのまま、ほかの画面からは「採用」（読む一覧）で開く */
+  /** 分野で絞り込む。論文の画面にいればそのタブのまま、ほかの画面からは「採用」（読む一覧）で開く */
   function filterCategory(cat: string) {
     const tab = pathname === "/" ? (new URLSearchParams(window.location.search).get("tab") ?? "") : "queued";
     go(`/?${tab ? `tab=${tab}&` : ""}cat=${encodeURIComponent(cat)}`);
@@ -144,13 +144,13 @@ export function CommandPalette() {
               <Command.Input
                 value={search}
                 onValueChange={setSearch}
-                placeholder="論文の題、画面、操作を探す"
+                placeholder="論文のタイトル・画面・操作を検索"
                 className="h-13 w-full bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-ink3"
               />
               <kbd className="shrink-0 rounded border border-border px-1.5 font-sans text-[0.7rem] text-ink3">Esc</kbd>
             </div>
             <Command.List className="max-h-[min(440px,60vh)] overflow-y-auto overscroll-contain p-1.5">
-              <Command.Empty className="px-3 py-8 text-center text-[0.86rem] text-ink3">見つかりません</Command.Empty>
+              <Command.Empty className="px-3 py-8 text-center text-[0.86rem] text-ink3">見つかりませんでした</Command.Empty>
 
               <Command.Group heading="画面">
                 {PAGES.map((p) => (
@@ -169,10 +169,10 @@ export function CommandPalette() {
               </Command.Group>
 
               {catOrder.length > 0 && (
-                <Command.Group heading="分野で絞る">
+                <Command.Group heading="分野で絞り込む">
                   {catOrder.map((c) => (
-                    <Item key={c} value={`cat ${catLabel(c)}`} keywords={[`分野「${catLabel(c)}」で絞る`, c]} icon={ListFilter} onSelect={() => filterCategory(c)}>
-                      分野「{catLabel(c)}」で絞る
+                    <Item key={c} value={`cat ${catLabel(c)}`} keywords={[`分野「${catLabel(c)}」で絞り込む`, c]} icon={ListFilter} onSelect={() => filterCategory(c)}>
+                      分野「{catLabel(c)}」で絞り込む
                     </Item>
                   ))}
                 </Command.Group>
@@ -180,7 +180,7 @@ export function CommandPalette() {
 
               <Command.Group heading="配色">
                 {THEMES.map((t) => (
-                  <Item key={t.mode} value={`theme ${THEME_LABEL[t.mode]}`} keywords={[`${THEME_LABEL[t.mode]}にする`, "配色", "テーマ", t.mode]} icon={t.icon} onSelect={() => run(() => setThemeMode(t.mode))}>
+                  <Item key={t.mode} value={`theme ${THEME_LABEL[t.mode]}`} keywords={[`${THEME_LABEL[t.mode]}に切り替える`, "配色", "テーマ", t.mode]} icon={t.icon} onSelect={() => run(() => setThemeMode(t.mode))}>
                     {THEME_LABEL[t.mode]}にする
                   </Item>
                 ))}
@@ -217,7 +217,7 @@ export function CommandPalette() {
 
             </Command.List>
             <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border px-4 py-2 text-[0.74rem] text-ink3">
-              <span>↑ ↓ で選ぶ</span>
+              <span>↑ ↓ で選択</span>
               <span>Enter で開く</span>
               <span>Esc で閉じる</span>
             </div>

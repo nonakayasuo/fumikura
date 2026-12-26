@@ -1,4 +1,4 @@
-// 論文を「まとまり」（群）に分ける（docs/library-design.md §5）。通信もファイルの読み書きもしない純粋な計算なので、画面でも動かす。
+// 論文を「グループ」（群）に分ける（docs/library-design.md §5）。通信もファイルの読み書きもしない純粋な計算なので、画面でも動かす。
 //
 // 線の重み：
 //   書誌結合（同じ文献を参考にしている）… 重なった本数 / √(両方の参考文献の数)（Salton の余弦。参考文献の数が分からなければ 重なり / 10）
@@ -15,7 +15,7 @@ export type Cluster = {
   ids: string[];
   /** 群の中でつながりの強い論文（重みの合計が大きい順に 3 本まで） */
   central: string[];
-  /** 群の題名に多く、ほかの群に少ない語 */
+  /** 群のタイトルに多く、ほかの群に少ない語 */
   terms: string[];
 };
 export type Clustering = {
@@ -141,7 +141,7 @@ const STOP = new Set(
   "a an and are as at be between by can do does for from has have how in into is it its of on or our over than that the their them these this through to toward towards under using via vs was we what when where which while who why with within without new study studies analysis evidence effect effects role based approach case review paper toward among across after before during about more less not use used".split(" "),
 );
 
-/** 題名の語（英字は 3 文字以上で、ありふれた語を除く。漢字・カタカナは 2 文字以上の連なり） */
+/** タイトルの語（英字は 3 文字以上で、ありふれた語を除く。漢字・カタカナは 2 文字以上の連なり） */
 export function titleWords(title: string): string[] {
   const out = new Set<string>();
   for (const w of title.toLowerCase().match(/[a-z][a-z-]{2,}/g) ?? []) {
@@ -155,7 +155,7 @@ export function titleWords(title: string): string[] {
   return [...out];
 }
 
-/** 論文を群に分け、群ごとの中心の論文と語を出す */
+/** 論文をグループに分け、グループごとの中心の論文と語を出す */
 export function clusterPapers(papers: Pick<NetworkPaper, "id" | "title" | "refs">[], links: NetworkLink[]): Clustering {
   const g = similarityGraph(papers, links);
   const comm = louvain(papers.length, g);

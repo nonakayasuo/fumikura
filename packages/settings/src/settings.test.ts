@@ -72,15 +72,15 @@ describe("鍵を試す", () => {
   test("入れた値で一回だけ問い合わせ、結果を一言で返す（値は返さない）", async () => {
     const ok = fake(200, {});
     const r = await testService("openrouter", { OPENROUTER_API_KEY: "tok" }, ok.f);
-    expect(r).toEqual({ ok: true, message: "使えます" });
+    expect(r).toEqual({ ok: true, message: "接続できました" });
     expect(ok.calls).toHaveLength(1);
     expect((ok.calls[0].init?.headers as Record<string, string>).Authorization).toBe("Bearer tok");
-    expect((await testService("openrouter", { OPENROUTER_API_KEY: "bad" }, fake(401).f)).message).toContain("鍵が違う");
+    expect((await testService("openrouter", { OPENROUTER_API_KEY: "bad" }, fake(401).f)).message).toContain("API キーが間違っている");
   });
 
   test("足りない値は言う", async () => {
     const w = fake(200);
-    expect((await testService("workers-ai", { CLOUDFLARE_ACCOUNT_ID: "a" }, w.f)).message).toBe("API トークン（Workers AI の権限）が入っていません");
+    expect((await testService("workers-ai", { CLOUDFLARE_ACCOUNT_ID: "a" }, w.f)).message).toBe("API トークン（Workers AI の権限）が入力されていません");
     expect(w.calls).toHaveLength(0);
   });
 
@@ -88,11 +88,11 @@ describe("鍵を試す", () => {
     const r = await testService("openalex", { OPENALEX_API_KEY: "k" }, async () => {
       throw new TypeError("fetch failed");
     });
-    expect(r).toEqual({ ok: false, message: "インターネットにつながりませんでした" });
+    expect(r).toEqual({ ok: false, message: "インターネットに接続できませんでした" });
   });
 });
 
-describe("データの置き場所", () => {
+describe("データの保存先", () => {
   test("環境変数で決まっているときは変えない", () => {
     expect(() => saveDataDir("/tmp/x")).toThrow("環境変数");
   });
@@ -105,7 +105,7 @@ describe("データの置き場所", () => {
     delete process.env.FUMIKURA_DATA;
     try {
       expect(() => saveDataDir("relative/path")).toThrow("から始まる");
-      expect(() => saveDataDir(path.join(dir, "no", "such"))).toThrow("一つ上のフォルダ");
+      expect(() => saveDataDir(path.join(dir, "no", "such"))).toThrow("親フォルダ");
       const saved = saveDataDir(path.join(dir, "data"));
       expect(fs.existsSync(saved)).toBe(true);
       expect(JSON.parse(fs.readFileSync(path.join(dir, "settings.json"), "utf8")).dataDir).toBe(saved);
@@ -129,7 +129,7 @@ describe("研究テーマ", () => {
     expect(t.papers.categories.map((c) => c.id)).toEqual(["main"]);
     expect(t.papers.queries).toEqual([{ id: "main", category: "main", openalex: [], arxiv: [] }]);
     expect(t.candidates.maxPapers).toBe(10);
-    expect(validateTheme(t)).toEqual(["研究テーマを書いてください", "論文の検索語 1 に、OpenAlex か arXiv の検索語を 1 つ以上書いてください"]);
+    expect(validateTheme(t)).toEqual(["研究テーマを入力してください", "論文の検索語 1 に、OpenAlex か arXiv の検索語を 1 つ以上入力してください"]);
   });
 
   test("直したところだけを書き、注釈と画面に出していない項目を残す", () => {
@@ -178,7 +178,7 @@ describe("研究テーマ", () => {
     t.candidates.maxPapers = 99;
     const r = saveTheme(t);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors).toEqual(["研究テーマを書いてください", "論文の検索語 1 の分類を選んでください", "1 回に届ける論文の数は 0〜50 にしてください"]);
+    if (!r.ok) expect(r.errors).toEqual(["研究テーマを入力してください", "論文の検索語 1 の分類を選んでください", "1 回に届ける論文の数は 0〜50 にしてください"]);
     expect(fs.readFileSync(configPath("papers.yaml"), "utf8")).toBe(before);
   });
 

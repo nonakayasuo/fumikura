@@ -124,7 +124,7 @@ export function bibFilePdf(field: string): string | null {
 
 /* ───────── RIS ───────── */
 
-/** RIS を読む。題名の無い記録は外す */
+/** RIS を読む。タイトルの無い記録は外す */
 export function parseRis(text: string): ImportRecord[] {
   const out: ImportRecord[] = [];
   let tags: [string, string][] = [];
@@ -172,7 +172,7 @@ function risRecord(tags: [string, string][]): ImportRecord | null {
   const doi = one("DO");
   r.doi = doi ? cleanDoi(doi) : null;
   const urls = all("UR", "L1", "L2");
-  // L1・L2 には手元のファイルの場所が入ることがある（Zotero・EndNote）。リンクには使わず、PDF なら結び付ける
+  // L1・L2 には手元のファイルの場所が入ることがある（Zotero・EndNote）。リンクには使わず、PDF なら関連付ける
   r.url = urls.find((u) => !isLocalPath(u)) ?? null;
   r.pdf = urls.find((u) => isLocalPath(u) && isPdfPath(u)) ?? null;
   r.arxivId = urls.map(cleanArxivId).find(Boolean) ?? (r.doi?.startsWith("10.48550/arxiv.") ? cleanArxivId(r.doi.slice("10.48550/arxiv.".length)) : null);
@@ -185,7 +185,7 @@ function risRecord(tags: [string, string][]): ImportRecord | null {
 
 /* ───────── BibTeX ───────── */
 
-/** BibTeX を読む。@string・@comment・@preamble は飛ばす。題名の無い記録は外す */
+/** BibTeX を読む。@string・@comment・@preamble は飛ばす。タイトルの無い記録は外す */
 export function parseBibtex(text: string): ImportRecord[] {
   const out: ImportRecord[] = [];
   const s = text.replace(/^﻿/, "");

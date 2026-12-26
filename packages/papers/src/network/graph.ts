@@ -4,7 +4,7 @@
 //   share  … 2 本の論文が同じ文献を minShared 本以上参考にしている（書誌結合。w が本数）
 //   author … 同じ著者がいる
 //   inst   … 論文と、著者の所属機関
-//   root   … 論文と、セットの minRoot 本以上が共通して引いている外部の文献（土台の文献）
+//   root   … 論文と、セットの minRoot 本以上が共通して引いている外部の文献（共通文献）
 
 import type { Paper } from "../types.js";
 
@@ -21,7 +21,7 @@ export type Work = {
   authors: WorkAuthor[];
   /** 参考文献の OpenAlex ID */
   refs: string[];
-  /** 主なトピック。null は「無い」、undefined は「まだ引いていない」（古い取り置き） */
+  /** 主なトピック。null は「無い」、undefined は「まだ引いていない」（古いキャッシュ） */
   topic?: WorkTopic | null;
 };
 export type RootMeta = { id: string; title: string; year: number | null; firstAuthor: string; institution: string | null };
@@ -39,7 +39,7 @@ export type NetworkPaper = {
   authors: { name: string; institutions: string[]; /** OpenAlex の著者 ID（OpenAlex に無い論文は無い） */ id?: string | null }[];
   /** OpenAlex で見つかったか。見つからない論文は参考文献のつながりがわからない */
   matched: boolean;
-  /** 参考文献の本数（まとまりの計算に使う。古い network.json には無い） */
+  /** 参考文献の本数（グループの計算に使う。古い network.json には無い） */
   refs?: number;
   /** OpenAlex の主なトピック（古い network.json には無い） */
   topic?: WorkTopic | null;

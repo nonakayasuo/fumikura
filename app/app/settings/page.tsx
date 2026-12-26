@@ -11,9 +11,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <main className="mx-auto max-w-[1280px] px-5 pb-24">
       <PageHeader
-        section="settings"
         title="設定"
-        lead="鍵・研究テーマ・データの置き場所を、ここで直せます。書き込む先は今までと同じ .env と設定ファイル（config/）なので、手で直してもかまいません。"
+        lead="API キー・研究テーマ・データの保存先を設定します。内容は .env と config/ のファイルに保存されるので、ファイルを直接編集してもかまいません。"
       />
       <SettingsApp initial={settingsView()} initialTab={initialTab} />
     </main>

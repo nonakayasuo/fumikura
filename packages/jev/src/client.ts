@@ -4,7 +4,7 @@
 
 //
 // このパッケージは Jev の型・通信と、人のラベルとの一致の指標だけを持つ。
-// 鍵（OPENROUTER_API_KEY）の読み込み、問い、送る中身、取り置きの形式は、呼び出す側（papers）が持つ。
+// 鍵（OPENROUTER_API_KEY）の読み込み、問い、送る中身、キャッシュの形式は、呼び出す側（papers）が持つ。
 
 export const DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions";
 /** 比較結果を後から読み直せるよう、版を固定したモデル名を既定にする（jev-latest は中身が変わる） */

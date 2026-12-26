@@ -99,11 +99,11 @@ export function markCandidates(papers: Paper[], seed: Paper, mine: Paper[] = loa
     .sort((a, b) => Number(!!a.have) - Number(!!b.have) || Number(b.fits) - Number(a.fits) || (b.paper.citedByCount ?? 0) - (a.paper.citedByCount ?? 0));
 }
 
-/** たどる。取り置きが新しければそれを使う（refresh で取り直す） */
+/** たどる。キャッシュが新しければそれを使う（refresh で取り直す） */
 export async function snowball(seedId: string, direction: Direction, opts: { refresh?: boolean } = {}): Promise<SnowballResult> {
   const mine = loadPapersFile(PAPERS_JSON).papers.map((p) => normalizePaper(p));
   const seed = mine.find((p) => p.id === seedId);
-  if (!seed) throw new Error("その論文は手元にありません");
+  if (!seed) throw new Error("その論文は文献庫にありません");
   const store = loadStore();
   const hit = store[storeKey(seedId, direction)];
   if (hit && !opts.refresh && Date.now() - Date.parse(hit.fetchedAt) < KEEP_DAYS * 86400_000) {
@@ -136,14 +136,14 @@ export async function snowball(seedId: string, direction: Direction, opts: { ref
 /** たどった候補のうち選んだものを文献庫に入れる。起点と同じコレクションに入れ、どこからたどったかをメモに残す */
 export function addSnowballPicks(seedId: string, direction: Direction, ids: string[]): ImportResult {
   const entry = loadStore()[storeKey(seedId, direction)];
-  if (!entry) throw new Error("たどった結果が古くなりました。もう一度たどってください");
+  if (!entry) throw new Error("検索結果が古くなりました。もう一度引用をたどってください");
   const seed = loadPapersFile(PAPERS_JSON).papers.find((p) => p.id === seedId);
   const want = new Set(ids);
   const via = direction === "references" ? "の参考文献" : "を引用している論文";
   const picks = entry.papers
     .filter((p) => want.has(p.id))
-    .map((p) => ({ ...p, memo: seed ? `「${seed.title}」${via}からたどった` : null }));
-  if (!picks.length) throw new Error("入れる論文を選んでください");
+    .map((p) => ({ ...p, memo: seed ? `「${seed.title}」${via}から追加` : null }));
+  if (!picks.length) throw new Error("追加する論文を選んでください");
   const result = addToLibrary(picks);
   const collections = shelfOf(loadLibrary(), seedId).collections;
   if (collections.length) addToShelves(result.ids.map((paperId) => ({ paperId, collections })));

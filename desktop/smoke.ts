@@ -1,5 +1,5 @@
 /**
- * 組み立てたアプリを空のデータで起動し、画面・見本のもと・仕事（束ねた CLI）が動いて、終わるとサーバーも止まることを確かめる。
+ * 組み立てたアプリを空のデータで起動し、画面・サンプルのもと・仕事（束ねた CLI）が動いて、終わるとサーバーも止まることを確かめる。
  *
  *   bun desktop/smoke.ts
  */
@@ -36,7 +36,7 @@ try {
   check(res?.status === 200 && (await res.text()).includes("ようこそ"), "はじめかたの画面が開く");
   const css = (await (await get("/welcome"))?.text())?.match(/\/_next\/static\/[^"]+\.css/)?.[0];
   check(css && (await get(css))?.status === 200, "見た目（CSS）が読める");
-  check(fs.existsSync(path.join(SERVER, "examples", "demo", "papers", "papers.json")), "見本のデータが入っている");
+  check(fs.existsSync(path.join(SERVER, "examples", "demo", "papers", "papers.json")), "サンプルデータが入っている");
 
   // 検索語が無いので、集めずに理由を言って止まるのが正しい（外には問い合わせない）
   const job = spawnSync(EXE, [path.join(SERVER, "packages", "jobs", "src", "run-job.mjs"), "candidates"], {

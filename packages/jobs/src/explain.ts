@@ -5,11 +5,11 @@
 const ANSI = /\u001b\[[0-9;]*m/g;
 
 const RULES: { test: RegExp; say: string }[] = [
-  { test: /論文の検索語がまだありません/, say: "論文の検索語がまだありません。設定の「研究テーマ」で、研究テーマと検索語を書いてください" },
-  { test: /\b([A-Z][A-Z0-9_]*_(?:KEY|TOKEN|PASSWORD|URL|HANDLE))\b[^\n]*(?:無い|ありません|not set|missing)/, say: "鍵（$1）が入っていません。設定で入れてください" },
-  { test: /\b(?:401|403)\b|Unauthorized|Forbidden|invalid[_ ]?token|認証/i, say: "鍵が違うか、期限が切れています。設定で入れ直してください" },
-  { test: /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|Unable to connect|socket connection was closed|ENETUNREACH|network (?:error|is unreachable)|NetworkError|通信/i, say: "インターネットにつながりませんでした。つながってからやり直してください" },
-  { test: /\b429\b|rate limit|Too Many Requests/i, say: "相手のサービスの回数の上限に当たりました。時間をおいてやり直してください" },
+  { test: /論文の検索語がまだありません/, say: "論文の検索語がまだありません。「設定」の「研究テーマ」で入力してください" },
+  { test: /\b([A-Z][A-Z0-9_]*_(?:KEY|TOKEN|PASSWORD|URL|HANDLE))\b[^\n]*(?:無い|ありません|not set|missing)/, say: "API キー（$1）が設定されていません。「設定」で入力してください" },
+  { test: /\b(?:401|403)\b|Unauthorized|Forbidden|invalid[_ ]?token|認証/i, say: "API キーが間違っているか、期限が切れています。「設定」で入力し直してください" },
+  { test: /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|Unable to connect|socket connection was closed|ENETUNREACH|network (?:error|is unreachable)|NetworkError|通信/i, say: "インターネットに接続できませんでした。接続を確認してからやり直してください" },
+  { test: /\b429\b|rate limit|Too Many Requests/i, say: "接続先のサービスの利用回数が上限に達しました。時間をおいてやり直してください" },
   // 標準出力と標準エラーは届く順が前後するので、最後の行に頼らずに拾う
   { test: /(論文の収集に失敗しました[^\n]*)/, say: "$1" },
 ];
@@ -30,7 +30,7 @@ export function explainFailure(text: string): string {
     const m = tail.match(r.test);
     if (m) return r.say.replace("$1", m[1] ?? "");
   }
-  return lastLine(text)?.slice(0, 300) ?? "失敗しました（ログを見てください）";
+  return lastLine(text)?.slice(0, 300) ?? "失敗しました。ログを確認してください";
 }
 
 /** 成功したときの一言（ログの最後の行） */

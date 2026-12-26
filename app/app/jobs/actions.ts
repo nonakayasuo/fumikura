@@ -17,7 +17,7 @@ export type ScheduleInput = { enabled: boolean; weekday?: number; hour: number; 
 
 export async function saveScheduleAction(id: string, input: ScheduleInput): Promise<{ ok: boolean; message: string }> {
   const def = jobDef(id);
-  if (!def) return { ok: false, message: "その仕事はありません" };
+  if (!def) return { ok: false, message: "その処理はありません" };
   const time = { hour: Number(input.hour), minute: Number(input.minute), ...(def.every === "weekly" ? { weekday: Number(input.weekday) } : {}) };
   const bad = validTime(def, time);
   if (bad) return { ok: false, message: bad };
@@ -25,7 +25,7 @@ export async function saveScheduleAction(id: string, input: ScheduleInput): Prom
   // 予定を入れた・変えたときより前の回は取り戻さない（変えた直後に、過ぎた時刻の分が動き出さないように）
   f.jobs[def.id] = { enabled: !!input.enabled, since: new Date().toISOString(), ...time };
   saveSchedule(f);
-  return { ok: true, message: input.enabled ? "予定を保存しました" : "予定を止めました" };
+  return { ok: true, message: input.enabled ? "定期実行を設定しました" : "定期実行を止めました" };
 }
 
 /** 回のログの最後の部分。仕事の記録にある回だけ読む */

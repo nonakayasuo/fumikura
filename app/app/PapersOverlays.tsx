@@ -40,11 +40,11 @@ export function SettingsPanel({
   return (
     <div>
       <h3 className="mb-3.5 text-[0.92rem] font-bold">収集設定</h3>
-      <Slider label="関連性スコア下限" value={rel} onChange={setRel} min={0} max={10} step={1} />
-      <Slider label="1クエリあたり取得上限" value={per} onChange={setPer} min={5} max={100} step={5} />
-      <Slider label="推薦の優先度下限" value={pri} onChange={setPri} min={0} max={120} step={5} />
+      <Slider label="関連度スコアの下限" value={rel} onChange={setRel} min={0} max={10} step={1} />
+      <Slider label="1 回の検索で取得する上限" value={per} onChange={setPer} min={5} max={100} step={5} />
+      <Slider label="「おすすめ」にする優先度の下限" value={pri} onChange={setPri} min={0} max={120} step={5} />
       <div className="-mt-1.5 rounded-lg bg-accent-soft px-2.5 py-1.5 text-[0.78rem] text-accent">
-        {preview ? `この設定なら ${preview.kept} / ${preview.total} 件が残ります` : "—"}
+        {preview ? `この設定では、${preview.total} 件中 ${preview.kept} 件が残ります` : "—"}
       </div>
       <Button variant="primary" size="md" className="mt-3 w-full" onClick={() => void save()}>
         {saveLabel}

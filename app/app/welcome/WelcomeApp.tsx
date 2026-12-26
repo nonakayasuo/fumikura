@@ -22,22 +22,22 @@ export function WelcomeApp({ steps, demo }: { steps: WelcomeStep[]; demo: boolea
     });
 
   return (
-    <div className="mt-6 grid gap-6">
+    <div className="mt-6 grid gap-6 *:min-w-0">
       <div className="grid gap-4 md:grid-cols-2">
         <section className="flex flex-col rounded-card border border-border bg-surface p-5">
           <FlaskConical className="size-6 text-accent" aria-hidden />
-          <h2 className="mt-2 font-serif text-[1.15rem] font-bold">見本のデータで試す</h2>
+          <h2 className="mt-2 font-serif text-[1.15rem] font-bold">サンプルで試す</h2>
           <p className="mt-1 flex-1 text-[0.86rem] leading-[1.75] text-ink2">
-            架空の論文が入った見本を開きます。鍵も設定もいりません。見本を見ているあいだは、外への問い合わせをせず、自分のデータにも触りません。
+            架空の論文が入ったサンプルを開きます。API キーも設定も要りません。表示中は外部に問い合わせず、自分のデータも変わりません。
           </p>
           <div className="mt-4">
             {demo ? (
               <Button size="md" onClick={() => start(() => endDemoAction())} disabled={pending}>
-                見本を閉じる
+                サンプルを閉じる
               </Button>
             ) : (
               <Button variant="primary" size="md" onClick={() => start(() => startDemoAction())} disabled={pending}>
-                見本を開く
+                サンプルを開く
               </Button>
             )}
           </div>
@@ -46,7 +46,7 @@ export function WelcomeApp({ steps, demo }: { steps: WelcomeStep[]; demo: boolea
           <Sprout className="size-6 text-accent" aria-hidden />
           <h2 className="mt-2 font-serif text-[1.15rem] font-bold">自分のテーマで始める</h2>
           <p className="mt-1 flex-1 text-[0.86rem] leading-[1.75] text-ink2">
-            下の手順で、研究テーマを書き、最初の候補を集めます。どの手順も、あとから「設定」と「仕事」で直せます。
+            下の手順で研究テーマを登録し、最初の候補を集めます。どれもあとから「設定」と「収集」で変えられます。
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="primary" size="md" onClick={runFirst} disabled={pending || demo}>
@@ -60,7 +60,7 @@ export function WelcomeApp({ steps, demo }: { steps: WelcomeStep[]; demo: boolea
               案内を閉じる
             </Button>
           </div>
-          {demo ? <p className="mt-2 text-[0.8rem] text-ink3">見本を閉じてから始めてください。</p> : null}
+          {demo ? <p className="mt-2 text-[0.8rem] text-ink3">サンプルを閉じてから始めてください。</p> : null}
         </section>
       </div>
 
@@ -70,14 +70,14 @@ export function WelcomeApp({ steps, demo }: { steps: WelcomeStep[]; demo: boolea
         </h2>
         <ol className="mt-3 grid gap-3">
           {steps.map((s, i) => (
-            <li key={s.key} className="flex gap-3 rounded-card-sm border border-border bg-bg p-4">
+            <li key={s.key} className="flex flex-wrap gap-3 sm:flex-nowrap rounded-card-sm border border-border bg-bg p-4">
               {s.done ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-accent" aria-label="済み" /> : <Circle className="mt-0.5 size-5 shrink-0 text-ink3" aria-label="まだ" />}
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-[60%]">
                 <p className="font-semibold">
                   {i + 1}. {s.title}
                   {s.optional ? <span className="ml-2 text-[0.78rem] font-normal text-ink3">任意</span> : null}
                 </p>
-                <p className={cn("mt-0.5 text-[0.84rem] break-words", s.done ? "text-ink2" : "text-ink3")}>{s.status}</p>
+                <p className={cn("mt-0.5 text-[0.84rem] [overflow-wrap:anywhere]", s.done ? "text-ink2" : "text-ink3")}>{s.status}</p>
               </div>
               <Button asChild size="sm" className="self-center">
                 <Link href={s.href}>{s.linkLabel}</Link>

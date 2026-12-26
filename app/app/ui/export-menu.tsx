@@ -13,14 +13,14 @@ export function ExportMenu({ items, note }: { items: ExportItem[]; note?: string
       <Popover.Trigger asChild>
         <Button>
           <Download aria-hidden />
-          書き出す
+          書き出し
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           align="end"
           sideOffset={8}
-          aria-label="書き出す"
+          aria-label="書き出し"
           className="z-50 w-80 max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface p-2 shadow-card-lg outline-none data-[state=open]:animate-[rd-pop_140ms_ease-out]"
         >
           <ul className="grid gap-0.5">

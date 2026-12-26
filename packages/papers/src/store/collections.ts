@@ -9,15 +9,15 @@ import { LIBRARY_JSON } from "../paths.js";
 export type Collection = { id: string; name: string };
 export type Shelf = { collections: string[]; tags: string[] };
 export type LibraryItem = Partial<Shelf> & {
-  /** 結び付けた手元の PDF の絶対パス（ファイルはコピーしない。store/pdf.ts） */
+  /** 関連付けた手元の PDF の絶対パス（ファイルはコピーしない。store/pdf.ts） */
   pdf?: string;
 };
 export type LibraryFile = {
   schemaVersion: 1;
   collections: Collection[];
-  /** 論文の ID → 入れたコレクション・付けたタグ・結び付けた PDF */
+  /** 論文の ID → 入れたコレクション・付けたタグ・関連付けた PDF */
   items: Record<string, LibraryItem>;
-  /** 手元の PDF を探すフォルダ（論文の題名から候補を出す。store/pdf.ts） */
+  /** 手元の PDF を探すフォルダ（論文のタイトルから候補を出す。store/pdf.ts） */
   pdfFolder?: string;
 };
 
@@ -69,9 +69,9 @@ export function cleanTags(tags: string[]): string[] {
 
 function checkName(lib: LibraryFile, name: string, except?: string): string {
   const n = cleanName(name);
-  if (!n) throw new Error("コレクションの名前を書いてください");
+  if (!n) throw new Error("コレクションの名前を入力してください");
   if (n.length > NAME_MAX) throw new Error(`コレクションの名前は ${NAME_MAX} 文字までにしてください`);
-  if (lib.collections.some((c) => c.id !== except && c.name.toLowerCase() === n.toLowerCase())) throw new Error(`「${n}」というコレクションはもうあります`);
+  if (lib.collections.some((c) => c.id !== except && c.name.toLowerCase() === n.toLowerCase())) throw new Error(`「${n}」というコレクションはすでにあります`);
   return n;
 }
 
@@ -117,7 +117,7 @@ export function setShelf(paperId: string, change: Partial<Shelf>, file = LIBRARY
   return next;
 }
 
-/** 何本かの論文に、コレクションとタグを足す（取り込みのとき。今あるものは残す） */
+/** 何本かの論文に、コレクションとタグを追加（取り込みのとき。今あるものは残す） */
 export function addToShelves(entries: { paperId: string; collections?: string[]; tags?: string[] }[], file = LIBRARY_JSON): void {
   if (!entries.some((e) => e.collections?.length || e.tags?.length)) return;
   const lib = loadLibrary(file);
@@ -137,7 +137,7 @@ export function addToShelves(entries: { paperId: string; collections?: string[];
 export function renameTag(from: string, to: string, file = LIBRARY_JSON): number {
   const lib = loadLibrary(file);
   const t = cleanName(to);
-  if (!t) throw new Error("タグの名前を書いてください");
+  if (!t) throw new Error("タグの名前を入力してください");
   let n = 0;
   for (const s of Object.values(lib.items)) {
     if (!s.tags?.some((x) => x.toLowerCase() === from.toLowerCase())) continue;

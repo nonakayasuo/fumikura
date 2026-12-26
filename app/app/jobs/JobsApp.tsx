@@ -12,9 +12,9 @@ import { FilterSelect } from "../ui/select";
 import { getJobsAction, getLogAction, runJobAction, saveScheduleAction } from "./actions";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
-const TRIGGER: Record<RunRecord["trigger"], string> = { manual: "手で", schedule: "予定", launchd: "launchd" };
+const TRIGGER: Record<RunRecord["trigger"], string> = { manual: "手動", schedule: "定期", launchd: "launchd" };
 const STATUS: Record<RunRecord["status"], { label: string; cls: string }> = {
-  running: { label: "動いています", cls: "border-accent bg-accent-soft text-accent" },
+  running: { label: "実行中", cls: "border-accent bg-accent-soft text-accent" },
   success: { label: "成功", cls: "border-border bg-surface2 text-ink2" },
   failed: { label: "失敗", cls: "border-danger text-danger" },
   interrupted: { label: "中断", cls: "border-warn-border bg-warn-bg text-warn-ink" },
@@ -27,7 +27,7 @@ function fmt(iso: string | null): string {
 
 function StatusChip({ status }: { status: RunRecord["status"] }) {
   const s = STATUS[status];
-  return <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.74rem] font-semibold", s.cls)}>{s.label}</span>;
+  return <span className={cn("inline-flex items-center gap-1 rounded-card-sm border px-2 py-0.5 text-[0.74rem] font-semibold", s.cls)}>{s.label}</span>;
 }
 
 export function JobsApp({ initial }: { initial: JobView[] }) {
@@ -90,12 +90,12 @@ function JobCard({ job, onChanged }: { job: JobView; onChanged: () => Promise<vo
         </div>
         <Button variant="primary" size="md" onClick={run} disabled={pending || job.running}>
           {job.running || pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <Play aria-hidden />}
-          {job.running ? "動いています" : "今すぐ動かす"}
+          {job.running ? "実行中" : "今すぐ実行"}
         </Button>
       </div>
 
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.86rem] sm:grid-cols-[8em_1fr]">
-        <dt className="text-ink3">最後に動いた</dt>
+        <dt className="text-ink3">前回の実行</dt>
         <dd>
           {last ? (
             <span className="flex flex-wrap items-center gap-2">
@@ -104,7 +104,7 @@ function JobCard({ job, onChanged }: { job: JobView; onChanged: () => Promise<vo
               {last.status !== "running" ? <StatusChip status={last.status} /> : null}
             </span>
           ) : (
-            <span className="text-ink3">まだ動かしていません</span>
+            <span className="text-ink3">まだ実行していません</span>
           )}
         </dd>
         {last?.summary ? (
@@ -141,15 +141,15 @@ function ScheduleForm({ job, onSaved }: { job: JobView; onSaved: () => Promise<v
 
   return (
     <div className="mt-5 border-t border-border pt-4">
-      <h3 className="text-[0.84rem] font-semibold text-ink2">決まった時刻に動かす</h3>
+      <h3 className="text-[0.84rem] font-semibold text-ink2">定期実行</h3>
       <div className="mt-2 flex flex-wrap items-center gap-2.5">
         <Segmented
-          label={`${job.label}の予定`}
+          label={`${job.label}の定期実行`}
           value={enabled ? "on" : "off"}
           onValueChange={(v) => setEnabled(v === "on")}
           options={[
-            { value: "off", label: "動かさない" },
-            { value: "on", label: "動かす" },
+            { value: "off", label: "しない" },
+            { value: "on", label: "する" },
           ]}
         />
         {job.every === "weekly" ? (
@@ -163,7 +163,7 @@ function ScheduleForm({ job, onSaved }: { job: JobView; onSaved: () => Promise<v
             type="time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            className="min-h-10 rounded-full border border-border bg-surface px-3 tabular-nums text-ink outline-none focus:border-accent"
+            className="min-h-10 rounded-card-sm border border-border bg-surface px-3 tabular-nums text-ink outline-none focus:border-accent"
           />
         </label>
         <Button size="md" onClick={save} disabled={!dirty || pending || !/^\d{2}:\d{2}$/.test(time)}>
@@ -172,7 +172,7 @@ function ScheduleForm({ job, onSaved }: { job: JobView; onSaved: () => Promise<v
       </div>
       {job.launchd ? (
         <p className="mt-2 text-[0.8rem] leading-[1.7] text-ink3">
-          launchd（<code>bun run schedule:install</code>）にも登録されています。両方で動かしても、同じ仕事は同時に一つだけ動きます。どちらかに絞るなら、launchd は <code>bun run schedule:uninstall</code> で外せます。
+          launchd（<code>bun run schedule:install</code>）にも登録されています。両方を有効にしても、同時に実行されるのは一つだけです。launchd の登録は <code>bun run schedule:uninstall</code> で解除できます。
         </p>
       ) : null}
     </div>
@@ -191,7 +191,7 @@ function History({ job }: { job: JobView }) {
     }
     setOpen(runId);
     setLog(null);
-    setLog((await getLogAction(job.id, runId)) ?? "ログが見つかりません（古いログは消しています）");
+    setLog((await getLogAction(job.id, runId)) ?? "ログが見つかりません。古いログは自動で削除されます");
   };
 
   return (

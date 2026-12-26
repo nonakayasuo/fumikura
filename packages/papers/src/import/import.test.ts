@@ -56,7 +56,7 @@ describe("RIS", () => {
     "ER  - ",
   ].join("\r\n");
 
-  test("欄を読み、題名の無い記録は外す。折り返した行はつなぐ", () => {
+  test("欄を読み、タイトルの無い記録は外す。折り返した行はつなぐ", () => {
     const r = parseRis(`﻿${ris}`);
     expect(r).toHaveLength(2);
     expect(r[0]).toMatchObject({ title: "Fictional Paper on Long Titles", authors: ["Jane Doe", "Richard Roe"], year: 2021, doi: "10.1234/ex.1", venue: "Journal of Examples", abstract: "An abstract.", note: "my note", keywords: ["alpha", "beta"] });
@@ -117,7 +117,7 @@ describe("このアプリの書き出しを読み戻す", () => {
     extra: [],
     venue: "Journal of Examples",
   });
-  test("RIS と BibTeX のどちらでも、題名・著者・年・DOI・掲載誌・メモが戻る", () => {
+  test("RIS と BibTeX のどちらでも、タイトル・著者・年・DOI・掲載誌・メモが戻る", () => {
     for (const r of [parseRis(toRis([p]))[0], parseBibtex(toBibtex([p]))[0]]) {
       expect(r).toMatchObject({ title: "Round Trip: A Test", authors: ["Jane Doe", "Hans Müller"], year: 2020, doi: "10.1234/ex.3", venue: "Journal of Examples" });
       expect(r.note).toContain("remember");

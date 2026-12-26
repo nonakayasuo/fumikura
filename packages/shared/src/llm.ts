@@ -38,7 +38,7 @@ export function missingKeysMessage(model: string, env: Env = process.env): strin
   const where =
     providerOf(model) === "workers-ai"
       ? "Cloudflare のダッシュボード → 右上のアカウント → API トークン で「Workers AI」の権限のトークンを作り、アカウント ID と一緒に"
-      : "https://openrouter.ai/keys で鍵を作り、";
+      : "https://openrouter.ai/keys で API キーを作り、";
   return `${miss.join(" と ")} がありません（model=${model}）。${where}リポジトリ直下の .env か環境変数に設定してください`;
 }
 

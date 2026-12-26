@@ -17,7 +17,7 @@ export async function getCommandIndexAction(): Promise<CommandIndex> {
       title: p.title,
       status: p.status,
       year: p.year,
-      // 未処理でも除外指定・メタデータ破損のものは「未処理」タブに出ないので、出るタブを選んで開く
+      // 未処理でも除外対象・書誌情報の誤りのものは「未処理」タブに出ないので、出るタブを選んで開く
       tab: TABS.find((t) => t.key !== "all" && inTab(t.key, p))?.key ?? ("all" as Tab),
     })),
   );
