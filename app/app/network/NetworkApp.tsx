@@ -6,6 +6,7 @@ import type { NetworkFile, NetworkLink } from "@fumikura/papers/network/graph";
 import { clusterPapers } from "@fumikura/papers/network/cluster";
 import { authorStats, topicStats, venueStats } from "@fumikura/papers/network/people";
 import { paperLinks, toEdgesCsv, toGraphML, toNodesCsv, toVosviewer } from "@fumikura/papers/network/export";
+import type { RejectedPaper } from "@fumikura/papers/network/score";
 import type { Collection } from "@fumikura/papers/store/collections";
 import { Download } from "lucide-react";
 import { useCategoryLabel, useCategoryOrder } from "../CategoryLabels";
@@ -16,6 +17,7 @@ import { PageHeader } from "../ui/page-header";
 import { SearchInput } from "../ui/search-input";
 import { FilterSelect } from "../ui/select";
 import { Segmented } from "../ui/segmented";
+import { NextReads, type FollowRef } from "./NextReads";
 import { NetworkTimeline, type TimelineGroup } from "./NetworkTimeline";
 import "./network.css";
 
@@ -51,7 +53,22 @@ const MAX_HUES = 7;
 const R = (n: Node) => (n.t === "p" ? Math.min(5 + Math.sqrt(n.cited || 0) * 0.45, 20) : n.t === "i" ? 3.5 + (n.n ?? 1) * 2 : n.t === "a" ? 3 + (n.n ?? 1) * 1.6 : 3 + (n.n ?? 1) * 1.4);
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" });
 
-export function NetworkApp({ data: all, collections, membership }: { data: NetworkFile; collections: Collection[]; membership: Record<string, string[]> }) {
+export function NetworkApp({
+  data: all,
+  collections,
+  membership,
+  knownTitles,
+  rejected,
+  follows,
+}: {
+  data: NetworkFile;
+  collections: Collection[];
+  membership: Record<string, string[]>;
+  /** 手元にある（未処理を除く）論文の題名 */
+  knownTitles: string[];
+  rejected: RejectedPaper[];
+  follows: FollowRef[];
+}) {
   const catLabel = useCategoryLabel();
   // コレクションで絞ると、図・グループ・集計・書き出しのすべてがそのコレクションの論文だけになる
   const [collection, setCollection] = useState("");
@@ -648,6 +665,8 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
           {panel()}
         </aside>
       </div>
+
+      <NextReads data={data} knownTitles={knownTitles} rejected={rejected} follows={follows} labelOf={(id) => paperById.get(id)?.label ?? ""} onPick={goTo} />
 
       <section className="mt-8">
         <h2 className="mb-1 font-serif text-xl font-bold">グループ</h2>

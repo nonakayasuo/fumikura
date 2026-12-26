@@ -32,6 +32,9 @@ const HELP = {
 const REPOSITORY =
   /arxiv|zenodo|figshare|research\s*square|eprints?|ssrn|preprints?\.org|\bosf\b|biorxiv|medrxiv|techrxiv|open\s+library|repository|hal\s+open/i;
 
+/** 掲載誌ではなく、プレプリントサーバー・リポジトリの名前か */
+export const isRepository = (venue: string) => REPOSITORY.test(venue);
+
 /** 本会議ではない併設トラック。採択基準が本体と違うので区別する。 */
 const SATELLITE = /companion|workshop|adjunct|late-?breaking|poster|doctoral\s+consortium/i;
 

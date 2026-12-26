@@ -46,16 +46,22 @@ export type NetworkPaper = {
 };
 export type NetworkInstitution = { id: string; name: string; country: string | null; n: number };
 export type NetworkRoot = { id: string; label: string; title: string; year: number | null; institution: string | null; n: number };
+/** 文献庫に無く、2 本以上が引用している文献。by は引用している論文の ID（「次に読む候補」の材料。network/score.ts） */
+export type NetworkCommon = { id: string; label: string; title: string; year: number | null; by: string[] };
 export type NetworkLink = { s: string; t: string; k: "cite" | "share" | "author" | "inst" | "root"; w?: number; who?: string };
 export type NetworkFile = {
   generatedAt: string;
   papers: NetworkPaper[];
   institutions: NetworkInstitution[];
   roots: NetworkRoot[];
+  /** 古い network.json には無い */
+  common?: NetworkCommon[];
   links: NetworkLink[];
 };
 
 export type GraphOptions = { minShared: number; minRoot: number };
+/** 「次に読む候補」にする文献を、何本以上が引用しているものにするか */
+export const MIN_COMMON = 2;
 export const DEFAULT_GRAPH_OPTIONS: GraphOptions = { minShared: 2, minRoot: 3 };
 
 /** 図に載せる論文：採用・読了のもの。OpenAlex に無く年も無いもの（投稿規定など論文でない文献）は外す */
@@ -182,7 +188,14 @@ export function buildGraph(
   }
   roots.sort((a, b) => b.n - a.n);
 
-  return { generatedAt: now.toISOString(), papers, institutions, roots, links };
+  const common: NetworkCommon[] = [];
+  for (const [id, by] of commonRefs(matched.map(({ p, w }) => ({ id: p.id, refs: w.refs })), byWork, MIN_COMMON)) {
+    const m = rootMeta.get(id);
+    if (m) common.push({ id, label: `${surname(m.firstAuthor)}${m.year ? ` ${m.year}` : ""}`, title: m.title, year: m.year, by });
+  }
+  common.sort((a, b) => b.by.length - a.by.length || a.id.localeCompare(b.id));
+
+  return { generatedAt: now.toISOString(), papers, institutions, roots, common, links };
 }
 
 /** セット外の文献のうち、minRoot 本以上の論文が引いているもの（文献 ID → 引いている論文の ID） */

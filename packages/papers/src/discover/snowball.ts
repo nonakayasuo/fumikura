@@ -62,7 +62,7 @@ function saveStore(s: Store): void {
 }
 
 /** OpenAlex の works を ID で何本か引く（50 本ずつ） */
-async function worksByIds(ids: string[]): Promise<unknown[]> {
+export async function worksByIds(ids: string[]): Promise<unknown[]> {
   const out: unknown[] = [];
   for (let i = 0; i < ids.length; i += 50) {
     const chunk = ids.slice(i, i + 50);
