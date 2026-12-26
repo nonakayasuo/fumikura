@@ -166,7 +166,7 @@ export function NextReads({
         </div>
         <div className="grid content-start gap-y-6">
           <Ranking kind="venue" title="よく読む掲載誌" rows={venues} empty="2 本以上読んでいる掲載誌が、まだありません。" />
-          <Ranking kind="author" title="よく読む著者" rows={authors} empty="2 本以上読んでいる著者が、まだいません。" />
+          <Ranking kind="author" title="よく読む著者" rows={authors} empty="点数の付く著者が、まだいません。同じ著者の論文が 2 本以上になると並びます（著者が数百人いる論文だけの人は除きます）。" />
         </div>
       </div>
     </section>

@@ -37,6 +37,13 @@ describe("著者・掲載誌の点数", () => {
     expect(s.some((x) => x.key === "A2")).toBe(false);
     expect(scoreAuthors(papers, [{ authors: ["hana  tanaka"], venue: null }, { authors: ["Hana Tanaka"], venue: null }]).find((x) => x.key === "A1")).toMatchObject({ score: 1.3, counts: { reviewed: 1, queued: 1, rejected: 2 } });
   });
+  test("丸めて 0 点になる著者（数百人の共著）と掲載誌（ほとんど却下）は出さない", () => {
+    const crowd = Array.from({ length: 300 }, (_, i) => A(`B${i}`));
+    const papers = ["a", "b"].map((id) => P(id, "queued", { venue: "General Science", authors: [A("A1"), ...crowd] }));
+    expect(scoreAuthors(papers)).toEqual([]);
+    expect(scoreAuthors([...papers, P("c", "queued", { authors: [A("A1")] })]).map((x) => [x.key, x.score])).toEqual([["A1", 1]]);
+    expect(scoreVenues(papers, Array.from({ length: 100 }, () => ({ authors: [], venue: "General Science" })))).toEqual([]);
+  });
   test("掲載誌：表記のゆれをまとめ、リポジトリは出さず、却下の多い総合誌は専門誌より下になる", () => {
     const papers = [
       ...["a", "b"].map((id) => P(id, "queued", { venue: "Special Journal" })),
