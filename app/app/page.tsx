@@ -1,4 +1,5 @@
 import { buildPapersState } from "@fumikura/papers/store/inbox";
+import { isDemo } from "@fumikura/shared";
 import { redirect } from "next/navigation";
 import { loadInboxInfo } from "./inbox-server";
 import { parseTab } from "./paper-view";
@@ -22,6 +23,7 @@ export default async function PapersPage({
       key={`${tab ?? ""}|${id ?? ""}|${cat ?? ""}|${col ?? ""}|${tag ?? ""}`}
       initialState={buildPapersState()}
       inbox={loadInboxInfo()}
+      demo={isDemo()}
       initialTab={parseTab(tab)}
       initialId={id || null}
       initialCategory={cat || "all"}
