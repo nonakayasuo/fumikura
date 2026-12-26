@@ -21,6 +21,7 @@ import type {
 import { getPapersStateAction, restorePaperAction, setPdfAction, setShelfAction, updatePaperAction } from "./actions";
 import { PaperDetail, actionsFor, type PaperAction } from "./PaperDetail";
 import { SettingsPanel } from "./PapersOverlays";
+import { draftStore } from "./drafts";
 import { useCategoryLabel } from "./CategoryLabels";
 import { BADGE, STATUS_LABEL, TABS, TIER_CLS, inTab, type Tab } from "./paper-view";
 import { Button } from "./ui/button";
@@ -63,6 +64,7 @@ function emptyMessage(tab: Tab, filtered: boolean, inbox: InboxInfo): string {
 export function PapersApp({
   initialState,
   inbox,
+  demo,
   initialTab,
   initialId,
   initialCategory = "all",
@@ -70,6 +72,8 @@ export function PapersApp({
   initialTag = "all",
 }: {
   inbox: InboxInfo;
+  /** サンプルの表示中か（書きかけのメモを分けて持つ） */
+  demo: boolean;
   initialState: PapersState;
   initialTab: Tab;
   initialId: string | null;
@@ -95,6 +99,9 @@ export function PapersApp({
   // スマホは一覧と詳細を切り替えて出す（デスクトップは常に両方）
   const [showDetail, setShowDetail] = useState(initialId !== null);
   const [draft, setDraft] = useState("");
+  /** 書きかけをブラウザに残せたか（残せないときに「残しています」と出さない） */
+  const [draftKept, setDraftKept] = useState(false);
+  const drafts = useMemo(() => draftStore(demo), [demo]);
   const [error, setError] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [session, setSession] = useState(0);
@@ -108,6 +115,8 @@ export function PapersApp({
   // 保存の通信中にキーを連打すると、同じ論文に判定とメモが二重に書き込まれるので弾く。
   // 保存後の描画が終わってから解除する
   const busy = useRef(false);
+  const selectedRef = useRef(selectedId);
+  selectedRef.current = selectedId;
   const [settled, setSettled] = useState(0);
   useEffect(() => {
     busy.current = false;
@@ -191,13 +200,17 @@ export function PapersApp({
     if (!visible.some((p) => p.id === selectedId)) setSelectedId(visible[0]?.id ?? null);
   }, [visible, selectedId]);
 
-  // 論文が変わったら、書きかけのメモとエラーを捨て、詳細を先頭から見せる
+  useEffect(() => drafts.dropDemo(), [drafts]);
+
+  // 論文が変わったら、その論文の書きかけのメモを出し、エラーを消して、詳細を先頭から見せる
   useEffect(() => {
-    setDraft("");
+    const kept = selectedId ? drafts.read(selectedId) : "";
+    setDraft(kept);
+    setDraftKept(kept !== "");
     setError(null);
     detailRef.current?.scrollTo({ top: 0 });
     if (selectedId) rowRefs.current.get(selectedId)?.scrollIntoView({ block: "nearest" });
-  }, [selectedId]);
+  }, [selectedId, drafts]);
 
   // 再読み込みしても同じタブ・同じ論文に戻れるよう URL に残す
   useEffect(() => {
@@ -247,6 +260,11 @@ export function PapersApp({
     if (tagFilter !== "all" && !st.papers.some((p) => p.tags.includes(tagFilter))) setTagFilter("all");
   }
 
+  function changeDraft(id: string, text: string) {
+    setDraft(text);
+    setDraftKept(drafts.write(id, text));
+  }
+
   function changeTab(t: Tab) {
     setTab(t);
     setShowDetail(false);
@@ -267,7 +285,8 @@ export function PapersApp({
 
   async function runAction(p: PaperView, a: PaperAction) {
     if (busy.current) return;
-    const memo = draft.trim();
+    const sent = draft;
+    const memo = sent.trim();
     if (a.to === null && !a.advance && !memo) return;
     busy.current = true;
 
@@ -281,7 +300,7 @@ export function PapersApp({
         animateNext(leaves);
         setPapers((prev) => prev.map((x) => (x.id === p.id ? { ...x, ...snap(updated) } : x)));
         if (a.to !== null) {
-          const undo = () => void undoChange(p, before, snap(updated), counted);
+          const undo = () => void undoChange(p, before, snap(updated), counted, sent);
           lastUndo.current = undo;
           toast(`「${STATUS_LABEL[a.to].label}」に変更しました`, {
             id: "paper-status",
@@ -290,7 +309,9 @@ export function PapersApp({
           });
         }
       }
-      setDraft("");
+      // メモに入れた分だけ消す（保存を待つあいだに書き足していたら、書きかけとして残す）
+      if (drafts.read(p.id) === sent) drafts.write(p.id, "");
+      setDraft((cur) => (cur === sent ? "" : cur));
       if (counted) setSession((n) => n + 1);
       // 今のタブから外れたら次（末尾なら前）の論文へ。保留は次へ進むだけ
       if (leaves) setSelectedId((visible[i + 1] ?? visible[i - 1])?.id ?? null);
@@ -302,7 +323,7 @@ export function PapersApp({
     }
   }
 
-  async function undoChange(p: PaperView, before: Snapshot, after: Snapshot, counted: boolean) {
+  async function undoChange(p: PaperView, before: Snapshot, after: Snapshot, counted: boolean, sent: string) {
     if (busy.current) return;
     busy.current = true;
     lastUndo.current = null;
@@ -312,6 +333,16 @@ export function PapersApp({
       animateNext(true);
       setPapers((prev) => prev.map((x) => (x.id === p.id ? { ...x, ...snap(restored) } : x)));
       if (counted) setSession((n) => Math.max(0, n - 1));
+      // メモも変更の前に戻るので、そのとき書いた文は書きかけに戻す（新しい書きかけがあれば、その前に足す）
+      if (sent.trim()) {
+        const now = drafts.read(p.id);
+        const text = now ? `${sent}\n${now}` : sent;
+        const kept = drafts.write(p.id, text);
+        if (selectedRef.current === p.id) {
+          setDraft(text);
+          setDraftKept(kept);
+        }
+      }
       setSelectedId(p.id);
       toast("元に戻しました", { id: "paper-undone", description: p.title, duration: 2500 });
     } catch (e) {
@@ -579,7 +610,8 @@ export function PapersApp({
               <PaperDetail
                 p={selected}
                 draft={draft}
-                onDraft={setDraft}
+                draftKept={draftKept}
+                onDraft={(v) => changeDraft(selected.id, v)}
                 shelf={
                   <>
                     <ShelfEditor

@@ -52,6 +52,7 @@ const MEMO_ONLY: PaperAction = { label: "メモだけ保存", to: null, tone: "t
 export function PaperDetail({
   p,
   draft,
+  draftKept,
   onDraft,
   onAction,
   error,
@@ -60,6 +61,8 @@ export function PaperDetail({
 }: {
   p: PaperView;
   draft: string;
+  /** 書きかけを残せている（別の論文や画面に移っても消えない） */
+  draftKept: boolean;
   onDraft: (v: string) => void;
   /** コレクションとタグの欄（ShelfEditor） */
   shelf?: ReactNode;
@@ -168,6 +171,9 @@ export function PaperDetail({
           aria-label="メモ"
           className="w-full resize-none field-sizing-content max-h-40 block rounded-card-sm border border-border bg-surface2 px-3 py-2 text-[0.9rem] leading-[1.6] text-ink outline-none focus:border-accent"
         />
+        {draftKept && draft.trim() !== "" && (
+          <p className="mt-1.5 text-[0.76rem] text-ink3">下書きを残しています。下のボタンを押すと、メモに入ります。</p>
+        )}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           {actionsFor(p.status).map((a) => (
             <ActionButton key={a.label} a={a} onClick={() => onAction(a)} />
