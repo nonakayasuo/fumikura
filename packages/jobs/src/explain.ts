@@ -8,8 +8,10 @@ const RULES: { test: RegExp; say: string }[] = [
   { test: /論文の検索語がまだありません/, say: "論文の検索語がまだありません。設定の「研究テーマ」で、研究テーマと検索語を書いてください" },
   { test: /\b([A-Z][A-Z0-9_]*_(?:KEY|TOKEN|PASSWORD|URL|HANDLE))\b[^\n]*(?:無い|ありません|not set|missing)/, say: "鍵（$1）が入っていません。設定で入れてください" },
   { test: /\b(?:401|403)\b|Unauthorized|Forbidden|invalid[_ ]?token|認証/i, say: "鍵が違うか、期限が切れています。設定で入れ直してください" },
-  { test: /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|network|通信/i, say: "インターネットにつながりませんでした。つながってからやり直してください" },
+  { test: /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|Unable to connect|socket connection was closed|ENETUNREACH|network (?:error|is unreachable)|NetworkError|通信/i, say: "インターネットにつながりませんでした。つながってからやり直してください" },
   { test: /\b429\b|rate limit|Too Many Requests/i, say: "相手のサービスの回数の上限に当たりました。時間をおいてやり直してください" },
+  // 標準出力と標準エラーは届く順が前後するので、最後の行に頼らずに拾う
+  { test: /(論文の収集に失敗しました[^\n]*)/, say: "$1" },
 ];
 
 export function lastLine(text: string): string | null {
@@ -21,9 +23,9 @@ export function lastLine(text: string): string | null {
   return lines.at(-1) ?? null;
 }
 
-/** 失敗したときの一言。ログの最後の 40 行から探す */
+/** 失敗したときの一言。ログの最後の 40 行から探す。「- 」で始まる行は論文の題名や検索語なので見ない（題名の Forbidden などを原因と取り違える） */
 export function explainFailure(text: string): string {
-  const tail = text.replace(ANSI, "").split(/\r?\n/).slice(-40).join("\n");
+  const tail = text.replace(ANSI, "").split(/\r?\n/).filter((l) => !/^\s*- /.test(l)).slice(-40).join("\n");
   for (const r of RULES) {
     const m = tail.match(r.test);
     if (m) return r.say.replace("$1", m[1] ?? "");

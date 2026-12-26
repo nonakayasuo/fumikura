@@ -4,8 +4,14 @@ import type { CollectorConfig, GuardrailsConfig } from "./types.js";
 import { CONFIG_YAML, GUARDRAILS_YAML } from "./paths.js";
 
 export function loadConfig(): CollectorConfig {
-  const raw = fs.readFileSync(CONFIG_YAML, "utf8");
-  return yaml.load(raw) as CollectorConfig;
+  return parseConfig(fs.readFileSync(CONFIG_YAML, "utf8"));
+}
+
+/** papers.yaml を読む。画面の設定は空の検索語の欄を書かないので、無い openalex・arxiv は空の一覧として扱う */
+export function parseConfig(raw: string): CollectorConfig {
+  const config = yaml.load(raw) as CollectorConfig;
+  const queries = Object.entries(config.queries ?? {}).map(([id, q]) => [id, { ...q, openalex: q?.openalex ?? [], arxiv: q?.arxiv ?? [] }]);
+  return { ...config, queries: Object.fromEntries(queries) };
 }
 
 const DEFAULT_GUARDRAILS: GuardrailsConfig = {
