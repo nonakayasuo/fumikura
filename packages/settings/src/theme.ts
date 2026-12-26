@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { configPath, EXAMPLES_CONFIG_DIR, writeFileAtomic } from "@fumikura/shared";
-import jsYaml from "js-yaml";
+import * as jsYaml from "js-yaml";
 import YAML, { isMap, isSeq, type Document } from "yaml";
 
 export type CategoryForm = {

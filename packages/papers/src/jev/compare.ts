@@ -8,7 +8,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import { loadConfig } from "../config.js";
 import { scoreRelevance } from "../filter/relevance.js";
 import { JEV_LABELS_YAML, PAPERS_DIR, PAPERS_JSON } from "../paths.js";
@@ -91,7 +91,8 @@ export function labelFromStatus(status: Paper["status"]): Label {
 
 export function loadLabelOverrides(file = JEV_LABELS_YAML): Record<string, boolean> {
   if (!fs.existsSync(file)) return {};
-  const data = yaml.load(fs.readFileSync(file, "utf8")) as { labels?: Record<string, unknown> } | null;
+  // ひな形はコメントだけ。load は中身の無いファイルで失敗するので、loadAll で読む
+  const data = yaml.loadAll(fs.readFileSync(file, "utf8"))[0] as { labels?: Record<string, unknown> } | null | undefined;
   const out: Record<string, boolean> = {};
   for (const [id, v] of Object.entries(data?.labels ?? {})) {
     if (typeof v === "boolean") out[id] = v;
