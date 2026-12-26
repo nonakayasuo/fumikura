@@ -1,0 +1,25 @@
+# 依存しているものの更新を、月に 1 回だけ PR にする。
+# 小さな更新は 1 つの PR にまとめる（更新のたびに Mac・Windows の組み立てが動くため）。
+# Bun では、脆弱性をきっかけにした PR（security updates）は作られない。
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Tokyo
+    groups:
+      actions:
+        patterns: ["*"]
