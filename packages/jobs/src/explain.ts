@@ -8,7 +8,7 @@ const RULES: { test: RegExp; say: string }[] = [
   { test: /論文の検索語がまだありません/, say: "論文の検索語がまだありません。設定の「研究テーマ」で、研究テーマと検索語を書いてください" },
   { test: /\b([A-Z][A-Z0-9_]*_(?:KEY|TOKEN|PASSWORD|URL|HANDLE))\b[^\n]*(?:無い|ありません|not set|missing)/, say: "鍵（$1）が入っていません。設定で入れてください" },
   { test: /\b(?:401|403)\b|Unauthorized|Forbidden|invalid[_ ]?token|認証/i, say: "鍵が違うか、期限が切れています。設定で入れ直してください" },
-  { test: /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|network|通信/i, say: "インターネットにつながりませんでした。つながってからやり直してください" },
+  { test: /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|Unable to connect|ENETUNREACH|network (?:error|is unreachable)|NetworkError|通信/i, say: "インターネットにつながりませんでした。つながってからやり直してください" },
   { test: /\b429\b|rate limit|Too Many Requests/i, say: "相手のサービスの回数の上限に当たりました。時間をおいてやり直してください" },
 ];
 

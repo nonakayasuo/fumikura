@@ -127,6 +127,9 @@ describe("結果の一言", () => {
   test("よくある失敗は言い換え、それ以外は最後の行", () => {
     expect(explainFailure("…\nHTTP 401 Unauthorized")).toContain("鍵が違う");
     expect(explainFailure("TypeError: fetch failed\n  at x")).toContain("インターネット");
+    expect(explainFailure("error: Unable to connect. Is the computer able to access the url?")).toContain("インターネット");
+    // 仕事の名前の network を、通信の失敗と取り違えない
+    expect(explainFailure("> papers:network（network）\n[network] 論文 0\n論文の収集に失敗しました")).toBe("論文の収集に失敗しました");
     expect(explainFailure("論文の検索語がまだありません。画面の…\nerror: script \"candidates\" exited with code 1")).toContain("設定の「研究テーマ」");
     expect(explainFailure("\u001b[31m何かが壊れた\u001b[0m\n")).toBe("何かが壊れた");
     expect(explainSuccess("a\n\n2026-12-09 受信箱に入れた: 論文 5 本\n")).toBe("2026-12-09 受信箱に入れた: 論文 5 本");

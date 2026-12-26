@@ -138,6 +138,11 @@ function main() {
   console.log(
     `${date} 受信箱に入れた: 論文 ${papers.length} 本（${cfg.adopt_window_days} 日のうちに画面で採用・却下する） / 手元から外した: 論文 ${cleared} 本${dryRun ? "（dry-run）" : ""}`,
   );
+  // 手元の分を届けられても、収集の失敗は失敗として終える（画面の「仕事」に「成功」と出さない）
+  if (collectFailed) {
+    console.error(`論文の収集に失敗しました（${papers.length ? `手元にあった ${papers.length} 本だけ届けました` : "届けた候補はありません"}）。ログを見てください`);
+    process.exitCode = 1;
+  }
 }
 
 try {
