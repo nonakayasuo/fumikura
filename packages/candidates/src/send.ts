@@ -8,7 +8,7 @@
 //
 // 流れ:
 //   1. 論文を収集する（papers:collect）
-//   2. 未処理（status: new）を優先度順に、上限まで受信箱に入れる
+//   2. 未処理（status: new）を、優先度と文献庫とのつながりの点の合計の順に、上限まで受信箱に入れる
 //   3. 残りの未処理は手元から外す（手で papers.manual.json に入れた論文と、受信箱に入れて adopt_window_days 日以内のものは外さない）
 //      届けたのに期限までに選ばれなかったものは、dismissed.json に記録して二度と取り込まない。
 //      上限からあふれて届けなかったものは、まだ見てもらっていないので記録しない（次の収集で、また候補になる）
@@ -17,7 +17,9 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { configPath, dataPath, loadEnv, REPO_ROOT, scriptPath, writeFileAtomic } from "@fumikura/shared";
 import { hasActiveQueries, hasPaperQueries, loadGuardrails, loadConfig as loadPapersConfig } from "@fumikura/papers/config";
+import { reasonText } from "@fumikura/papers/network/affinity";
 import { byPriority } from "@fumikura/papers/order";
+import { loadAffinity } from "@fumikura/papers/store/affinity";
 import { addDismissed } from "@fumikura/papers/store/dismissed";
 import { loadFollows } from "@fumikura/papers/store/follows";
 import { loadPapersFile, paperKey, savePapersFile } from "@fumikura/papers/store/merge";
@@ -50,16 +52,17 @@ function loadState(): State {
 const SCRIPTS = {
   "papers:collect": { cli: "packages/papers/src/cli.ts", steps: ["collect", "validate", "export"] },
   "papers:export": { cli: "packages/papers/src/cli.ts", steps: ["export"] },
+  "papers:affinity": { cli: "packages/papers/src/cli.ts", steps: ["affinity"] },
   "papers:network": { cli: "packages/papers/src/cli.ts", steps: ["network"] },
 };
 
-function run(script: keyof typeof SCRIPTS): boolean {
+function run(script: keyof typeof SCRIPTS, next = "すでにある未処理の論文だけで続けます"): boolean {
   const { cli, steps } = SCRIPTS[script];
   for (const step of steps) {
     console.log(`> ${script}（${step}）`);
     const r = spawnSync(process.execPath, [scriptPath(cli), step], { cwd: REPO_ROOT, stdio: "inherit", windowsHide: true });
     if (r.status !== 0) {
-      console.error(`${script} が失敗しました（${r.error?.message ?? `exit ${r.status}`}）。すでにある未処理の論文だけで続けます`);
+      console.error(`${script} が失敗しました（${r.error?.message ?? `exit ${r.status}`}）。${next}`);
       return false;
     }
   }
@@ -132,17 +135,22 @@ function main() {
     if (!run("papers:collect")) collectFailed = true;
   }
 
+  // 文献庫とのつながりの点を付ける（取れなくても、優先度の順で届ける）
+  if (!dryRun) run("papers:affinity", "前に付けた点と優先度の順で続けます");
+  const affinity = loadAffinity();
+
   // 一度届けた候補は選び直さない（期限を過ぎたものも。届ける数の枠を使ってしまうため）
   const inbox = loadInbox();
   const inInbox = new Set(inbox.entries.map((e) => e.key));
   const guard = loadGuardrails();
   const papers = loadPapersFile(PAPERS_JSON)
     .papers.filter((p) => p.status === "new" && p.source !== "manual" && !isBlocklisted(p, guard) && !inInbox.has(paperKey(p)))
+    .map((p) => ({ ...p, affinity: affinity[p.id] ?? null }))
     .sort(byPriority)
     .slice(0, cfg.max_papers);
   addToInbox(inbox, papers.map((p) => ({ key: paperKey(p), id: p.id, title: p.title })), new Date());
   if (!dryRun) saveInbox(inbox);
-  for (const p of papers) console.log(`- ${p.title}`);
+  for (const p of papers) console.log(`- ${p.title}${p.affinity ? `（${p.affinity.reasons.map(reasonText).join("、")}）` : ""}`);
 
   const cleared = clearLocal(cfg);
   if (!dryRun) {

@@ -38,6 +38,7 @@ import { keyStatusLine } from "./sources/openalex-auth.js";
 import { buildNetwork } from "./network/fetch.js";
 import { describeImport, importToLibrary } from "./import/library.js";
 import { addSnowballPicks, snowball } from "./discover/snowball.js";
+import { updateAffinity } from "./discover/affinity.js";
 import { fetchFollowed } from "./discover/follow.js";
 import { loadFollows, removeFollow } from "./store/follows.js";
 import { createCollection, loadLibrary } from "./store/collections.js";
@@ -310,6 +311,15 @@ program
   .option("--refresh", "キャッシュ（network-cache.json）を使わず、すべて取得し直す")
   .action(async (o: { refresh?: boolean }) => {
     await buildNetwork({ refresh: o.refresh });
+  });
+
+program
+  .command("affinity")
+  .description("未処理の論文に、文献庫とのつながりの点と理由を付ける（affinity.json）")
+  .action(async () => {
+    // 図を作っていないあいだに採用した論文も、文献庫として数える
+    await buildNetwork();
+    await updateAffinity();
   });
 
 program.command("enrich").action(async () => {

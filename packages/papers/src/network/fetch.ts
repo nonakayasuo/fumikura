@@ -17,7 +17,7 @@ type Cache = { works: Record<string, Work | null>; roots: Record<string, RootMet
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type OaWork = any;
 
-const SELECT = "id,title,display_name,publication_year,cited_by_count,primary_location,authorships,referenced_works,primary_topic";
+export const SELECT = "id,title,display_name,publication_year,cited_by_count,primary_location,authorships,referenced_works,primary_topic";
 
 export function toTopic(t: OaWork): Work["topic"] {
   if (!t?.id) return null;
@@ -121,6 +121,11 @@ async function fetchRootMeta(ids: string[]): Promise<RootMeta[]> {
 function loadCache(): Cache {
   if (!fs.existsSync(NETWORK_CACHE_JSON)) return { works: {}, roots: {} };
   return JSON.parse(fs.readFileSync(NETWORK_CACHE_JSON, "utf8"));
+}
+
+/** 取り置いた OpenAlex の記録（論文の ID → 記録。OpenAlex に無いとわかった論文は null） */
+export function loadWorks(): Map<string, Work | null> {
+  return new Map(Object.entries(loadCache().works));
 }
 
 export async function buildNetwork(opts: { refresh?: boolean; graph?: GraphOptions; log?: (s: string) => void } = {}): Promise<NetworkFile> {

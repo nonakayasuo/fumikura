@@ -89,6 +89,7 @@ function sendWorks(relevance = "") {
     `const PAGES = ${JSON.stringify(PAGES)};
 globalThis.fetch = (async (input: unknown) => {
   const u = new URL(String(input));
+  if (u.searchParams.get("filter")?.startsWith("doi:")) return Response.json({ results: PAGES[0] });
   if (u.pathname !== "/works" || !u.searchParams.get("filter")?.endsWith(",title_and_abstract.search:x")) return u.pathname === "/works" ? Response.json({ results: [] }) : new Response("{}", { status: 404 });
   console.log("検索 " + u.searchParams.get("page") + " " + u.searchParams.get("sort"));
   return Response.json({ results: PAGES[Number(u.searchParams.get("page")) - 1] ?? [] });
@@ -132,4 +133,16 @@ test("先頭のページに条件に合う新しい論文が無ければ、次�
   expect(out).toContain("検索 2 ");
   expect(out).not.toContain("検索 3 ");
   expect(inboxTitles().every((t) => t.startsWith("Page 2"))).toBe(true);
+}, 60_000);
+
+test("文献庫とつながりのある候補を先に届け、理由をログに出す", () => {
+  // 採用した 10 本は、どれも p1-1 の論文（被引用が最も少なく、優先度だけなら選ばれない）を引用している
+  const mine = Array.from({ length: 10 }, (_, i) => ({ id: `lib${i}`, title: `Library ${i}`, authors: null, year: 2020, url: "", doi: `10.5555/lib${i}`, source: "openalex", status: "queued", category: "main" }));
+  fs.mkdirSync(path.join(dir, "papers"));
+  fs.writeFileSync(path.join(dir, "papers", "papers.json"), JSON.stringify({ papers: mine }));
+  const works = Object.fromEntries(mine.map((p) => [p.id, { id: `W${p.id}`, title: p.title, year: 2020, venue: null, citedBy: 0, authors: [], refs: ["W11"], topic: null }]));
+  fs.writeFileSync(path.join(dir, "papers", "network-cache.json"), JSON.stringify({ works, roots: {} }));
+  const out = sendWorks();
+  expect(out).toContain("- Page 1 paper 1（採用・読了した 10 本が引用している）");
+  expect(inboxTitles()).toContain("Page 1 paper 1");
 }, 60_000);

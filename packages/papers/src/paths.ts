@@ -24,6 +24,8 @@ export let LIBRARY_JSON = "";
 export let SNOWBALL_JSON = "";
 /** フォロー中の著者・掲載誌（docs/library-design.md §4） */
 export let FOLLOWS_JSON = "";
+/** 候補と文献庫とのつながりの点（docs/library-design.md §5） */
+export let AFFINITY_JSON = "";
 
 function resolvePaths(): void {
   PAPERS_DIR = dataPath("papers");
@@ -41,6 +43,7 @@ function resolvePaths(): void {
   LIBRARY_JSON = path.join(PAPERS_DIR, "library.json");
   SNOWBALL_JSON = path.join(PAPERS_DIR, "snowball.json");
   FOLLOWS_JSON = path.join(PAPERS_DIR, "follows.json");
+  AFFINITY_JSON = path.join(PAPERS_DIR, "affinity.json");
 }
 resolvePaths();
 onDataDirChange(resolvePaths);

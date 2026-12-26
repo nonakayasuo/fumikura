@@ -14,7 +14,7 @@ const MAX_TEAM = 30;
 
 type P = Pick<NetworkPaper, "id" | "authors">;
 
-export const authorKey = (a: NetworkPaper["authors"][number]) => (a.id ? a.id : `name:${a.name.trim().toLowerCase().replace(/\s+/g, " ")}`);
+export const authorKey = (a: Pick<NetworkPaper["authors"][number], "id" | "name">) => (a.id ? a.id : `name:${a.name.trim().toLowerCase().replace(/\s+/g, " ")}`);
 
 export function authorStats(papers: P[]): AuthorStat[] {
   const by = new Map<string, { name: string; papers: Set<string>; co: Set<string>; inst: Map<string, number> }>();

@@ -33,7 +33,8 @@ import { PageHeader } from "./ui/page-header";
 import { refreshMessage } from "./ui/refresh";
 import { SearchInput } from "./ui/search-input";
 import { FilterSelect } from "./ui/select";
-import { byPriority } from "@fumikura/papers/order";
+import { reasonText } from "@fumikura/papers/network/affinity";
+import { byPriority, totalPriority } from "@fumikura/papers/order";
 
 type TierFilter = "all" | "reviewed" | "notable";
 type SortKey = "priority" | "year" | "citations";
@@ -699,10 +700,11 @@ function PaperRow({
           <span className={`${BADGE} border ${TIER_CLS[p.venueVerdict.tier]}`}>{p.venueVerdict.label}</span>
           {p.year != null && <span>{p.year}</span>}
           {p.venue && <span className="min-w-0 flex-1 truncate shrink!">{p.venue}</span>}
-          <span title="優先度" className={p.venue ? undefined : "ml-auto"}>優先度 {p.priorityScore ?? "—"}</span>
+          <span title="優先度" className={p.venue ? undefined : "ml-auto"}>優先度 {totalPriority(p) ?? "—"}</span>
           {p.memo && <span className="font-semibold text-accent">メモあり</span>}
           {inboxLabel && <span>{inboxLabel}</span>}
         </span>
+        {p.affinity && <span className="mt-1 block truncate text-[0.74rem] text-accent">{reasonText(p.affinity.reasons[0])}</span>}
       </button>
     </motion.li>
   );

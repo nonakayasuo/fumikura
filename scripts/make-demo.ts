@@ -38,7 +38,9 @@ fs.cpSync(path.join(ROOT, "examples", "themes", "climate-misinformation"), confi
 
 const { savePapersFile } = await import("../packages/papers/src/store/merge.ts");
 const { PAPERS_JSON, NETWORK_JSON } = await import("../packages/papers/src/paths.ts");
-const { buildGraph, networkTargets } = await import("../packages/papers/src/network/graph.ts");
+const { affinityScorer } = await import("../packages/papers/src/network/affinity.ts");
+const { saveAffinity } = await import("../packages/papers/src/store/affinity.ts");
+const { buildGraph, networkPapers, networkTargets } = await import("../packages/papers/src/network/graph.ts");
 const { saveLibrary } = await import("../packages/papers/src/store/collections.ts");
 const { addToInbox, saveInbox } = await import("../packages/candidates/src/inbox.ts");
 const { paperKey } = await import("../packages/papers/src/store/merge.ts");
@@ -158,6 +160,24 @@ const rootMeta = new Map(
 const targets = networkTargets(chosen as never, works as never);
 const graph = buildGraph(targets, works as never, rootMeta, { minShared: 2, minRoot: 2 }, DEMO_NOW);
 fs.writeFileSync(NETWORK_JSON, `${JSON.stringify(graph, null, 1)}\n`);
+
+// ---------- 候補と文献庫とのつながり ----------
+// 候補のうち 3 本に 1 本は、つながりが無いままにする（無い候補の見え方も試せるように）
+const scorer = affinityScorer(networkPapers(targets, works as never), works as never);
+if (!scorer) throw new Error("サンプルの採用・読了が少なく、つながりの点を付けられません");
+const chosenIds = chosen.map((p) => (works.get(p.id) as { id: string }).id);
+saveAffinity(
+  Object.fromEntries(
+    papers
+      .filter((p) => p.status === "new")
+      .flatMap((p, i) => {
+        if (i % 3 === 2) return [];
+        const refs = [...ROOTS.slice(0, 2 + (i % 2)), ...(i % 2 ? [chosenIds[i]] : [])];
+        const a = scorer({ id: `W92${i}`, title: p.title, year: p.year, venue: null, citedBy: null, authors: [], refs });
+        return a ? [[p.id, a]] : [];
+      }),
+  ),
+);
 
 // ---------- 受信箱 ----------
 const inbox = { schemaVersion: 1 as const, entries: [] };

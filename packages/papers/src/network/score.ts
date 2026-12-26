@@ -10,6 +10,7 @@
 //
 // 1 本だけでは偶然と区別できないので、どれも 2 本以上あるものだけを出す
 
+import type { Paper } from "../types.js";
 import { isRepository } from "../validate/venue-tier.js";
 import type { NetworkCommon, NetworkFile, NetworkPaper } from "./graph.js";
 import { authorKey, authorStats, venueStats } from "./people.js";
@@ -20,15 +21,22 @@ export type ScoredCommon = NetworkCommon & { score: number; counts: Counts };
 /** 却下した論文（papers.json から。著者は先頭の数人の名前だけが残っている） */
 export type RejectedPaper = { authors: string[]; venue: string | null };
 
+/** papers.json から却下した論文を取り出す（著者は「A, B 他」の形の文字列なので、名前に分ける） */
+export function rejectedOf(papers: Pick<Paper, "status" | "authors" | "venue">[]): RejectedPaper[] {
+  return papers
+    .filter((p) => p.status === "rejected")
+    .map((p) => ({ venue: p.venue ?? null, authors: (p.authors ?? "").replace(/\s*他$/, "").split(/,|、/).map((s) => s.trim()).filter(Boolean) }));
+}
+
 const MIN = 2;
 /** この人数までの論文は、著者の全員に重みをそのまま付ける */
 const TEAM = 5;
 
-const weight = (p: NetworkPaper) => (p.status === "reviewed" ? 2 : 1);
+export const weight = (p: Pick<NetworkPaper, "status">) => (p.status === "reviewed" ? 2 : 1);
 const round = (n: number) => Math.round(n * 10) / 10;
 /** 題名の照合用。記号と空白の違いを無視する（OpenAlex と手元で、引用符やコロンの表記がゆれるため） */
 const titleKey = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-const nameKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+export const nameKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
 function countOf(papers: NetworkPaper[], rejected = 0): Counts {
   const reviewed = papers.filter((p) => p.status === "reviewed").length;

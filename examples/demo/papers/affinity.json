@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "papers": {
+    "demo-paper-1": {
+      "points": 28,
+      "reasons": [
+        {
+          "kind": "refs",
+          "n": 7,
+          "titles": [
+            "How Example Newsrooms Cover Carbon Pricing",
+            "Podcasts and Climate Literacy: A Hypothetical Panel",
+            "Balance as Bias Revisited with Toy Data"
+          ]
+        }
+      ]
+    },
+    "demo-paper-2": {
+      "points": 42,
+      "reasons": [
+        {
+          "kind": "refs",
+          "n": 10,
+          "titles": [
+            "Agent-Based Diffusion of Claims with Bounded Attention",
+            "How Example Newsrooms Cover Carbon Pricing",
+            "Podcasts and Climate Literacy: A Hypothetical Panel"
+          ]
+        },
+        {
+          "kind": "cites",
+          "n": 1,
+          "titles": [
+            "Who Shares Doubt? Network Positions in a Synthetic Climate Debate"
+          ]
+        }
+      ]
+    },
+    "demo-paper-10": {
+      "points": 41,
+      "reasons": [
+        {
+          "kind": "refs",
+          "n": 9,
+          "titles": [
+            "How Example Newsrooms Cover Carbon Pricing",
+            "Podcasts and Climate Literacy: A Hypothetical Panel",
+            "Compassion Fade Under Repeated Exposure: Simulated Data"
+          ]
+        },
+        {
+          "kind": "cites",
+          "n": 1,
+          "titles": [
+            "Agent-Based Diffusion of Claims with Bounded Attention"
+          ]
+        }
+      ]
+    },
+    "demo-paper-13": {
+      "points": 28,
+      "reasons": [
+        {
+          "kind": "refs",
+          "n": 7,
+          "titles": [
+            "How Example Newsrooms Cover Carbon Pricing",
+            "Podcasts and Climate Literacy: A Hypothetical Panel",
+            "Balance as Bias Revisited with Toy Data"
+          ]
+        }
+      ]
+    },
+    "demo-paper-18": {
+      "points": 28,
+      "reasons": [
+        {
+          "kind": "refs",
+          "n": 7,
+          "titles": [
+            "How Example Newsrooms Cover Carbon Pricing",
+            "Podcasts and Climate Literacy: A Hypothetical Panel",
+            "Balance as Bias Revisited with Toy Data"
+          ]
+        }
+      ]
+    },
+    "demo-paper-22": {
+      "points": 41,
+      "reasons": [
+        {
+          "kind": "refs",
+          "n": 10,
+          "titles": [
+            "How Example Newsrooms Cover Carbon Pricing",
+            "Podcasts and Climate Literacy: A Hypothetical Panel",
+            "Agent-Based Diffusion of Claims with Bounded Attention"
+          ]
+        },
+        {
+          "kind": "cites",
+          "n": 1,
+          "titles": [
+            "Hope, Fear, and Attention: A Classroom Replication Exercise"
+          ]
+        }
+      ]
+    }
+  }
+}

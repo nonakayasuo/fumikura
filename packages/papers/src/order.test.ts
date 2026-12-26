@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { byPriority } from "./order.js";
+import { byPriority, totalPriority } from "./order.js";
 
 describe("優先度の順", () => {
   test("優先度が同じ（上限に並んだ）なら、関連度、次に新しさの順", () => {
@@ -12,4 +12,11 @@ describe("優先度の順", () => {
     ];
     expect([...ps].sort(byPriority).map((p) => p.id)).toEqual(["on-topic-new", "on-topic-old", "cited-off-topic", "low", "none"]);
   });
+});
+
+test("つながりの点を優先度に足して並べる。点の無い論文は優先度のまま", () => {
+  const linked = { priorityScore: 43, relevanceScore: 2, year: 2024, affinity: { points: 30, reasons: [] } };
+  const plain = { priorityScore: 60, relevanceScore: 3, year: 2025, affinity: null };
+  expect([plain, linked].sort(byPriority)).toEqual([linked, plain]);
+  expect([linked, plain, { priorityScore: null }].map(totalPriority)).toEqual([73, 60, null]);
 });
