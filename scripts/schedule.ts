@@ -9,8 +9,8 @@
  *
  * 届けたかどうかは candidates/state.json の lastRun で判定するので、同じ週に何度起動しても二重には届けない。
  *
- * packages/jobs/src/run-job.ts で包んで動かす。画面の「仕事」に結果とログが出て、画面の中の予定と重なっても同時に一つだけ動く。
- * 画面の中の予定（「仕事」の画面）だけで足りるなら、launchd は入れなくてよい（Windows はそちら）。
+ * packages/jobs/src/run-job.ts で包んで動かす。画面の「収集」に結果とログが出て、画面の中の予定と重なっても同時に一つだけ動く。
+ * 画面の中の予定（「収集」の画面）だけで足りるなら、launchd は入れなくてよい（Windows はそちら）。
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

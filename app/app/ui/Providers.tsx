@@ -10,7 +10,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       {children}
       <Toaster
-        position="bottom-center"
+        position="top-center"
         duration={6000}
         toastOptions={{
           // 地が濃いので、説明（論文の題）は淡い罫線の色にして1行で切る
@@ -26,7 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
             background: "var(--surface)",
             color: "var(--ink)",
             fontWeight: 700,
-            borderRadius: "999px",
+            borderRadius: "var(--radius-sm)",
           },
         }}
       />

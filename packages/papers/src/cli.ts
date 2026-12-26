@@ -188,18 +188,18 @@ async function runCollect(): Promise<void> {
     }
   }
 
-  // 追いかけている著者・掲載誌の新しい論文（papers/follows.json）。
+  // フォロー中の著者・掲載誌の新しい論文（papers/follows.json）。
   // 著者は自分で選んだ人なので判定で落とさない。掲載誌は幅が広いので、ほかの収集と同じ判定にかける
   const categoryIds = Object.keys(config.categories ?? {});
   for (const f of loadFollows()) {
     attempts++;
     const category = categoryIds.includes(f.category) ? f.category : (categoryIds[0] ?? f.category);
-    console.log(`[collect] 追いかけ（${f.kind === "author" ? "著者" : "掲載誌"}）: ${f.name}`);
+    console.log(`[collect] フォロー（${f.kind === "author" ? "著者" : "掲載誌"}）: ${f.name}`);
     try {
       take(await fetchFollowed({ ...f, category }, config.limits.per_query), category, `follow:${f.id}`, { keepAll: f.kind === "author" });
     } catch (e) {
-      console.warn(`[collect] skip 追いかけ ${f.name}: ${(e as Error).message}`);
-      failures.push(`追いかけ: ${f.name}`);
+      console.warn(`[collect] skip フォロー ${f.name}: ${(e as Error).message}`);
+      failures.push(`フォロー: ${f.name}`);
     }
     await sleep(1200);
   }
@@ -303,8 +303,8 @@ program.command("collect").action(async () => {
 
 program
   .command("network")
-  .description("採用・読了の論文の引用・共著・所属のつながりを OpenAlex から引き、network.json に書く")
-  .option("--refresh", "取り置き（network-cache.json）を使わず全部引き直す")
+  .description("採用・読了の論文の引用・共著・所属のつながりを OpenAlex から取得し、network.json に書く")
+  .option("--refresh", "キャッシュ（network-cache.json）を使わず、すべて取得し直す")
   .action(async (o: { refresh?: boolean }) => {
     await buildNetwork({ refresh: o.refresh });
   });
@@ -323,9 +323,9 @@ program.command("export").action(() => {
 
 program
   .command("import [inputs...]")
-  .description("文献庫に入れる：RIS・BibTeX のファイル、DOI・arXiv ID（URL でもよい）を並べる")
-  .option("-c, --category <id>", "入れる分類（papers.yaml の categories。省略すると最初の分類）")
-  .option("--collection <名前>", "入れるコレクション（無ければ作る）")
+  .description("文献庫に追加する：RIS・BibTeX のファイル、DOI・arXiv ID（URL でもよい）を並べる")
+  .option("-c, --category <id>", "追加先の分類（papers.yaml の categories。省略すると最初の分類）")
+  .option("--collection <名前>", "追加先のコレクション（無ければ作る）")
   .action(async (inputs: string[], opts: { category?: string; collection?: string }) => {
     const config = loadConfig();
     const category = opts.category ?? Object.keys(config.categories ?? {})[0] ?? "main";
@@ -345,10 +345,10 @@ program
 
 program
   .command("snowball <id>")
-  .description("起点の論文（papers.json の ID）から、参考文献（既定）か被引用をたどって候補を並べる。--add で選んだものを文献庫に入れる")
+  .description("起点の論文（papers.json の ID）から、参考文献（既定）か被引用をたどって候補を並べる。--add で選んだものを文献庫に追加する")
   .option("--citations", "被引用（起点を引用している論文）をたどる")
-  .option("--refresh", "取り置き（7 日）を使わずに問い合わせ直す")
-  .option("--add <ids...>", "並んだ候補の ID を文献庫に入れる（all で手元に無いテーマに合うもの全部）")
+  .option("--refresh", "キャッシュ（7 日間）を使わず、もう一度問い合わせる")
+  .option("--add <ids...>", "指定した候補の ID を文献庫に追加する（all で、テーマに合い文献庫にないものすべて）")
   .action(async (id: string, opts: { citations?: boolean; refresh?: boolean; add?: string[] }) => {
     const direction = opts.citations ? "citations" : "references";
     const r = await snowball(id, direction, { refresh: opts.refresh });
@@ -361,13 +361,13 @@ program
       console.log(describeImport(res));
       return;
     }
-    console.log(`${direction === "references" ? "参考文献" : "被引用"} ${r.total} 本（ここに ${r.candidates.length} 本）。◎ テーマに合いそう・✓ 手元にある`);
+    console.log(`${direction === "references" ? "参考文献" : "被引用"} ${r.total} 本（ここに ${r.candidates.length} 本）。◎ テーマに合いそう・✓ 文献庫にある`);
     for (const c of r.candidates) console.log(`${c.have ? "✓" : c.fits ? "◎" : " "} ${c.paper.id}  ${c.paper.year ?? "----"}  被引用 ${c.paper.citedByCount ?? "-"}  ${c.paper.title.slice(0, 90)}`);
   });
 
 program
   .command("follow")
-  .description("追いかけている著者・掲載誌を並べる（追いかけ始めるのは画面の論文の詳細から）。--remove で外す")
+  .description("フォロー中の著者・掲載誌を並べる（フォローは画面の論文の詳細から）。--remove で外す")
   .option("--remove <id>", "外す（OpenAlex の ID。A… か S…）")
   .action((opts: { remove?: string }) => {
     if (opts.remove) {
@@ -376,7 +376,7 @@ program
       return;
     }
     const fs = loadFollows();
-    if (!fs.length) console.log("まだ何も追いかけていません。画面の論文の詳細の「追いかける」から始められます");
+    if (!fs.length) console.log("フォロー中の著者・掲載誌はありません。画面の論文の詳細の「フォロー」から追加できます");
     for (const f of fs) console.log(`${f.kind === "author" ? "著者  " : "掲載誌"} ${f.id}  ${f.name}（${f.category}、${f.since} から）`);
   });
 
@@ -401,10 +401,10 @@ program
   .description("収集時のキーワード判定と Jev（OpenRouter）の関連度判定を比べる")
   .option("--model <id>", "OpenRouter のモデル名（既定: typesafe/jev-1.13）")
   .option("--include-unlabeled", "未判断（new）の論文も Jev に掛けて、読む候補の並びを出す")
-  .option("--limit <n>", "先頭 n 件だけ（試し打ち用）", (v) => Number.parseInt(v, 10))
+  .option("--limit <n>", "先頭 n 件だけ（お試し用）", (v) => Number.parseInt(v, 10))
   .option("--concurrency <n>", "同時に投げる数", (v) => Number.parseInt(v, 10), 4)
   .option("--dry-run", "API を呼ばず、件数と送信内容だけ表示する")
-  .option("--fresh", "取り置いた Jev の返りを使わず、全件を問い合わせ直す")
+  .option("--fresh", "キャッシュした Jev の回答を使わず、全件を問い合わせ直す")
   .action(async (opts: {
     model?: string;
     includeUnlabeled?: boolean;
@@ -420,10 +420,10 @@ program
   .command("jev-screen")
   .description("キーワード判定が落とした論文の標本に Jev を当て、取りこぼしを拾えるか測る")
   .option("--model <id>", "OpenRouter のモデル名（既定: typesafe/jev-1.13）")
-  .option("--limit <n>", "先頭 n 件だけ（試し打ち・費用抑制用）", (v) => Number.parseInt(v, 10))
+  .option("--limit <n>", "先頭 n 件だけ（お試し・費用抑制用）", (v) => Number.parseInt(v, 10))
   .option("--concurrency <n>", "同時に投げる数", (v) => Number.parseInt(v, 10), 4)
   .option("--dry-run", "API を呼ばず、件数と送信内容だけ表示する")
-  .option("--fresh", "取り置いた Jev の返りを使わず、全件を問い合わせ直す")
+  .option("--fresh", "キャッシュした Jev の回答を使わず、全件を問い合わせ直す")
   .action(async (opts: { model?: string; limit?: number; concurrency: number; dryRun?: boolean; fresh?: boolean }) => {
     await runJevScreen(opts);
   });
@@ -432,7 +432,7 @@ program
   .command("translate")
   .description("要旨の日本語訳を付ける（既定は Workers AI。翻訳済みは訳し直さない）")
   .option("--model <id>", "モデル名。@cf/… は Workers AI、それ以外は OpenRouter（既定: config.yaml の translate.model）")
-  .option("--limit <n>", "先頭 n 件だけ（試し打ち・費用抑制用）", (v) => Number.parseInt(v, 10))
+  .option("--limit <n>", "先頭 n 件だけ（お試し・費用抑制用）", (v) => Number.parseInt(v, 10))
   .option("--concurrency <n>", "同時に投げる数", (v) => Number.parseInt(v, 10), 4)
   .option("--dry-run", "API を呼ばず、件数と送信内容だけ表示する")
   .option("--fresh", "翻訳済みのものも訳し直す")

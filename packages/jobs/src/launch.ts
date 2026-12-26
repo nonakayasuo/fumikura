@@ -34,11 +34,11 @@ export function resolveBun(): string | null {
 
 function spawnRunJob(id: JobId, trigger: "manual" | "schedule"): void {
   const bun = resolveBun();
-  if (!bun) throw new Error("Bun が見つかりません。Bun を入れてから、画面を起動し直してください");
+  if (!bun) throw new Error("Bun が見つかりません。Bun をインストールしてから、もう一度起動してください");
   // .env から読んだ鍵は渡さず、仕事の側で .env を読み直させる（画面の設定で鍵を直したあとも、古い値を引き継がない）
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const k of envKeysFromFiles()) delete env[k];
-  // 見本に切り替わるのは画面のサーバーだけ。仕事は自分のデータを読む
+  // サンプルに切り替わるのは画面のサーバーだけ。仕事は自分のデータを読む
   delete env.FUMIKURA_DEMO_AWARE;
   const child = spawn(bun, [RUN_JOB, id, "--trigger", trigger], {
     cwd: REPO_ROOT,
@@ -53,17 +53,17 @@ function spawnRunJob(id: JobId, trigger: "manual" | "schedule"): void {
 
 export type StartResult = { ok: boolean; message: string };
 
-/** 「今すぐ動かす」 */
+/** 「今すぐ実行」 */
 export function startJob(id: string): StartResult {
   const def = jobDef(id);
-  if (!def) return { ok: false, message: "その仕事はありません" };
-  // 見本のあいだは外に問い合わせない（見本の写しに本物の収集を混ぜない）
-  if (isDemo()) return { ok: false, message: "見本のデータを見ているあいだは、仕事を動かしません。見本を閉じてから動かしてください" };
+  if (!def) return { ok: false, message: "その処理はありません" };
+  // サンプルのあいだは外に問い合わせない（サンプルの写しに本物の収集を混ぜない）
+  if (isDemo()) return { ok: false, message: "サンプルの表示中は収集できません。サンプルを閉じてから実行してください" };
   const running = updateState((f) => {
     settleInterrupted(f);
     return isRunning(f.jobs[def.id]);
   });
-  if (running) return { ok: false, message: `「${def.label}」はもう動いています` };
+  if (running) return { ok: false, message: `「${def.label}」はすでに実行中です` };
   try {
     spawnRunJob(def.id, "manual");
   } catch (e) {
@@ -74,7 +74,7 @@ export function startJob(id: string): StartResult {
 
 /** 予定の時刻が来た仕事を起動する。起動したものを返す */
 export function tick(now = new Date(), spawnFn: (id: JobId) => void = (id) => spawnRunJob(id, "schedule")): JobId[] {
-  // 見本のあいだは、予定の仕事も止めておく（見本を閉じたあとの tick で取り戻す）
+  // サンプルのあいだは、予定の仕事も止めておく（サンプルを閉じたあとの tick で取り戻す）
   if (isDemo()) return [];
   const sched = loadSchedule();
   const started: JobId[] = [];
@@ -114,9 +114,9 @@ export function startScheduler(): void {
   const run = () => {
     try {
       const s = tick();
-      if (s.length) console.log(`[jobs] 予定の仕事を始めました: ${s.join("・")}`);
+      if (s.length) console.log(`[jobs] 定期実行を始めました: ${s.join("・")}`);
     } catch (e) {
-      console.error(`[jobs] 予定を確かめられませんでした: ${(e as Error).message}`);
+      console.error(`[jobs] 定期実行を確認できませんでした: ${(e as Error).message}`);
     }
   };
   // 起動の直後は画面の準備を先に。逃した回はここで取り戻す

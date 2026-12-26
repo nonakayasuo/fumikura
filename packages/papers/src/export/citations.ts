@@ -43,7 +43,7 @@ const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 /** 論文に付けたタグ（papers/library.json）。書き出しのキーワードに分類の名前と並べて入れる（Zotero ではタグになる） */
 type TagsOf = (paperId: string) => string[];
 const noTags: TagsOf = () => [];
-/** 論文に結び付けた手元の PDF（papers/library.json）。Zotero に読み込むと、リンクしたファイルとして付く */
+/** 論文に関連付けた手元の PDF（papers/library.json）。Zotero に読み込むと、リンクしたファイルとして付く */
 type PdfOf = (paperId: string) => string | null;
 const noPdf: PdfOf = () => null;
 
@@ -97,7 +97,7 @@ export function bibEscape(s: string): string {
 
 const STOP = new Set(["a", "an", "the", "on", "of", "in", "for", "and", "to", "with", "at", "by"]);
 
-/** 引用キー：第一著者の姓 + 年 + 題名の最初の語（例: smith2024tracing）。英数字だけ */
+/** 引用キー：第一著者の姓 + 年 + タイトルの最初の語（例: smith2024tracing）。英数字だけ */
 export function citeKey(p: Paper): string {
   const first = splitAuthors(p.authors).names[0] ?? "";
   const surname = first.split(/\s+/).pop() ?? "";
@@ -147,7 +147,7 @@ export function toBibtex(papers: Paper[], categoryLabel: (id: string) => string 
       .map(([k, v]) => {
         // author は名前ごとに逃がし済み。doi・url は逃がさない（biblatex は生のまま読む）
         const val = k === "author" || k === "file" ? v! : k === "doi" || k === "url" ? oneLine(v!) : bibEscape(v!);
-        // 題名は大文字小文字を文献スタイルに崩されないよう、もう一重の括弧で包む
+        // タイトルは大文字小文字を文献スタイルに崩されないよう、もう一重の括弧で包む
         return `  ${k} = {${k === "title" ? `{${val}}` : val}}`;
       })
       .join(",\n");

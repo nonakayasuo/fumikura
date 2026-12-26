@@ -26,13 +26,13 @@ export function Segmented<T extends string>({
       onValueChange={(v) => {
         if (v) onValueChange(v as T);
       }}
-      className={cn("inline-flex rounded-full border border-border bg-surface p-0.5", className)}
+      className={cn("inline-flex rounded-card-sm border border-border bg-surface p-0.5", className)}
     >
       {options.map((o) => (
         <ToggleGroup.Item
           key={o.value}
           value={o.value}
-          className="min-h-9 cursor-pointer rounded-full px-3.5 text-[0.84rem] font-semibold text-ink2 outline-none transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/40 data-[state=on]:bg-accent data-[state=on]:text-on-accent"
+          className="min-h-8 cursor-pointer rounded-[5px] px-3.5 text-[0.84rem] font-semibold text-ink2 outline-none transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/40 data-[state=on]:bg-accent data-[state=on]:text-on-accent"
         >
           {o.label}
         </ToggleGroup.Item>

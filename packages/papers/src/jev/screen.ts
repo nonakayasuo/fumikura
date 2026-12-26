@@ -127,7 +127,7 @@ export async function runJevScreen(opts: ScreenOptions = {}): Promise<void> {
 
   const store = readStore(model, questionsHash(questions), opts.fresh ?? false);
   const todo = rows.filter((r) => !store.results[r.paper.id]);
-  console.log(`[jev-screen] 取り置き ${rows.length - todo.length} 件を再利用、${todo.length} 件を問い合わせ`);
+  console.log(`[jev-screen] キャッシュ ${rows.length - todo.length} 件を再利用、${todo.length} 件を問い合わせ`);
 
   let done = 0;
   const failures: string[] = [];

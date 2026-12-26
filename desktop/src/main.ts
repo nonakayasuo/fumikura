@@ -56,7 +56,7 @@ async function startServer(): Promise<void> {
       PORT: String(port),
       FUMIKURA_APP_ROOT: SERVER_DIR,
       FUMIKURA_DEFAULT_DATA: process.env.FUMIKURA_DEFAULT_DATA ?? path.join(app.getPath("documents"), "Fumikura"),
-      // アプリの中には書けないので、鍵と取り置きは外に置く
+      // アプリの中には書けないので、鍵とキャッシュは外に置く
       FUMIKURA_ENV_FILE: process.env.FUMIKURA_ENV_FILE ?? path.join(os.homedir(), ".fumikura", ".env"),
       FUMIKURA_CACHE: path.join(app.getPath("userData"), "fumikura-cache"),
     },
@@ -67,7 +67,7 @@ async function startServer(): Promise<void> {
   let failed: string | null = null;
   child.once("error", (e) => (failed = e.message));
   child.once("exit", (code, signal) => {
-    failed ??= `画面のサーバーが止まりました（${signal ?? `exit ${code}`}）`;
+    failed ??= `Fumikura の内部サーバーが停止しました（${signal ?? `exit ${code}`}）`;
     if (server === child) server = null;
     if (!quitting && origin) fail(failed);
   });
@@ -84,12 +84,12 @@ async function startServer(): Promise<void> {
       await new Promise((r) => setTimeout(r, 100));
     }
   }
-  throw new Error("画面のサーバーが 30 秒たっても応答しません");
+  throw new Error("30 秒たっても応答がありません");
 }
 
 function fail(message: string): void {
   quitting = true;
-  dialog.showErrorBox("Fumikura を開けませんでした", `${message}\n\nくわしい記録：${logFile()}`);
+  dialog.showErrorBox("Fumikura を開けませんでした", `${message}\n\n詳しい記録：${logFile()}`);
   app.quit();
 }
 
@@ -137,8 +137,8 @@ function setOpenAtLogin(on: boolean): void {
   // 許可が要るなど、OS が受け付けないことがある。印だけ付いて動かない、とならないように確かめる
   if (on && !opensAtLogin()) {
     dialog.showErrorBox(
-      "ログイン時に開くようにできませんでした",
-      MAC ? "アプリを「アプリケーション」に入れてからやり直すか、「システム設定 → 一般 → ログイン項目」で Fumikura を許可してください。" : "Windows の「設定 → アプリ → スタートアップ」で Fumikura を確かめてください。",
+      "ログイン時に開くように設定できませんでした",
+      MAC ? "アプリを「アプリケーション」フォルダに移してからやり直すか、「システム設定 → 一般 → ログイン項目」で Fumikura を許可してください。" : "Windows の「設定 → アプリ → スタートアップ」で Fumikura がオンになっているか確認してください。",
     );
   }
   tray?.setContextMenu(trayMenu());
@@ -146,9 +146,9 @@ function setOpenAtLogin(on: boolean): void {
 
 function trayMenu(): Menu {
   return Menu.buildFromTemplate([
-    ...(update ? [{ label: `新しい版（${update}）をダウンロード`, click: () => void shell.openExternal(RELEASES_URL) }, { type: "separator" as const }] : []),
+    ...(update ? [{ label: `最新版（${update}）をダウンロード`, click: () => void shell.openExternal(RELEASES_URL) }, { type: "separator" as const }] : []),
     { label: "Fumikura を開く", click: () => openWindow() },
-    { label: "仕事と予定を見る", click: () => openWindow("/jobs") },
+    { label: "収集の状況を見る", click: () => openWindow("/jobs") },
     { type: "separator" },
     // 組み立て前の開発中に登録すると、Electron そのものが登録されてしまう
     { label: "ログイン時に開く", type: "checkbox", checked: opensAtLogin(), enabled: app.isPackaged, click: (item) => setOpenAtLogin(item.checked) },
@@ -174,7 +174,7 @@ async function lookForUpdate(): Promise<void> {
   if (!v || v === update) return;
   update = v;
   tray?.setContextMenu(trayMenu());
-  const n = new Notification({ title: "Fumikura の新しい版があります", body: `${v} をダウンロードできます` });
+  const n = new Notification({ title: "Fumikura の最新版があります", body: `${v} をダウンロードできます` });
   n.on("click", () => void shell.openExternal(RELEASES_URL));
   n.show();
 }
@@ -186,7 +186,7 @@ function buildMenu(): Menu {
     { role: "editMenu" },
     { role: "viewMenu" },
     { role: "windowMenu" },
-    { role: "help", submenu: [{ label: "起動の記録を見る", click: () => void shell.openPath(logFile()) }] },
+    { role: "help", submenu: [{ label: "起動ログを開く", click: () => void shell.openPath(logFile()) }] },
   ]);
 }
 

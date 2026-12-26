@@ -246,7 +246,7 @@ describe("classifyVenue: 表示の細部", () => {
       source: "openalex", venue: "Digital Journalism",
       journalCitedness: 4.72, qualityFlags: [],
     }), VENUE_GUARDRAILS);
-    expect(v.reason).toBe("分野の主要誌として名簿に登録");
+    expect(v.reason).toBe("主要誌のリストにある掲載先");
   });
 });
 

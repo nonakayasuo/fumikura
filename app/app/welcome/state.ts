@@ -43,49 +43,49 @@ export function welcomeSteps(): WelcomeStep[] {
   return [
     {
       key: "data",
-      title: "データを置く場所を決める",
-      status: `いま：${tildify(dataDir())}${source === "default" ? "（既定。このままでもかまいません）" : ""}`,
+      title: "データの保存先を決める",
+      status: `現在：${tildify(dataDir())}${source === "default" ? "（初期設定。このままでも使えます）" : ""}`,
       done: source !== "default",
       optional: true,
       href: "/settings?tab=data",
-      linkLabel: "置き場所を選ぶ",
+      linkLabel: "保存先を選ぶ",
     },
     {
       key: "theme",
-      title: "研究テーマを書く",
+      title: "研究テーマを登録する",
       status: isExampleTopic(topic)
-        ? "まだ書いていません。研究テーマ（英語で 1〜2 文）と、論文の検索語を書きます"
+        ? "まだ登録していません。研究テーマ（英語で 1〜2 文）と論文の検索語を入力します"
         : queries === 0
           ? `テーマ：${topic}（論文の検索語がまだありません）`
           : `テーマ：${topic}（論文の検索語 ${queries} 個）`,
       done: !isExampleTopic(topic) && queries > 0,
       href: "/settings?tab=theme",
-      linkLabel: "テーマ・分類・検索語を書く",
+      linkLabel: "研究テーマを入力",
     },
     {
       key: "keys",
-      title: "鍵を入れる",
-      status: keys ? `入れた鍵：${keys} 個` : "鍵が無くても、論文は集められます",
+      title: "API キーを設定する",
+      status: keys ? `設定済みの API キー：${keys} 個` : "API キーがなくても論文は集められます",
       done: keys > 0,
       optional: true,
       href: "/settings",
-      linkLabel: "鍵を入れる",
+      linkLabel: "API キーを設定",
     },
     {
       key: "first",
       title: "最初の候補を集める",
-      status: last ? `最後に動いた：${new Date(last.startedAt).toLocaleString("ja-JP")}（${last.status === "success" ? "成功" : last.status === "running" ? "動いています" : "うまくいきませんでした"}）` : "まだ動かしていません。数分かかります",
+      status: last ? `前回の実行：${new Date(last.startedAt).toLocaleString("ja-JP")}（${last.status === "success" ? "成功" : last.status === "running" ? "実行中" : "失敗しました"}）` : "まだ実行していません。数分かかります",
       done: last?.status === "success",
       href: "/jobs",
-      linkLabel: "「仕事」で様子を見る",
+      linkLabel: "「収集」で進み具合を見る",
     },
     {
       key: "schedule",
-      title: "毎週、決まった時刻に動かす",
-      status: scheduled ? "予定が入っています" : "まだ入っていません",
+      title: "毎週の定期実行を設定する",
+      status: scheduled ? "設定済みです" : "まだ設定していません",
       done: scheduled,
       href: "/jobs",
-      linkLabel: "予定を入れる",
+      linkLabel: "定期実行を設定",
     },
   ];
 }

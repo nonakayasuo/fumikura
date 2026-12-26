@@ -5,15 +5,17 @@ import { cn } from "./cn";
 
 /**
  * 画面のボタンはすべてここから作る（shadcn/ui の Button と同じ形）。
- * 角丸はピル型にそろえ、色は globals.css のトークンだけを使う。
+ * 角丸は --radius-sm にそろえ、色は globals.css のトークンだけを使う。
  */
 export const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border font-semibold whitespace-nowrap no-underline transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-card-sm border font-semibold whitespace-nowrap no-underline transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         /** 主な操作（採用・読了にする・保存） */
         primary: "border-accent bg-accent font-bold text-on-accent hover:bg-accent-hover hover:text-on-accent",
+        /** 採用だけに使う、朱の印 */
+        seal: "border-seal bg-seal font-bold text-on-seal hover:border-seal-hover hover:bg-seal-hover hover:text-on-seal",
         /** 道具（再読込・設定・画像にする） */
         outline: "border-border bg-surface text-ink2 hover:border-accent hover:text-accent",
         /** 押したままの道具（開いている設定など） */
@@ -22,7 +24,7 @@ export const buttonVariants = cva(
         danger: "border-ink3 bg-transparent text-ink2 hover:border-danger hover:text-danger",
         /** 戻す操作（採用に戻す） */
         secondary: "border-ink3 bg-transparent text-ink2 hover:border-accent hover:text-accent",
-        /** 文字だけ（保留して次へ・条件をクリア） */
+        /** 文字だけ（保留して次へ・条件を解除） */
         text: "border-transparent bg-transparent font-normal text-ink3 hover:text-accent hover:underline",
       },
       size: {

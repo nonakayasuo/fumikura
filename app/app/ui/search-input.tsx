@@ -18,7 +18,7 @@ export function SearchInput({
         ref={inputRef}
         type="search"
         autoComplete="off"
-        className="min-h-10 w-full rounded-full border border-border bg-surface py-2 pr-10 pl-10 text-[0.9rem] outline-none transition-colors focus:border-accent"
+        className="min-h-10 w-full rounded-card-sm border border-border bg-surface py-2 pr-10 pl-10 text-[0.9rem] outline-none transition-colors focus:border-accent"
         {...props}
       />
       {shortcut && (

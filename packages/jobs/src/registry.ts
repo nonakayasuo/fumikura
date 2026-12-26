@@ -22,8 +22,8 @@ export type JobDef = {
 export const JOBS: JobDef[] = [
   {
     id: "candidates",
-    label: "候補を集めて届ける",
-    description: "論文を集め、選んだ候補を「未処理」（受信箱）に届けます。届いた候補は画面で採用・却下します。",
+    label: "候補を集める",
+    description: "研究テーマに合う論文を探し、優先度の高いものを「未処理」に届けます。",
     // 手で押したときは、今週もう届けていても動かす（受信箱にある候補は二度入れない）
     manualArgs: ["packages/candidates/src/send.ts", "--force"],
     scheduledArgs: ["packages/candidates/src/send.ts"],

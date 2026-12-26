@@ -1,8 +1,8 @@
 // 論文の PDF（docs/library-design.md §3）。
 // - オープンアクセスの版：OpenAlex の場所（Paper.oaUrl）。arXiv の論文は arXiv の PDF
 // - 手元の PDF：ファイルの場所を papers/library.json に書くだけで、コピーはしない（Zotero の「リンクしたファイル」と同じ）。
-//   開くときは画面のサーバーが、結び付けたファイルだけを返す（app/app/pdf/route.ts）
-// 手元の PDF を探すフォルダ（pdfFolder）を決めておくと、論文の題名・著者・年から候補を出す
+//   開くときは画面のサーバーが、関連付けたファイルだけを返す（app/app/pdf/route.ts）
+// 手元の PDF を探すフォルダ（pdfFolder）を決めておくと、論文のタイトル・著者・年から候補を出す
 
 import fs from "node:fs";
 import os from "node:os";
@@ -36,8 +36,8 @@ const isAbsoluteAnyOs = (s: string) => path.isAbsolute(s) || /^[a-zA-Z]:[\\/]/.t
 /** 手元の PDF のファイルか確かめて、絶対パスを返す。違えば理由を言って失敗する */
 export function checkPdfFile(input: string): string {
   const p = expandPath(input);
-  if (!p) throw new Error("PDF のファイルの場所を書いてください");
-  if (!isAbsoluteAnyOs(p)) throw new Error("ファイルの場所は、/ や C:\\ から始まる全部の道のり（絶対パス）で書いてください");
+  if (!p) throw new Error("PDF ファイルのパスを入力してください");
+  if (!isAbsoluteAnyOs(p)) throw new Error("ファイルは、/ や C:\\ から始まる絶対パスで指定してください");
   if (path.extname(p).toLowerCase() !== ".pdf") throw new Error("PDF のファイル（.pdf）を選んでください");
   let st: fs.Stats;
   try {
@@ -53,7 +53,7 @@ export function pdfOf(lib: LibraryFile, paperId: string): string | null {
   return lib.items[paperId]?.pdf ?? null;
 }
 
-/** 論文に手元の PDF を結び付ける。null・空で外す */
+/** 論文に手元の PDF を関連付ける。null・空で外す */
 export function setPdf(paperId: string, input: string | null, file = LIBRARY_JSON): string | null {
   const pdf = input && input.trim() ? checkPdfFile(input) : null;
   const lib = loadLibrary(file);
@@ -68,8 +68,8 @@ export function setPdf(paperId: string, input: string | null, file = LIBRARY_JSO
 }
 
 /**
- * 取り込みのときに、RIS・BibTeX に書いてあった PDF を結び付ける。
- * ファイルがあるものだけ、まだ PDF を結び付けていない論文にだけ付ける。付けた数を返す
+ * 取り込みのときに、RIS・BibTeX に書いてあった PDF を関連付ける。
+ * ファイルがあるものだけ、まだ PDF を関連付けていない論文にだけ付ける。付けた数を返す
  */
 export function linkPdfs(entries: { paperId: string; pdf: string | null }[], file = LIBRARY_JSON): number {
   const want = entries.filter((e) => e.pdf);
@@ -100,7 +100,7 @@ export function setPdfFolder(input: string | null, file = LIBRARY_JSON): string 
     return null;
   }
   const p = expandPath(input);
-  if (!isAbsoluteAnyOs(p)) throw new Error("フォルダの場所は、/ や C:\\ から始まる全部の道のり（絶対パス）で書いてください");
+  if (!isAbsoluteAnyOs(p)) throw new Error("フォルダは、/ や C:\\ から始まる絶対パスで指定してください");
   let st: fs.Stats;
   try {
     st = fs.statSync(p);
@@ -164,8 +164,8 @@ export function listPdfFiles(folder: string): string[] {
 export type PdfCandidate = { path: string; name: string; score: number };
 
 /**
- * 論文に合いそうな PDF を、ファイル名と題名・筆頭著者・年の重なりで並べる。
- * Zotero の保存名（「著者 - 年 - 題名.pdf」）や、題名をそのまま名前にしたファイルを当てる
+ * 論文に合いそうな PDF を、ファイル名とタイトル・筆頭著者・年の重なりで並べる。
+ * Zotero の保存名（「著者 - 年 - タイトル.pdf」）や、タイトルをそのまま名前にしたファイルを当てる
  */
 export function rankPdfCandidates(
   files: string[],
@@ -181,7 +181,7 @@ export function rankPdfCandidates(
     const name = path.basename(f);
     const fw = new Set(words(name.replace(/\.pdf$/i, "")));
     const hit = titleWords.filter((w) => fw.has(w)).length;
-    // 題名の語の 4 割に届かなければ別の論文とみなす
+    // タイトルの語の 4 割に届かなければ別の論文とみなす
     const ratio = hit / titleWords.length;
     if (ratio < 0.4) continue;
     let score = ratio * 10;

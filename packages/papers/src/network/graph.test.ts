@@ -39,7 +39,7 @@ describe("buildGraph", () => {
     expect(g.institutions).toEqual([{ id: "I1", name: "University of Amsterdam", country: "NL", n: 2 }]);
     expect(kinds("inst")).toHaveLength(2);
   });
-  test("minRoot 本以上が引く外部の文献は root（題名が取れたものだけ）", () => {
+  test("minRoot 本以上が引く外部の文献は root（タイトルが取れたものだけ）", () => {
     expect(g.roots.map((r) => [r.id, r.label, r.n])).toEqual([["X1", "Vosoughi 2018", 3]]);
     expect(kinds("root")).toHaveLength(3);
   });

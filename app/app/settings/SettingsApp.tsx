@@ -36,9 +36,9 @@ export function SettingsApp({ initial, initialTab }: { initial: SettingsView; in
         value={tab}
         onValueChange={changeTab}
         options={[
-          { value: "keys", label: "鍵" },
+          { value: "keys", label: "API キー" },
           { value: "theme", label: "研究テーマ" },
-          { value: "data", label: "データの置き場所" },
+          { value: "data", label: "データの保存先" },
         ]}
       />
       <div className="mt-5">
@@ -62,7 +62,7 @@ function KeysPanel({ services, onChanged }: { services: ServiceView[]; onChanged
   return (
     <div className="grid gap-4">
       <p className="max-w-[72ch] text-[0.86rem] leading-[1.75] text-ink2">
-        どれも任意です。鍵が無くても、見本のデータを見たり、論文を集めたりできます。保存した鍵はこの画面には出さず、「設定済み」とだけ表示します。
+        どれも任意です。API キーがなくても、サンプルを見たり論文を集めたりできます。保存したキーはこの画面には表示されません。
       </p>
       {services.map((s) => (
         <ServiceCard key={s.id} s={s} onChanged={onChanged} />
@@ -109,7 +109,7 @@ function ServiceCard({ s, onChanged }: { s: ServiceView; onChanged: () => Promis
           {s.label}
         </h2>
         <a href={s.howto} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[0.82rem]">
-          取り方
+          取得方法
           <ExternalLink className="size-3.5" aria-hidden />
         </a>
       </div>
@@ -132,7 +132,7 @@ function ServiceCard({ s, onChanged }: { s: ServiceView; onChanged: () => Promis
                 spellCheck={false}
                 disabled={st.state === "process"}
                 value={values[f.name] ?? ""}
-                placeholder={st.state === "set" ? "設定済み（変えるときだけ入れる）" : (f.placeholder ?? "")}
+                placeholder={st.state === "set" ? "設定済み（変更するときだけ入力）" : (f.placeholder ?? "")}
                 onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}
                 className={cn(inputCls, "mt-1 font-mono")}
               />
@@ -140,17 +140,17 @@ function ServiceCard({ s, onChanged }: { s: ServiceView; onChanged: () => Promis
           );
         })}
       </div>
-      {locked ? <p className="mt-2 text-[0.8rem] text-ink3">環境変数で決まっている鍵は、ここでは変えられません。</p> : null}
+      {locked ? <p className="mt-2 text-[0.8rem] text-ink3">環境変数で設定されている API キーは、ここでは変えられません。</p> : null}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button variant="primary" size="md" onClick={save} disabled={pending || !typed || locked}>
           保存
         </Button>
         <Button size="md" onClick={test} disabled={pending || (!typed && !anySet && !locked)}>
-          試す
+          接続を確認
         </Button>
         {anySet ? (
           <Button variant="danger" size="md" onClick={clear} disabled={pending || locked}>
-            消す
+            削除
           </Button>
         ) : null}
         {result ? (
@@ -166,12 +166,12 @@ function ServiceCard({ s, onChanged }: { s: ServiceView; onChanged: () => Promis
 function KeyState({ where }: { where: ServiceView["status"][number]["where"] }) {
   if (where.state === "set")
     return (
-      <span title={where.file} className="rounded-full border border-border bg-surface2 px-2 py-0.5 text-[0.72rem] font-semibold text-ink2">
+      <span title={where.file} className="rounded-card-sm border border-border bg-surface2 px-2 py-0.5 text-[0.72rem] font-semibold text-ink2">
         設定済み
       </span>
     );
-  if (where.state === "process") return <span className="rounded-full border border-border px-2 py-0.5 text-[0.72rem] text-ink3">環境変数</span>;
-  return <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-[0.72rem] text-ink3">未設定</span>;
+  if (where.state === "process") return <span className="rounded-card-sm border border-border px-2 py-0.5 text-[0.72rem] text-ink3">環境変数</span>;
+  return <span className="rounded-card-sm border border-dashed border-border px-2 py-0.5 text-[0.72rem] text-ink3">未設定</span>;
 }
 
 /* ───────── 研究テーマ ───────── */
@@ -237,9 +237,9 @@ function Row({ children, onRemove, removeLabel }: { children: ReactNode; onRemov
 
 const SOURCE_INFO: { id: PaperSourceId; label: string; note: string }[] = [
   { id: "arxiv", label: "arXiv", note: "物理・数学・計算機科学などのプレプリント" },
-  { id: "pubmed", label: "PubMed", note: "医学・生命科学。鍵は無くても使えます" },
-  { id: "crossref", label: "Crossref", note: "DOI のある論文全般。人文・社会科学に強い（要旨が無いものも多い）" },
-  { id: "semanticscholar", label: "Semantic Scholar", note: "分野を問わない。鍵があると安定します（設定 → 鍵）" },
+  { id: "pubmed", label: "PubMed", note: "医学・生命科学。API キーがなくても使えます" },
+  { id: "crossref", label: "Crossref", note: "DOI のある論文全般。人文・社会科学に強いが、要旨がないものも多い" },
+  { id: "semanticscholar", label: "Semantic Scholar", note: "分野を問わない。API キーがあると安定します" },
 ];
 
 function ThemePanel({ initial }: { initial: ThemeForm }) {
@@ -250,7 +250,7 @@ function ThemePanel({ initial }: { initial: ThemeForm }) {
   const [pending, start] = useTransition();
   const set = (f: (d: ThemeForm) => ThemeForm) => setForm((d) => f(d));
 
-  const catOptions = form.papers.categories.map((c, i) => ({ value: c.id || `#${i}`, label: c.label || `（名前のない分類 ${i + 1}）` }));
+  const catOptions = form.papers.categories.map((c, i) => ({ value: c.id || `#${i}`, label: c.label || `（名称未設定の分類 ${i + 1}）` }));
 
   const setCat = (i: number, patch: Partial<CategoryForm>) => set((d) => ({ ...d, papers: { ...d.papers, categories: d.papers.categories.map((c, j) => (j === i ? { ...c, ...patch } : c)) } }));
   const removeCat = (i: number) =>
@@ -279,36 +279,36 @@ function ThemePanel({ initial }: { initial: ThemeForm }) {
         setForm(r.theme);
         setErrors([]);
         setRev((n) => n + 1);
-        toast.success("研究テーマを保存しました。次に集めるときから使います", { id: "theme" });
+        toast.success("研究テーマを保存しました。次の収集から反映されます", { id: "theme" });
       } else {
         setErrors(r.errors);
-        toast.error("保存できませんでした。下の理由を直してください", { id: "theme" });
+        toast.error("保存できませんでした。下に表示された項目を直してください", { id: "theme" });
       }
     });
 
   return (
     <div key={rev} className="grid gap-5">
-      <Block title="研究テーマ" lead="何を調べているかを、英語で 1〜2 文。論文の関連度の判定（Jev との比較）の問いに使います。">
+      <Block title="研究テーマ" lead="何を研究しているかを、英語で 1〜2 文にまとめます。論文との関連度を Jev で確かめるときに使います。">
         <Field label="テーマ" htmlFor="topic">
           <textarea id="topic" rows={2} value={form.papers.topic} onChange={(e) => set((d) => ({ ...d, papers: { ...d.papers, topic: e.target.value } }))} className={areaCls} />
         </Field>
       </Block>
 
-      <Block title="分類" lead="集めた論文を分ける名前。書いた順に画面と文献一覧に並びます。条件を書くと、その語に当たる論文だけを関係ありとみなします（空なら検索語に当たったものを全部通します）。">
+      <Block title="分類" lead="集めた論文を分けるための名前で、上から順に表示されます。条件を入力すると、その語を含む論文だけを候補にします。空のままなら、検索で見つかった論文をすべて候補にします。">
         {form.papers.categories.map((c, i) => (
-          <Row key={c.id || `new-${i}`} onRemove={() => removeCat(i)} removeLabel="この分類を消す">
+          <Row key={c.id || `new-${i}`} onRemove={() => removeCat(i)} removeLabel="この分類を削除">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="名前" htmlFor={`cat-${i}-label`}>
                 <input id={`cat-${i}-label`} value={c.label} onChange={(e) => setCat(i, { label: e.target.value })} className={inputCls} />
               </Field>
-              <Field label="英語の名前（任意）" htmlFor={`cat-${i}-en`} hint={c.id ? undefined : "新しい分類の内部の名前にも使います"}>
+              <Field label="英語の名前（任意）" htmlFor={`cat-${i}-en`} hint={c.id ? undefined : "分類の ID にも使います"}>
                 <input id={`cat-${i}-en`} value={c.labelEn} onChange={(e) => setCat(i, { labelEn: e.target.value })} className={inputCls} />
               </Field>
             </div>
             {c.advanced ? (
-              <p className="text-[0.82rem] text-ink3">条件：papers.yaml に細かい規則（terms・rules）を書いています。変えるときは papers.yaml で。</p>
+              <p className="text-[0.82rem] text-ink3">条件：papers.yaml に詳しい規則（terms・rules）があるため、ここでは編集できません。変えるときは papers.yaml を編集してください。</p>
             ) : (
-              <Field label="関係ありとみなす条件" htmlFor={`cat-${i}-groups`} hint="1 行が 1 グループ。語は「,」か「、」で区切ります。各行から 1 語でも当たれば関係ありとみなします。">
+              <Field label="候補にする条件" htmlFor={`cat-${i}-groups`} hint="語を「,」か「、」で区切って入力します。すべての行について、どれか 1 語を含む論文が候補になります。">
                 <ListArea id={`cat-${i}-groups`} value={c.groups} parse={groupsFromText} format={groupsToText as never} onChange={(v: string[][]) => setCat(i, { groups: v })} placeholder={"cancer, tumor, oncology\nscreening, early detection"} />
               </Field>
             )}
@@ -317,23 +317,23 @@ function ThemePanel({ initial }: { initial: ThemeForm }) {
         <div>
           <Button onClick={() => set((d) => ({ ...d, papers: { ...d.papers, categories: [...d.papers.categories, { id: "", label: "", labelEn: "", advanced: false, groups: [] }] } }))}>
             <Plus aria-hidden />
-            分類を足す
+            分類を追加
           </Button>
         </div>
       </Block>
 
-      <Block title="論文の収集元" lead="OpenAlex（分野を問わない査読論文が中心）はいつも使います。分野に合わせて足してください。足した収集元は、下の「OpenAlex」の検索語で探します（収集元ごとに語を変えるときは config/papers.yaml の queries に pubmed・crossref・semanticscholar を書きます）。">
+      <Block title="論文の収集元" lead="OpenAlex（分野を問わない。査読論文が中心）は常に使います。必要に応じて、ほかの収集元を追加してください。追加した収集元も、下の「OpenAlex ほか」の検索語で探します。収集元ごとに検索語を変えるときは、config/papers.yaml の queries に pubmed・crossref・semanticscholar を書いてください。">
         <div className="grid gap-2.5">
           {SOURCE_INFO.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-3">
               <span className="min-w-40 text-[0.86rem] text-ink2">{s.label}</span>
               <Segmented
-                label={`${s.label}で探す`}
+                label={`${s.label}を使う`}
                 value={form.papers.sources[s.id] ? "on" : "off"}
                 onValueChange={(v) => set((d) => ({ ...d, papers: { ...d.papers, sources: { ...d.papers.sources, [s.id]: v === "on" } } }))}
                 options={[
-                  { value: "on", label: "探す" },
-                  { value: "off", label: "探さない" },
+                  { value: "on", label: "使う" },
+                  { value: "off", label: "使わない" },
                 ]}
               />
               <span className="text-[0.78rem] text-ink3">{s.note}</span>
@@ -342,10 +342,10 @@ function ThemePanel({ initial }: { initial: ThemeForm }) {
         </div>
       </Block>
 
-      <Block title="論文の検索語" lead="OpenAlex（と、足した収集元）と arXiv（プレプリント）で探す語。1 行に 1 つ、英語で書きます。">
+      <Block title="論文の検索語" lead="論文を探すときの検索語を、1 行に 1 つずつ英語で入力します。arXiv（プレプリント）の検索語は別に入力し、空欄なら arXiv は検索しません。">
         {form.papers.queries.map((q, i) => (
-          <Row key={q.id || `new-${i}`} onRemove={() => set((d) => ({ ...d, papers: { ...d.papers, queries: d.papers.queries.filter((_, j) => j !== i) } }))} removeLabel="この検索語を消す">
-            <FilterSelect label={`論文の検索語 ${i + 1} の分類`} prefix="分類: " value={q.category} onValueChange={(v) => setPq(i, { category: v })} options={catOptions} className="justify-self-start" />
+          <Row key={q.id || `new-${i}`} onRemove={() => set((d) => ({ ...d, papers: { ...d.papers, queries: d.papers.queries.filter((_, j) => j !== i) } }))} removeLabel="この検索語を削除">
+            <FilterSelect label={`論文の検索語 ${i + 1} の分類`} prefix="分類" value={q.category} onValueChange={(v) => setPq(i, { category: v })} options={catOptions} className="justify-self-start" />
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="OpenAlex ほか" htmlFor={`pq-${i}-oa`}>
                 <ListArea id={`pq-${i}-oa`} value={q.openalex} onChange={(v: string[]) => setPq(i, { openalex: v })} rows={4} />
@@ -359,14 +359,14 @@ function ThemePanel({ initial }: { initial: ThemeForm }) {
         <div>
           <Button onClick={() => set((d) => ({ ...d, papers: { ...d.papers, queries: [...d.papers.queries, { id: "", category: "", openalex: [], arxiv: [] }] } }))}>
             <Plus aria-hidden />
-            検索語を足す
+            検索語を追加
           </Button>
         </div>
       </Block>
 
-      <Block title="候補を届ける" lead="週 1 回の「候補を集めて届ける」で、「未処理」（受信箱）に届けます。1 回に届ける候補の数（優先度の高い順）。">
+      <Block title="候補の本数" lead="1 回の収集で「未処理」に届ける本数です。優先度の高い順に届きます。">
         <p className="-mt-2 text-[0.78rem] leading-[1.6] text-ink3">
-          届いてから一定の日数（candidates.json の adopt_window_days、既定は 28 日）のうちに採用・却下しなかった候補は外します。
+          届いてから一定の日数（初期設定は 28 日）がたった候補は、自動で外れます。日数は candidates.json の adopt_window_days で変えられます。
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="論文" htmlFor="max-papers">
@@ -386,14 +386,14 @@ function ThemePanel({ initial }: { initial: ThemeForm }) {
             ))}
           </ul>
         ) : (
-          <span className="text-[0.8rem] text-ink3">保存すると、config/ の papers.yaml・candidates.json を書き直します（注釈とほかの項目は残します）</span>
+          <span className="text-[0.8rem] text-ink3">config/ の papers.yaml と candidates.json に保存します。コメントやほかの項目はそのまま残ります。</span>
         )}
       </div>
     </div>
   );
 }
 
-/* ───────── データの置き場所 ───────── */
+/* ───────── データの保存先 ───────── */
 
 function DataDirPanel({ view, onChanged }: { view: DataDirView; onChanged: () => Promise<void> }) {
   const [dir, setDir] = useState(view.saved ?? view.current);
@@ -402,9 +402,9 @@ function DataDirPanel({ view, onChanged }: { view: DataDirView; onChanged: () =>
   if (view.source === "demo")
     return (
       <section className="rounded-card border border-border bg-surface p-5">
-        <h2 className="font-serif text-[1.1rem] font-bold">データの置き場所</h2>
+        <h2 className="font-serif text-[1.1rem] font-bold">データの保存先</h2>
         <p className="mt-2 text-[0.86rem] leading-[1.75] text-ink2">
-          いまは見本のデータ（架空のデータの写し：<code className="break-all">{view.current}</code>）を見ています。見本を閉じると、自分のデータの置き場所を選べます。
+          いまはサンプルデータ（<code className="break-all">{view.current}</code>）を表示しています。サンプルを閉じると、自分のデータの保存先を選べます。
         </p>
       </section>
     );
@@ -419,14 +419,14 @@ function DataDirPanel({ view, onChanged }: { view: DataDirView; onChanged: () =>
 
   return (
     <section className="rounded-card border border-border bg-surface p-5">
-      <h2 className="font-serif text-[1.1rem] font-bold">データの置き場所</h2>
+      <h2 className="font-serif text-[1.1rem] font-bold">データの保存先</h2>
       <p className="mt-1 max-w-[72ch] text-[0.84rem] leading-[1.7] text-ink2">
-        集めた論文と、研究テーマの設定（config/）を置くフォルダ。自分のノートのフォルダなど、どこにでも置けます。
+        集めた論文と設定（config/）を保存するフォルダです。好きな場所を選べます。
       </p>
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.86rem] sm:grid-cols-[9em_1fr]">
-        <dt className="text-ink3">いま使っている場所</dt>
+        <dt className="text-ink3">現在の保存先</dt>
         <dd className="font-mono text-[0.82rem] break-all">{view.current}</dd>
-        <dt className="text-ink3">決めているところ</dt>
+        <dt className="text-ink3">指定方法</dt>
         <dd>
           {fromEnv ? (
             <>
@@ -436,16 +436,16 @@ function DataDirPanel({ view, onChanged }: { view: DataDirView; onChanged: () =>
           ) : view.source === "settings" ? (
             <>この画面の設定（{view.settingsFile}）</>
           ) : (
-            <>既定の場所</>
+            <>初期設定</>
           )}
         </dd>
       </dl>
       {fromEnv ? (
-        <p className="mt-4 text-[0.84rem] leading-[1.7] text-ink3">環境変数（.env）で決まっているので、ここでは変えられません。変えるときは .env の FUMIKURA_DATA を直すか消してください。</p>
+        <p className="mt-4 text-[0.84rem] leading-[1.7] text-ink3">環境変数（.env）で指定されているため、ここでは変えられません。変えるときは、.env の FUMIKURA_DATA を書き換えるか削除してください。</p>
       ) : (
         <div className="mt-4 grid max-w-[720px] gap-2">
           <label htmlFor="data-dir" className="text-[0.82rem] font-semibold text-ink2">
-            新しい場所
+            新しい保存先
           </label>
           <div className="flex flex-wrap gap-2">
             <input id="data-dir" value={dir} onChange={(e) => setDir(e.target.value)} spellCheck={false} className={cn(inputCls, "flex-1 font-mono")} placeholder="~/Documents/Fumikura" />
@@ -453,8 +453,8 @@ function DataDirPanel({ view, onChanged }: { view: DataDirView; onChanged: () =>
               保存
             </Button>
           </div>
-          <p className="text-[0.78rem] leading-[1.6] text-ink3">無いフォルダは作ります。いまのデータは動かさないので、移すときはフォルダごと写してから選んでください。画面を起動し直したときから使います。</p>
-          {pendingRestart ? <p className="text-[0.84rem] text-warn-ink">起動し直すと {view.saved} を使います。</p> : null}
+          <p className="text-[0.78rem] leading-[1.6] text-ink3">フォルダがなければ作ります。今のデータは移動しないので、引き継ぐときは先にフォルダごとコピーしてください。変更は次の起動から反映されます。</p>
+          {pendingRestart ? <p className="text-[0.84rem] text-warn-ink">次の起動から {view.saved} を使います。</p> : null}
         </div>
       )}
     </section>

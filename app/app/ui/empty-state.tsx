@@ -5,15 +5,15 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Button } from "./button";
 
-/** 空の論文の画面に出すボタン（最初の候補は「仕事」から、試すだけなら見本で） */
+/** 空の論文の画面に出すボタン（最初の候補は「収集」から、試すだけならサンプルで） */
 export function StartActions() {
   return (
     <>
       <Button asChild variant="primary" size="md">
-        <Link href="/jobs">「仕事」で候補を集める</Link>
+        <Link href="/jobs">「収集」で候補を集める</Link>
       </Button>
       <Button asChild size="md">
-        <Link href="/welcome">はじめかた・見本のデータ</Link>
+        <Link href="/welcome">はじめかた・サンプルを見る</Link>
       </Button>
     </>
   );
@@ -61,7 +61,7 @@ export function EmptyState({
       {children && <div className="mt-1.5 max-w-[52ch] text-[0.88rem] leading-[1.75] text-ink2">{children}</div>}
       {actions && <div className="mt-5 flex flex-wrap justify-center gap-2">{actions}</div>}
       {command && (
-        <div className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-bg py-1 pr-1 pl-4">
+        <div className="mt-5 inline-flex max-w-full items-center gap-2 rounded-card-sm border border-border bg-bg py-1 pr-1 pl-4">
           <code className="truncate font-mono text-[0.84rem] text-ink">{command}</code>
           <Button size="sm" onClick={() => void copy()} aria-label={`${command} をコピー`}>
             {copied ? <Check aria-hidden /> : <Copy aria-hidden />}

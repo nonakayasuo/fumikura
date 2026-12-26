@@ -14,13 +14,13 @@ export type VenueVerdict = {
 
 const HELP = {
   preprint:
-    "査読（分野の専門家による審査）を経ていません。arXiv のようなプレプリントサーバや、大学・機関のリポジトリ（保管庫）は、投稿すれば基本的にそのまま公開されます。引用はできますが、査読論文と同じ重みでは扱えません。",
+    "査読（分野の専門家による審査）を経ていません。arXiv のようなプレプリントサーバーや大学・機関のリポジトリでは、投稿した論文が基本的にそのまま公開されます。引用はできますが、査読論文と同じ重みでは扱えません。",
   satellite:
-    "本会議ではなく、併設のワークショップ等での発表です。本会議の採択とは基準が違うため、同じ重みで扱わないでください。",
+    "本会議ではなく、併設のワークショップなどでの発表です。本会議の採択とは基準が違うため、同じ重みで扱わないでください。",
   peer_reviewed:
-    "査読を経て掲載された論文です。ただし掲載先は guardrails.yaml の主要誌名簿には入っていません。",
+    "査読を経て掲載された論文です。掲載先は guardrails.yaml の主要誌のリストには入っていません。",
   notable:
-    "guardrails.yaml の名簿に登録された、分野の主要な掲載先です。名簿は自分で編集できます。",
+    "guardrails.yaml の主要誌のリストにある掲載先です。リストは自分で編集できます。",
   unknown:
     "掲載先が記録されていません。査読の有無も判断できないので、原典で確認してください。",
 } as const;
@@ -75,7 +75,7 @@ export function classifyVenue(p: Paper, guardrails?: GuardrailsConfig): VenueVer
     return {
       tier: "peer_reviewed",
       label: "査読あり・併設",
-      reason: "併設ワークショップ等での発表",
+      reason: "併設ワークショップなどでの発表",
       help: HELP.satellite,
     };
   }
@@ -86,7 +86,7 @@ export function classifyVenue(p: Paper, guardrails?: GuardrailsConfig): VenueVer
     return {
       tier: "notable",
       label: "査読あり・上位",
-      reason: "分野の主要誌として名簿に登録",
+      reason: "主要誌のリストにある掲載先",
       help: HELP.notable,
     };
   }

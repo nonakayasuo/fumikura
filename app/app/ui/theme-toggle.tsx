@@ -2,6 +2,7 @@
 
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { railItem } from "../rail-item";
 import { cn } from "./cn";
 
 export type ThemeMode = "system" | "light" | "dark";
@@ -10,7 +11,9 @@ const KEY = "rd-theme";
 /** 配色を変えたことをほかの部品（ThemeToggle）に知らせるイベント */
 const EVENT = "rd-theme-change";
 const NEXT: Record<Mode, Mode> = { system: "light", light: "dark", dark: "system" };
-export const THEME_LABEL: Record<Mode, string> = { system: "OS に合わせる", light: "昼の配色", dark: "夜の配色" };
+export const THEME_LABEL: Record<Mode, string> = { system: "システムに合わせる", light: "ライト", dark: "ダーク" };
+/** 柱に出す短い名前 */
+const SHORT: Record<Mode, string> = { system: "自動", light: "ライト", dark: "ダーク" };
 const LABEL = THEME_LABEL;
 
 /**
@@ -62,14 +65,12 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={cycle}
-      aria-label={`配色: ${LABEL[mode]}（押すと${LABEL[NEXT[mode]]}）`}
-      title={`配色: ${LABEL[mode]}`}
-      className={cn(
-        "inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-ink2 transition-colors outline-none hover:bg-surface2 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/40",
-        className,
-      )}
+      aria-label={`配色：${LABEL[mode]}（押すと「${LABEL[NEXT[mode]]}」に切り替え）`}
+      title={`配色：${LABEL[mode]}`}
+      className={cn(railItem, className)}
     >
-      <Icon className="size-[18px]" aria-hidden />
+      <Icon aria-hidden />
+      <span className="hidden md:inline">{SHORT[mode]}</span>
     </button>
   );
 }

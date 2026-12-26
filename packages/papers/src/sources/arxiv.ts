@@ -60,7 +60,7 @@ export async function fetchArxivByIds(ids: string[], category: string): Promise<
   const params = new URLSearchParams({ id_list: ids.join(","), max_results: String(ids.length) });
   const res = await fetch(`https://export.arxiv.org/api/query?${params}`);
   if (!res.ok) throw new Error(`arXiv error ${res.status}`);
-  // 見つからない ID は題名が「Error」の記録で返ってくる
+  // 見つからない ID はタイトルが「Error」の記録で返ってくる
   return parseArxivFeed(await res.text(), category).filter((p) => p.title !== "Error" && p.url);
 }
 

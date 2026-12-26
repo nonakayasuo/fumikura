@@ -5,7 +5,7 @@ import { configPath, dataPath, onDataDirChange } from "@fumikura/shared";
 const SRC_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const COLLECTOR_ROOT = path.resolve(SRC_DIR, "..");
 
-// 置き場所の下のパスは let にして、見本を開け閉めしたときに引き直す（ES モジュールの export は読み込んだ側にも新しい値が見える）
+// 置き場所の下のパスは let にして、サンプルを開け閉めしたときに引き直す（ES モジュールの export は読み込んだ側にも新しい値が見える）
 export let PAPERS_DIR = "";
 export let PAPERS_JSON = "";
 export let DISMISSED_JSON = "";
@@ -20,9 +20,9 @@ export let NETWORK_JSON = "";
 export let NETWORK_CACHE_JSON = "";
 /** コレクションとタグ（docs/library-design.md §3） */
 export let LIBRARY_JSON = "";
-/** 参考文献・被引用をたどった結果の取り置き（docs/library-design.md §4） */
+/** 参考文献・被引用をたどった結果のキャッシュ（docs/library-design.md §4） */
 export let SNOWBALL_JSON = "";
-/** 追いかけている著者・掲載誌（docs/library-design.md §4） */
+/** フォロー中の著者・掲載誌（docs/library-design.md §4） */
 export let FOLLOWS_JSON = "";
 
 function resolvePaths(): void {

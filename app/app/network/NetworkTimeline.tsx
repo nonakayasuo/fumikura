@@ -17,8 +17,8 @@ const STACK = 5;
 
 /**
  * 年ごとの流れ（docs/library-design.md §5）。
- * 上：年ごとの本数を群（まとまり・分類）で積んだ柱。柱を押すと、その年の論文を図で強調する
- * 下：群ごとに、論文を年の位置に並べた帯（線は最初から最後まで、縦の印は真ん中の年）。点を押すとその論文へ
+ * 上：年ごとの本数を群（グループ・分類）で積んだ柱。柱を押すと、その年の論文を図で強調する
+ * 下：グループごとに、論文を年の位置に並べた帯（線は最初から最後まで、縦の印は真ん中の年）。点を押すとその論文へ
  */
 export function NetworkTimeline({
   papers,
@@ -91,7 +91,7 @@ export function NetworkTimeline({
         ))}
       </ul>
 
-      <svg width={W} height={colTotalH} role="img" aria-label="年ごとの論文の本数（群ごとに積んだ柱）" className="block">
+      <svg width={W} height={colTotalH} role="img" aria-label="年ごとの論文の本数（グループ別の積み上げ棒グラフ）" className="block">
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD_L} x2={W - PAD_R} y1={y(t)} y2={y(t)} stroke="var(--border)" strokeWidth={1} />
@@ -126,7 +126,7 @@ export function NetworkTimeline({
                     key={p.key}
                     d={d}
                     fill={color(p.key)}
-                    onMouseMove={(e) => show(e, [`${b.label}年・${label(p.key)}：${p.n}本`, `この年の計 ${b.total}本`])}
+                    onMouseMove={(e) => show(e, [`${b.label}年・${label(p.key)}：${p.n} 本`, `この年の計 ${b.total} 本`])}
                   />
                 );
               })}
@@ -142,8 +142,8 @@ export function NetworkTimeline({
         <line x1={PAD_L} x2={W - PAD_R} y1={y(0)} y2={y(0)} stroke="var(--ink3)" strokeWidth={1} />
       </svg>
 
-      <h3 className="mt-5 mb-1 text-[0.86rem] font-semibold text-ink2">群ごとの年の幅</h3>
-      <svg width={W} height={rowsH} role="img" aria-label="群ごとに、論文を出た年の位置に並べた帯" className="block">
+      <h3 className="mt-5 mb-1 text-[0.86rem] font-semibold text-ink2">グループごとの年の広がり</h3>
+      <svg width={W} height={rowsH} role="img" aria-label="グループごとに、論文を発表年の位置に並べた帯" className="block">
         <text x={W - PAD_R + 8} y={12} className="fill-ink3 text-[11px]">新しい*</text>
         {spans.map((s, i) => {
           const cy = 32 + i * ROW;
@@ -192,9 +192,9 @@ export function NetworkTimeline({
         })}
       </svg>
       <p className="mt-1 text-[0.78rem] text-ink3">
-        縦の印は真ん中の年。*「新しい」は、いちばん新しい年から {RECENT_YEARS} 年以内に出た論文の割合。
-        {noYear ? `年のわからない論文 ${noYear} 本は入れていません。` : ""}
-        {step > 1 ? "年の幅が広いので、柱は 5 年ごとにまとめています。" : ""}
+        縦の印は中央値の年です。*「新しい」は、最も新しい年から {RECENT_YEARS} 年以内に発表された論文の割合です。
+        {noYear ? `年のわからない論文 ${noYear} 本は含みません。` : ""}
+        {step > 1 ? "年の幅が広いので、棒は 5 年ごとにまとめています。" : ""}
       </p>
 
       {tip ? (

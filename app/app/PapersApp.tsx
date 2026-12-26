@@ -37,7 +37,7 @@ import { byPriority } from "@fumikura/papers/order";
 type TierFilter = "all" | "reviewed" | "notable";
 type SortKey = "priority" | "year" | "citations";
 
-/** トリアージは5件で1セット。区切りで「本日の取材終了」を出す */
+/** トリアージは5件で1セット。区切りで「今日の5件が終わりました」を出す */
 const SET_SIZE = 5;
 
 const SORTERS: Record<SortKey, (a: PaperView, b: PaperView) => number> = {
@@ -52,7 +52,7 @@ const snap = (p: Snapshot): Snapshot => ({ status: p.status, readAt: p.readAt, m
 function emptyMessage(tab: Tab, filtered: boolean, inbox: InboxInfo): string {
   if (filtered) return "条件に合う論文がありません。";
   if (tab === "new") return inboxEmptyText(inbox);
-  if (tab === "check") return "要確認はありません。上流メタデータの破損は見つかっていません。";
+  if (tab === "check") return "確認が必要な論文はありません。";
   return "該当する論文がありません。";
 }
 
@@ -225,7 +225,7 @@ export function PapersApp({
     setPapers((ps) => ps.map((p) => (p.id === id ? { ...p, ...r.value } : p)));
   }
 
-  /** 手元の PDF を結び付ける・外す */
+  /** 手元の PDF を関連付ける・外す */
   async function changePdf(id: string, input: string | null): Promise<boolean> {
     const r = await setPdfAction(id, input);
     if (!r.ok) {
@@ -256,7 +256,7 @@ export function PapersApp({
     setSelectedId(id);
     setShowDetail(true);
     // スマホは詳細に切り替わるので、ページの先頭から読ませる
-    if (window.matchMedia("(max-width: 1023px)").matches) window.scrollTo({ top: 0 });
+    if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start" }));
   }
 
   function move(delta: number) {
@@ -283,7 +283,7 @@ export function PapersApp({
         if (a.to !== null) {
           const undo = () => void undoChange(p, before, snap(updated), counted);
           lastUndo.current = undo;
-          toast(`「${STATUS_LABEL[a.to].label}」にしました`, {
+          toast(`「${STATUS_LABEL[a.to].label}」に変更しました`, {
             id: "paper-status",
             description: p.title,
             action: { label: "元に戻す（z）", onClick: undo },
@@ -375,15 +375,14 @@ export function PapersApp({
   });
 
   return (
-    <div className="mx-auto max-w-[1280px] px-5 pb-10">
+    <div className="mx-auto max-w-[1360px] px-5 pb-6 lg:flex lg:h-full lg:min-h-[560px] lg:flex-col lg:pb-3">
       <PageHeader
-        section="papers"
         title="論文"
         actions={
           <>
             <Button onClick={() => void refresh()} disabled={refreshing} aria-busy={refreshing}>
               <RotateCw aria-hidden className={refreshing ? "animate-spin" : undefined} />
-              {refreshing ? "読み込み中" : "再読込"}
+              {refreshing ? "読み込み中" : "再読み込み"}
             </Button>
             <ImportButton
               collections={collections}
@@ -394,7 +393,7 @@ export function PapersApp({
             />
             <ExportMenu
               items={collectionExports(collections.find((c) => c.id === collection) ?? null)}
-              note="メモは RIS の N1、BibTeX の note に、タグは RIS の KW、BibTeX の keywords に入ります。"
+              note="メモは RIS の N1 と BibTeX の note に、タグは RIS の KW と BibTeX の keywords に書き出します。"
             />
             <Popover.Root open={panelOpen} onOpenChange={setPanelOpen}>
               <Popover.Trigger asChild>
@@ -418,7 +417,7 @@ export function PapersApp({
         }
       />
 
-      <nav role="tablist" aria-label="状態" className="mt-4 flex gap-1 overflow-x-auto border-b border-border">
+      <nav role="tablist" aria-label="状態" className="mt-3 flex shrink-0 gap-1 overflow-x-auto border-b border-border">
         {TABS.filter((t) => t.key !== "check" || counts.check > 0 || tab === "check").map((t) => (
           <button
             key={t.key}
@@ -475,7 +474,7 @@ export function PapersApp({
           options={[
             { value: "all", label: "すべて" },
             ...collections.map((c) => ({ value: c.id, label: `${c.name}（${collectionCounts[c.id] ?? 0}）` })),
-            { value: "none", label: "どこにも入れていない" },
+            { value: "none", label: "コレクションなし" },
           ]}
         />
         {tagCounts.length > 0 && (
@@ -490,7 +489,7 @@ export function PapersApp({
         <LibraryManager collections={collections} tagCounts={allTagCounts} collectionCounts={allCollectionCounts} onChanged={reloadLibrary} />
         <FilterSelect
           label="並び替え"
-          prefix="並び"
+          prefix="並び順"
           value={sort}
           onValueChange={(v) => setSort(v as SortKey)}
           options={[
@@ -511,12 +510,12 @@ export function PapersApp({
               setTagFilter("all");
             }}
           >
-            条件をクリア
+            条件を解除
           </Button>
         )}
         {tab === "new" && (
           <span className="ml-auto text-[0.84rem] font-semibold whitespace-nowrap text-ink2">
-            本日 {session}件
+            今日 {session} 件
             <span aria-hidden="true" className="ml-2 tracking-[0.2em]">
               {Array.from({ length: SET_SIZE }, (_, n) => (
                 <span key={n} className={n < dots ? "text-accent" : "text-ink3"}>
@@ -530,14 +529,14 @@ export function PapersApp({
 
       {papers.length === 0 ? (
         <EmptyState title="まだ論文がありません" actions={<StartActions />}>
-          OpenAlex と arXiv から、研究テーマ（画面の「設定」）に合う論文を集めます。
-          候補は週 1 回、ここの「未処理」に届きます。
+          「設定」で登録した研究テーマに合う論文を、OpenAlex と arXiv から集めます。
+          集めた候補は「未処理」に届きます。
         </EmptyState>
       ) : (
-      <div className="grid gap-5 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(290px,370px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
         <section
           aria-label="論文一覧"
-          className={`${showDetail ? "hidden lg:block" : ""} overflow-hidden rounded-card border border-border bg-surface shadow-card lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto`}
+          className={`${showDetail ? "hidden lg:block" : ""} overflow-hidden rounded-card border border-border bg-surface lg:overflow-y-auto`}
         >
           {visible.length === 0 ? (
             <p className="px-5 py-12 text-center text-[0.88rem] text-ink3">{emptyMessage(tab, filtered, inbox)}</p>
@@ -568,9 +567,9 @@ export function PapersApp({
         <section
           ref={detailRef}
           aria-label="論文の詳細"
-          className={`${showDetail ? "" : "hidden lg:block"} lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto`}
+          className={`${showDetail ? "" : "hidden lg:block"} rounded-card border border-border bg-surface lg:overflow-y-auto`}
         >
-          <Button variant="text" size="lg" className="mb-2 px-0 font-semibold text-accent lg:hidden" onClick={() => setShowDetail(false)}>
+          <Button variant="text" size="lg" className="ml-3 font-semibold text-accent lg:hidden" onClick={() => setShowDetail(false)}>
             ← 一覧に戻る
           </Button>
           {setDone ? (
@@ -613,7 +612,7 @@ export function PapersApp({
               />
             </motion.div>
           ) : (
-            <p className="rounded-card border border-dashed border-border px-5 py-12 text-center text-[0.88rem] text-ink3">
+            <p className="px-5 py-12 text-center text-[0.88rem] text-ink3">
               {visible.length ? "一覧から論文を選んでください。" : emptyMessage(tab, filtered, inbox)}
             </p>
           )}
@@ -622,14 +621,15 @@ export function PapersApp({
 
       )}
 
-      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-border pt-4 text-[0.78rem] text-ink3">
-        <span className="hidden sm:inline">キーボード: j / k で移動 · 1 / 2 / 3 で操作 · z で元に戻す · / で検索 · ⌘K で探す</span>
-        <span>
-          集めるのは「仕事」の「候補を集めて届ける」から（毎週の予定も入れられます）
-        </span>
+      <footer className="mt-6 hidden shrink-0 text-[0.75rem] text-ink3 sm:block lg:mt-2.5">
+        キーボード：<Kbd>j</Kbd> <Kbd>k</Kbd> で移動、<Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd> で選別、<Kbd>z</Kbd> で元に戻す、<Kbd>/</Kbd> で一覧を検索
       </footer>
     </div>
   );
+}
+
+function Kbd({ children }: { children: string }) {
+  return <kbd className="rounded-[4px] border border-border bg-surface px-1.5 font-sans text-[0.7rem] text-ink2">{children}</kbd>;
 }
 
 function PaperRow({
@@ -669,13 +669,13 @@ function PaperRow({
           selected ? "bg-accent-soft shadow-[inset_3px_0_0_var(--accent)]" : "hover:bg-surface2"
         }`}
       >
-        <span className="line-clamp-2 text-[0.9rem] leading-[1.45] font-semibold text-ink">{p.title}</span>
-        <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.74rem] text-ink3">
+        <span className="line-clamp-2 text-[0.9rem] leading-[1.45] font-semibold text-pretty text-ink">{p.title}</span>
+        <span className="mt-1.5 flex items-center gap-x-2 text-[0.74rem] whitespace-nowrap text-ink3 [&>*]:shrink-0">
           {showStatus && <span className={`${BADGE} ${status.cls}`}>{status.label}</span>}
           <span className={`${BADGE} border ${TIER_CLS[p.venueVerdict.tier]}`}>{p.venueVerdict.label}</span>
           {p.year != null && <span>{p.year}</span>}
-          {p.venue && <span className="max-w-[14em] truncate">{p.venue}</span>}
-          <span>優先度 {p.priorityScore ?? "—"}</span>
+          {p.venue && <span className="min-w-0 flex-1 truncate shrink!">{p.venue}</span>}
+          <span title="優先度" className={p.venue ? undefined : "ml-auto"}>優先度 {p.priorityScore ?? "—"}</span>
           {p.memo && <span className="font-semibold text-accent">メモあり</span>}
           {inboxLabel && <span>{inboxLabel}</span>}
         </span>
@@ -686,15 +686,15 @@ function PaperRow({
 
 function SetDone({ start, remaining, onAgain }: { start: number; remaining: number; onAgain: () => void }) {
   return (
-    <div className="rounded-card border border-border bg-surface px-6 py-12 text-center shadow-card">
-      <h2 className="mb-3 text-[1.5rem] font-bold">本日の取材終了</h2>
+    <div className="px-6 py-16 text-center">
+      <h2 className="mb-3 font-serif text-[1.5rem] font-bold">今日の {SET_SIZE} 件が終わりました</h2>
       <p className="text-ink2">
         未処理 <span className="text-[2rem] font-bold text-accent">{start}</span> →{" "}
         <span className="text-[2rem] font-bold text-accent">{remaining}</span> 件
       </p>
-      <p className="mt-1.5 text-[0.84rem] text-ink2">この調子なら残り {Math.ceil(remaining / SET_SIZE)} セット。</p>
+      <p className="mt-1.5 text-[0.84rem] text-ink2">あと {Math.ceil(remaining / SET_SIZE)} 回で、すべて見終わります。</p>
       <Button variant="primary" size="lg" className="mt-6 px-7" onClick={onAgain}>
-        もう5件やる
+        次の {SET_SIZE} 件へ
       </Button>
     </div>
   );
@@ -705,7 +705,7 @@ function collectionExports(c: Collection | null): ExportItem[] {
   if (!c) return PAPER_EXPORTS;
   const q = `scope=all&collection=${encodeURIComponent(c.id)}`;
   return [
-    { href: `/export/papers?format=ris&${q}`, label: `「${c.name}」の論文（RIS）`, hint: "却下したもの以外" },
+    { href: `/export/papers?format=ris&${q}`, label: `「${c.name}」の論文（RIS）`, hint: "却下した論文を除く" },
     { href: `/export/papers?format=bibtex&${q}`, label: `「${c.name}」の論文（BibTeX）` },
     ...PAPER_EXPORTS,
   ];

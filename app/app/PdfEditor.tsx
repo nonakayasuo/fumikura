@@ -28,7 +28,7 @@ export function PdfEditor({
   pdfFound: boolean;
   openPdf: string | null;
   pdfFolder: string | null;
-  /** 結び付ける（null で外す）。保存できたら true */
+  /** 関連付ける（null で外す）。保存できたら true */
   onLink: (path: string | null) => Promise<boolean>;
   onFolderChange: (folder: string | null) => void;
 }) {
@@ -38,7 +38,7 @@ export function PdfEditor({
       {pdf ? (
         <span
           title={pdf}
-          className={`inline-flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 text-[0.78rem] ${pdfFound ? "border-border bg-bg text-ink2" : "border-status-rejected-border bg-status-rejected-bg text-status-rejected-ink"}`}
+          className={`inline-flex items-center gap-1 rounded-card-sm border py-0.5 pr-1 pl-2.5 text-[0.78rem] ${pdfFound ? "border-border bg-bg text-ink2" : "border-status-rejected-border bg-status-rejected-bg text-status-rejected-ink"}`}
         >
           <FileText aria-hidden className="size-3 shrink-0" />
           {pdfFound ? (
@@ -51,7 +51,7 @@ export function PdfEditor({
           <button
             type="button"
             onClick={() => void onLink(null)}
-            aria-label="PDF の結び付けを外す"
+            aria-label="PDF の関連付けを外す"
             className="inline-flex size-5 cursor-pointer items-center justify-center rounded-full text-ink3 hover:bg-surface hover:text-ink"
           >
             <X aria-hidden className="size-3" />
@@ -64,8 +64,8 @@ export function PdfEditor({
           href={openPdf}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[0.8rem] font-semibold text-accent hover:underline"
-          title="オープンアクセスで読める版（OpenAlex・arXiv）"
+          className="inline-flex min-h-8 items-center gap-1 rounded-card-sm px-2 text-[0.8rem] font-semibold text-accent hover:underline"
+          title="無料で読めるオープンアクセス版（OpenAlex・arXiv の情報）"
         >
           オープンアクセス版
           <ExternalLink aria-hidden className="size-3" />
@@ -144,17 +144,17 @@ function LinkPicker({
       <Popover.Trigger asChild>
         <button
           type="button"
-          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border border-dashed border-border px-3 text-[0.8rem] text-ink2 hover:border-accent hover:text-accent"
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-card-sm border border-dashed border-border px-3 text-[0.8rem] text-ink2 hover:border-accent hover:text-accent"
         >
           <Link2 aria-hidden className="size-3.5" />
-          手元の PDF を結び付ける
+          手元の PDF を関連付ける
         </button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           align="start"
           sideOffset={6}
-          aria-label="手元の PDF を結び付ける"
+          aria-label="手元の PDF を関連付ける"
           className="z-50 w-[26rem] max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface p-3 shadow-card-lg outline-none data-[state=open]:animate-[rd-pop_140ms_ease-out]"
         >
           <p className="text-[0.76rem] font-bold text-ink3">PDF を探すフォルダ</p>
@@ -175,7 +175,7 @@ function LinkPicker({
                 className="min-h-9 min-w-0 flex-1 rounded-card-sm border border-border bg-surface px-2.5 text-[0.84rem] text-ink outline-none focus:border-accent"
               />
               <Button onClick={() => void saveFolder()} disabled={busy}>
-                決める
+                決定
               </Button>
             </div>
           ) : (
@@ -184,7 +184,7 @@ function LinkPicker({
                 {pdfFolder}
               </span>
               <button type="button" className="cursor-pointer text-[0.78rem] font-semibold text-accent hover:underline" onClick={() => setEditingFolder(true)}>
-                変える
+                変更
               </button>
             </p>
           )}
@@ -193,7 +193,7 @@ function LinkPicker({
             <div className="mt-2.5">
               <p className="flex items-center gap-1 text-[0.76rem] font-bold text-ink3">
                 <FolderSearch aria-hidden className="size-3.5" />
-                題名の合いそうな PDF
+                タイトルの近い PDF
               </p>
               {candidates === null ? (
                 <p className="mt-1.5 text-[0.8rem] text-ink3">探しています…</p>
@@ -215,12 +215,12 @@ function LinkPicker({
                   ))}
                 </ul>
               ) : (
-                <p className="mt-1.5 text-[0.8rem] text-ink3">題名の合うファイルはありませんでした。下にファイルの場所を貼ってください。</p>
+                <p className="mt-1.5 text-[0.8rem] text-ink3">タイトルの近いファイルは見つかりませんでした。下にファイルのパスを貼り付けてください。</p>
               )}
             </div>
           ) : null}
 
-          <p className="mt-3 border-t border-border pt-2.5 text-[0.76rem] font-bold text-ink3">ファイルの場所を貼る</p>
+          <p className="mt-3 border-t border-border pt-2.5 text-[0.76rem] font-bold text-ink3">ファイルのパスを貼り付ける</p>
           <div className="mt-1.5 flex gap-1.5">
             <input
               value={input}
@@ -233,15 +233,15 @@ function LinkPicker({
                 }
               }}
               placeholder="/Users/…/paper.pdf"
-              aria-label="PDF のファイルの場所"
+              aria-label="PDF ファイルのパス"
               className="min-h-9 min-w-0 flex-1 rounded-card-sm border border-border bg-surface px-2.5 text-[0.84rem] text-ink outline-none focus:border-accent"
             />
             <Button onClick={() => void link(input)} disabled={!input.trim() || busy}>
-              結び付ける
+              関連付ける
             </Button>
           </div>
           <p className="mt-1.5 text-[0.72rem] leading-relaxed text-ink3">
-            Mac は Finder でファイルを選んで ⌥⌘C、Windows はエクスプローラーで Shift を押しながら右クリック →「パスのコピー」。ファイルはコピーせず、場所だけ覚えます。
+            Mac は Finder でファイルを選んで ⌥⌘C、Windows はエクスプローラーで Shift を押しながら右クリック →「パスのコピー」。ファイルはコピーせず、場所だけを記録します。
           </p>
         </Popover.Content>
       </Popover.Portal>

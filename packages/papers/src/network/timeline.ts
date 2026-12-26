@@ -1,6 +1,6 @@
 // 年ごとの流れ（docs/library-design.md §5）。通信もファイルの読み書きもしない純粋な計算なので、画面でも動かす。
-//   yearBins … 年（幅が広ければ 5 年）ごとの本数を、群（まとまり・分類）ごとに数える。本の無い年も 0 の欄として残す
-//   groupSpans … 群ごとの年の幅（最初・最後・真ん中）と、新しい論文の割合
+//   yearBins … 年（幅が広ければ 5 年）ごとの本数を、群（グループ・分類）ごとに数える。本の無い年も 0 の欄として残す
+//   groupSpans … グループごとの年の広がり（最初・最後・真ん中）と、新しい論文の割合
 
 export type YearPart = { key: string; n: number; ids: string[] };
 export type YearBin = { from: number; to: number; label: string; total: number; parts: YearPart[] };

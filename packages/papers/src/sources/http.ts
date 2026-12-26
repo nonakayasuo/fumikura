@@ -15,7 +15,7 @@ export async function fetchWithRetry(url: string, init: RequestInit = {}, opts: 
     await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 60000) : wait);
     wait *= 2;
   }
-  throw new Error(`${opts.label ?? "収集元"}が混んでいて応えませんでした（${last?.status}）。時間をおいてやり直してください`);
+  throw new Error(`${opts.label ?? "収集元"}が混雑していて応答しませんでした（${last?.status}）。時間をおいてやり直してください`);
 }
 
 /** 収集元の要旨などに入っている HTML・JATS のタグと文字参照を外す */

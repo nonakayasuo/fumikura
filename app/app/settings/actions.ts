@@ -15,9 +15,9 @@ type Result = { ok: boolean; message: string };
 /** 入れた欄だけ書く。値は返さない */
 export async function saveKeysAction(id: string, values: Record<string, string>): Promise<Result> {
   const s = service(id);
-  if (!s) return { ok: false, message: "そのサービスはありません" };
+  if (!s) return { ok: false, message: "そのサービスには対応していません" };
   const entries = s.fields.filter((f) => values[f.name]?.trim());
-  if (!entries.length) return { ok: false, message: "新しい値を入れてください" };
+  if (!entries.length) return { ok: false, message: "新しい値を入力してください" };
   try {
     const files = new Set(entries.map((f) => writeEnvKey(f.name, values[f.name])));
     return { ok: true, message: `保存しました（${[...files].join("・")}）` };
@@ -28,10 +28,10 @@ export async function saveKeysAction(id: string, values: Record<string, string>)
 
 export async function clearKeysAction(id: string): Promise<Result> {
   const s = service(id);
-  if (!s) return { ok: false, message: "そのサービスはありません" };
+  if (!s) return { ok: false, message: "そのサービスには対応していません" };
   try {
     for (const f of s.fields) writeEnvKey(f.name, null);
-    return { ok: true, message: `「${s.label}」の鍵を消しました` };
+    return { ok: true, message: `「${s.label}」の API キーを削除しました` };
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
@@ -52,7 +52,7 @@ export async function saveThemeAction(form: ThemeForm): Promise<SaveThemeResult>
 export async function saveDataDirAction(dir: string): Promise<Result & { view?: DataDirView }> {
   try {
     const saved = saveDataDir(dir);
-    return { ok: true, message: `保存しました。画面を起動し直すと ${saved} を使います`, view: dataDirView() };
+    return { ok: true, message: `保存しました。次の起動から ${saved} を使います`, view: dataDirView() };
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }

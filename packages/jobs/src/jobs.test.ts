@@ -30,7 +30,7 @@ describe("予定の時刻", () => {
     expect(latestSlot(daily, { hour: 13, minute: 0 }, WED)).toEqual(new Date(2026, 11, 8, 13, 0));
   });
 
-  test("逃した回は 1 回だけ取り戻し、予定を入れる前の回は取り戻さない", () => {
+  test("逃した回は 1 回だけ取り戻し、定期実行を設定する前の回は取り戻さない", () => {
     const s = sched();
     const due = dueSlot(weekly, s, undefined, WED);
     expect(due).toEqual({ slot: new Date(2026, 11, 6, 7, 30).toISOString(), retry: false });
@@ -94,7 +94,7 @@ describe("仕事を包んで動かす（run-job）", () => {
     expect(readLogTail(ok.record!.log)).toContain("expire: 投稿 3");
     const ng = await runJob(daily, "manual", fake(1, "Error: OPENROUTER_API_KEY が .env に無い"));
     expect(ng.record?.status).toBe("failed");
-    expect(ng.record?.summary).toBe("鍵（OPENROUTER_API_KEY）が入っていません。設定で入れてください");
+    expect(ng.record?.summary).toBe("API キー（OPENROUTER_API_KEY）が設定されていません。「設定」で入力してください");
     const j = loadState().jobs.candidates!;
     expect(j.last?.runId).toBe(ng.record!.runId);
     expect(j.history.map((r) => r.status)).toEqual(["failed", "success"]);
@@ -105,7 +105,7 @@ describe("仕事を包んで動かす（run-job）", () => {
     const a = runJob(slow, "manual", { bin: process.execPath, args: ["-e", "await Bun.sleep(400)"], echo: false });
     await Bun.sleep(100);
     const b = await runJob(slow, "manual", fake(0, "二つ目"));
-    expect(b.skipped).toBe("もう動いています");
+    expect(b.skipped).toBe("すでに実行中です");
     expect((await a).record?.status).toBe("success");
   });
 
@@ -125,33 +125,33 @@ describe("仕事を包んで動かす（run-job）", () => {
 
 describe("結果の一言", () => {
   test("よくある失敗は言い換え、それ以外は最後の行", () => {
-    expect(explainFailure("…\nHTTP 401 Unauthorized")).toContain("鍵が違う");
+    expect(explainFailure("…\nHTTP 401 Unauthorized")).toContain("API キーが間違っている");
     expect(explainFailure("TypeError: fetch failed\n  at x")).toContain("インターネット");
     expect(explainFailure("error: Unable to connect. Is the computer able to access the url?")).toContain("インターネット");
     expect(explainFailure("The socket connection was closed unexpectedly.")).toContain("インターネット");
     // 仕事の名前の network を、通信の失敗と取り違えない
     expect(explainFailure("> papers:network（network）\n[network] 論文 0\n論文の収集に失敗しました")).toBe("論文の収集に失敗しました");
     // 論文の題名の語を、失敗の原因と取り違えない。後ろに別の行が来ても、失敗の一言を出す
-    expect(explainFailure("- Forbidden Knowledge: 429 cases of 通信\n論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを見てください\n2026-12-09 受信箱に入れた: 論文 1 本")).toBe(
-      "論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを見てください",
+    expect(explainFailure("- Forbidden Knowledge: 429 cases of 通信\n論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを確認してください\n2026-12-09 受信箱に入れた: 論文 1 本")).toBe(
+      "論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを確認してください",
     );
     expect(explainFailure("[collect] skip \"x\": The operation timed out.")).toContain("インターネット");
-    expect(explainFailure("論文の検索語がまだありません。画面の…\nerror: script \"candidates\" exited with code 1")).toContain("設定の「研究テーマ」");
+    expect(explainFailure("論文の検索語がまだありません。画面の…\nerror: script \"candidates\" exited with code 1")).toContain("「設定」の「研究テーマ」");
     expect(explainFailure("\u001b[31m何かが壊れた\u001b[0m\n")).toBe("何かが壊れた");
     expect(explainSuccess("a\n\n2026-12-09 受信箱に入れた: 論文 5 本\n")).toBe("2026-12-09 受信箱に入れた: 論文 5 本");
   });
 });
 
 describe("検索語・題名・名前を、失敗の原因と取り違えない", () => {
-  const fail = "論文の収集に失敗しました（届けた候補はありません）。ログを見てください";
+  const fail = "論文の収集に失敗しました（届けた候補はありません）。ログを確認してください";
   test.each([
     ["[collect] OpenAlex: 通信", fail],
-    ["[collect] 追いかけ（著者）: Forbidden", fail],
+    ["[collect] フォロー（著者）: Forbidden", fail],
     ["OK Forbidden Knowledge", fail],
-    ['[collect] skip "通信" (page 1): OpenAlex error 429', "回数の上限"],
+    ['[collect] skip "通信" (page 1): OpenAlex error 429', "利用回数が上限"],
     ['[collect] skip "認証 "x": y": Unable to connect. Is the computer able to access the url?', "インターネット"],
-    ['[collect] 429 for "認証" — 2000ms 待って再試行 (1/4)', "回数の上限"],
-    ["[collect] skip 追いかけ 通信学会誌: OpenAlex error 401", "鍵が違う"],
+    ['[collect] 429 for "認証" — 2000ms 待って再試行 (1/4)', "利用回数が上限"],
+    ["[collect] skip フォロー 通信学会誌: OpenAlex error 401", "API キーが間違っている"],
     ["!! 401: 認証 and trust: fetch failed", "インターネット"],
   ])("%s", (line, want) => expect(explainFailure(`${line}\n${fail}`)).toContain(want));
 });

@@ -1,5 +1,5 @@
-// 見本のデータ（examples/demo）と、見本の開け閉め（docs/gui-design.md §2.5）。
-// 置き場所は test/preload.ts の一時フォルダ。見本の写しも一時フォルダの下（画面の設定の隣）に作る
+// サンプルデータ（examples/demo）と、サンプルの開け閉め（docs/gui-design.md §2.5）。
+// 置き場所は test/preload.ts の一時フォルダ。サンプルの写しも一時フォルダの下（画面の設定の隣）に作る
 import { afterAll, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
@@ -19,8 +19,8 @@ afterAll(() => {
   resetCache();
 });
 
-describe("見本を開け閉めする", () => {
-  test("画面のサーバーでは、見本の写しを読み、閉じると元の置き場所に戻る", () => {
+describe("サンプルを開け閉めする", () => {
+  test("画面のサーバーでは、サンプルの写しを読み、閉じると元の置き場所に戻る", () => {
     process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     expect(dataDir()).toBe(REAL);
@@ -48,18 +48,18 @@ describe("見本を開け閉めする", () => {
     expect(NETWORK_JSON).toBe(path.join(REAL, "papers", "network.json"));
   });
 
-  test("見本のあいだは、仕事を動かさない（ボタンでも予定でも）", () => {
+  test("サンプルのあいだは、仕事を動かさない（ボタンでも予定でも）", () => {
     process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     startDemo();
     const r = startJob("candidates");
     expect(r.ok).toBe(false);
-    expect(r.message).toContain("見本");
+    expect(r.message).toContain("サンプル");
     expect(tick(new Date())).toEqual([]);
     endDemo();
   });
 
-  test("見本を開き直すと、前に触った跡は消える", () => {
+  test("サンプルを開き直すと、前に触った跡は消える", () => {
     process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     startDemo();
@@ -70,7 +70,7 @@ describe("見本を開け閉めする", () => {
     endDemo();
   });
 
-  test("CLI や仕事のプロセスは、設定に見本の印があっても見本に切り替わらない", () => {
+  test("CLI や仕事のプロセスは、設定にサンプルの印があってもサンプルに切り替わらない", () => {
     process.env.FUMIKURA_DEMO_AWARE = "1";
     resetCache();
     startDemo();
@@ -85,7 +85,7 @@ describe("見本を開け閉めする", () => {
   });
 });
 
-describe("見本のデータ", () => {
+describe("サンプルデータ", () => {
   test("scripts/make-demo.ts で作り直しても、コミットしたものと同じ", () => {
     const out = fs.mkdtempSync(path.join(os.tmpdir(), "fumikura-demo-"));
     const env = { ...process.env };

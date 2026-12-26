@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import os from "node:os";
 import type { Paper } from "../types.js";
 
-// データの置き場所は test/preload.ts（bunfig.toml）で一時フォルダになっている
+// データの保存先は test/preload.ts（bunfig.toml）で一時フォルダになっている
 const { PAPERS_JSON, PAPERS_MANUAL_JSON } = await import("../paths.js");
 const { loadPapersFile, mergePapers, savePapersFile } = await import("./merge.js");
 const { restorePaper, updatePaper } = await import("./status.js");

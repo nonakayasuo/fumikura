@@ -9,9 +9,8 @@ export default function JobsPage() {
   return (
     <main className="mx-auto max-w-[1280px] px-5 pb-16">
       <PageHeader
-        section="jobs"
-        title="仕事"
-        lead="論文の収集を、ボタンで動かしたり、決まった時刻に動かしたりします。決まった時刻の仕事は、この画面のサーバーが動いているあいだに動きます（パソコンが寝ていて逃した回は、次に起きたときに一度だけ動きます）。"
+        title="収集"
+        lead="論文の候補を集めます。今すぐ実行するほか、曜日と時刻を決めて定期実行もできます。定期実行は Fumikura の起動中に動き、スリープなどで逃した回は、次に使うときに一度だけ実行します。"
       />
       <JobsApp initial={jobsView()} />
     </main>

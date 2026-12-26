@@ -5,7 +5,7 @@ import { paperLinks, toEdgesCsv, toGraphML, toNodesCsv, toVosviewer } from "./ex
 
 const P = (id: string, title: string, refs = 20) => ({ id, title, refs });
 
-describe("まとまり", () => {
+describe("グループ", () => {
   // 2 つの群（a・b・c と x・y・z）を、弱い線 1 本でつなぐ
   const papers = [
     P("a", "Misinformation on social media platforms"),
@@ -47,7 +47,7 @@ describe("まとまり", () => {
     expect(louvain(3, new Map())).toEqual([0, 1, 2]);
   });
 
-  test("題名の語：ありふれた語と複数形を外し、日本語は漢字・カタカナの連なり", () => {
+  test("タイトルの語：ありふれた語と複数形を外し、日本語は漢字・カタカナの連なり", () => {
     expect(titleWords("The Effects of Fact-checks on Social Networks")).toEqual(["fact-check", "social", "network"]);
     expect(titleWords("Countries, crisis and status")).toEqual(["country", "crisis", "status"]);
     expect(titleWords("ソーシャルメディアにおける誤情報と訂正")).toEqual(["ソーシャルメディア", "誤情報", "訂正"]);

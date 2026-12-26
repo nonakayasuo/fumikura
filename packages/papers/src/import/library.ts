@@ -146,11 +146,11 @@ export function addToLibrary(incoming: Paper[], now = new Date().toISOString()):
 
 /** 結果の一言 */
 export function describeImport(r: ImportResult, extra: { notFound?: number; unknown?: number; failed?: number } = {}): string {
-  const parts = [`${r.added.length} 本を文献庫に入れました`];
-  if (r.moved.length) parts.push(`手元にあった ${r.moved.length} 本を「採用」に移しました`);
-  if (r.already.length) parts.push(`${r.already.length} 本はもう文献庫にありました`);
+  const parts = [`${r.added.length} 本を文献庫に追加しました`];
+  if (r.moved.length) parts.push(`文献庫にあった ${r.moved.length} 本を「採用」に移しました`);
+  if (r.already.length) parts.push(`${r.already.length} 本はすでに文献庫にありました`);
   if (extra.notFound) parts.push(`${extra.notFound} 件は見つかりませんでした`);
-  if (extra.failed) parts.push(`${extra.failed} 件は問い合わせに失敗しました（あとでやり直してください）`);
+  if (extra.failed) parts.push(`${extra.failed} 件は問い合わせに失敗しました。あとでやり直してください`);
   if (extra.unknown) parts.push(`${extra.unknown} 行は DOI・arXiv ID として読めませんでした`);
   return parts.join("。");
 }
@@ -170,11 +170,11 @@ export type ImportInput = {
   ids?: string;
   /** RIS・BibTeX のファイル */
   files?: { name: string; text: string }[];
-  /** 入れる分類（papers.yaml の categories） */
+  /** 追加先の分類（papers.yaml の categories） */
   category: string;
   /** OpenAlex の連絡先（papers.yaml の contact_email） */
   mailto: string;
-  /** 入れるコレクション（papers/library.json の ID。無ければ入れない） */
+  /** 追加先のコレクション（papers/library.json の ID。無ければ入れない） */
   collection?: string | null;
   /** タグにしないキーワード（分類の名前。このアプリの書き出しでは分類の名前がキーワードに入る） */
   skipTags?: string[];
@@ -202,7 +202,7 @@ export async function importToLibrary(input: ImportInput): Promise<{ ok: boolean
       // RIS の KW・BibTeX の keywords はタグにする（Zotero のタグはここに書き出される）
       const kw = r.keywords.filter((k) => !skip.has(k.trim().toLowerCase()));
       if (kw.length) keywords.set(p.id, kw);
-      // Zotero などが書いた手元の PDF の場所（ファイルがあるものだけ、あとで結び付ける）
+      // Zotero などが書いた手元の PDF の場所（ファイルがあるものだけ、あとで関連付ける）
       if (r.pdf) pdfs.set(p.id, r.pdf);
     }
   }
@@ -215,7 +215,7 @@ export async function importToLibrary(input: ImportInput): Promise<{ ok: boolean
   const linked = linkPdfs(papers.map((p, i) => ({ paperId: result.ids[i], pdf: pdfs.get(p.id) ?? null })));
   const message = [
     describeImport(result, { notFound: looked.notFound.length, failed: looked.failed.length, unknown: unknown.length }),
-    ...(linked ? [`手元の PDF を ${linked} 本結び付けました`] : []),
+    ...(linked ? [`手元の PDF を ${linked} 本関連付けました`] : []),
     ...problems,
   ].join("。");
   const ok = result.added.length + result.moved.length + result.already.length > 0;

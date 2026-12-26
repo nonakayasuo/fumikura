@@ -3,7 +3,7 @@
 //
 // 1) 語の組（簡単な書き方。画面の「設定 → 研究テーマ」でも書ける）
 //   relevance:
-//     groups:                # 各グループから 1 語でも当たれば 1 点（題名と要旨を小文字で探す）
+//     groups:                # 各グループから 1 語でも当たれば 1 点（タイトルと要旨を小文字で探す）
 //       - [cancer, tumor, oncology]
 //       - [immunotherapy, checkpoint inhibitor]
 //     min_groups: 2          # 何グループ当たれば通すか（省略時はすべて）
@@ -19,9 +19,9 @@
 //       - { if: { all: [immuno, { has: cancer, min_count: 2 }] }, score: 2, pass: always }
 //       - { if: immuno, score: 1 }
 //     otherwise: 0                        # どれにも当たらないときの点数（省略時 0）
-//   条件は、語の一覧の名前（どれか 1 語が題名か要旨にある）か、次の形：
-//     { has: <名前>, in: title }          … 題名にある
-//     { has: <名前>, min_count: 2 }       … 題名と要旨に合わせて 2 回以上出る（語ごとの回数の合計）
+//   条件は、語の一覧の名前（どれか 1 語がタイトルか要旨にある）か、次の形：
+//     { has: <名前>, in: title }          … タイトルにある
+//     { has: <名前>, min_count: 2 }       … タイトルと要旨に合わせて 2 回以上出る（語ごとの回数の合計）
 //     { all: [条件, …] } / { any: [条件, …] } / { not: 条件 }
 //   点数が papers.yaml の limits.min_relevance_score 以上なら通す。pass: always を付けた規則は点数によらず通し、
 //   pass: never を付けた規則は落とす（点数は優先度の計算に残る）

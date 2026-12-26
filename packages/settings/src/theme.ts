@@ -150,21 +150,21 @@ export function assignIds(f: ThemeForm): ThemeForm {
 
 export function validateTheme(f: ThemeForm): string[] {
   const errs: string[] = [];
-  if (!f.papers.topic) errs.push("研究テーマを書いてください");
+  if (!f.papers.topic) errs.push("研究テーマを入力してください");
   if (f.papers.categories.length === 0) errs.push("分類を 1 つ以上作ってください");
   const ids = new Set<string>();
   f.papers.categories.forEach((c, i) => {
-    if (!c.label) errs.push(`分類 ${i + 1} の名前を書いてください`);
-    if (c.id && ids.has(c.id)) errs.push(`分類の名前（${c.id}）が重なっています`);
+    if (!c.label) errs.push(`分類 ${i + 1} の名前を入力してください`);
+    if (c.id && ids.has(c.id)) errs.push(`分類の名前（${c.id}）が重複しています`);
     ids.add(c.id);
   });
   const catOk = (cat: string) => ids.has(cat);
   f.papers.queries.forEach((q, i) => {
     if (!catOk(q.category)) errs.push(`論文の検索語 ${i + 1} の分類を選んでください`);
-    if (!q.openalex.length && !q.arxiv.length) errs.push(`論文の検索語 ${i + 1} に、OpenAlex か arXiv の検索語を 1 つ以上書いてください`);
-    else if (!q.openalex.length && !f.papers.sources.arxiv) errs.push(`論文の検索語 ${i + 1} は arXiv の語だけですが、arXiv が「探さない」になっています。OpenAlex の検索語を書くか、arXiv を「探す」にしてください`);
+    if (!q.openalex.length && !q.arxiv.length) errs.push(`論文の検索語 ${i + 1} に、OpenAlex か arXiv の検索語を 1 つ以上入力してください`);
+    else if (!q.openalex.length && !f.papers.sources.arxiv) errs.push(`論文の検索語 ${i + 1} には arXiv の検索語しかありませんが、arXiv は「使わない」になっています。OpenAlex の検索語を入力するか、arXiv を「使う」にしてください`);
   });
-  if (f.papers.queries.length === 0) errs.push("論文の検索語を 1 つ以上作ってください");
+  if (f.papers.queries.length === 0) errs.push("論文の検索語を 1 つ以上追加してください");
   for (const [label, n] of [
     ["1 回に届ける論文の数", f.candidates.maxPapers],
   ] as const) {

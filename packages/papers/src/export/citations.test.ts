@@ -70,7 +70,7 @@ describe("BibTeX", () => {
   test("特別な文字を逃がす", () => {
     expect(bibEscape("50% & {x} #1 a_b ~ ^ \\")).toBe("50\\% \\& \\{x\\} \\#1 a\\_b \\textasciitilde{} \\textasciicircum{} \\textbackslash{}");
   });
-  test("引用キーは姓・年・題名の最初の語。重なれば a, b を付ける", () => {
+  test("引用キーは姓・年・タイトルの最初の語。重なれば a, b を付ける", () => {
     expect(citeKey(paper())).toBe("example2024tracing");
     expect(citeKey(paper({ authors: "José Müller", title: "The Ünïcode Test" }))).toBe("muller2024unicode");
     const bib = toBibtex([paper(), paper({ id: "p2" }), paper({ id: "p3" })]);

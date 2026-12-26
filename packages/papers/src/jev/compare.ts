@@ -45,7 +45,7 @@ const DEFAULT_LEVELS = [
 
 /**
  * Jev に送る問い。papers.yaml の jev に書いたものを使い、無ければ topic から作る。
- * 問いの文面を変えると取り置き（jev-*.json）は作り直しになる（questionsHash が変わる）
+ * 問いの文面を変えるとキャッシュ（jev-*.json）は作り直しになる（questionsHash が変わる）
  */
 export function jevQuestions(config: CollectorConfig = loadConfig()): Record<string, JevQuestion> {
   const topic = config.topic?.trim();
@@ -192,7 +192,7 @@ export async function runJevCompare(opts: CompareOptions = {}): Promise<void> {
 
   const store = readResults(model, questionsHash(questions), opts.fresh ?? false);
   const todo = rows.filter((r) => !store.results[r.paper.id]);
-  console.log(`[jev] 取り置き ${rows.length - todo.length} 件を再利用、${todo.length} 件を問い合わせ`);
+  console.log(`[jev] キャッシュ ${rows.length - todo.length} 件を再利用、${todo.length} 件を問い合わせ`);
 
   let done = 0;
   const failures: string[] = [];
@@ -301,7 +301,7 @@ export function renderReport(
 
   const out: string[] = [];
   out.push("# 論文の関連度判定: キーワード判定 vs Jev", "");
-  out.push(`生成: ${date} · \`bun run papers:jev-compare\` · 取り置き: [jev-compare.json](./jev-compare.json)`, "");
+  out.push(`生成: ${date} · \`bun run papers:jev-compare\` · キャッシュ: [jev-compare.json](./jev-compare.json)`, "");
   out.push("## 条件", "");
   out.push(`- モデル: \`${meta.model}\`${meta.servedModels.length ? `（実際に応答した版: ${meta.servedModels.map((m) => `\`${m}\``).join(", ")}）` : ""}`);
   out.push(`- 採点した論文: ${scored.length} 件（関連あり ${scored.filter((r) => r.label).length} / 関連なし ${scored.filter((r) => !r.label).length}）`);

@@ -10,15 +10,15 @@ export const dynamic = "force-dynamic";
 const WIDTH = 1200;
 const HEIGHT = 675;
 
-const INK = "#1a1814";
-const INK2 = "#5c574f";
-const INK3 = "#6e675d"; // 画面の ink3 と同じ（地の上で 4.5:1 以上）
-const ACCENT = "#1d4f6f";
-const BORDER = "#e2ddd4";
+const INK = "#17202c";
+const INK2 = "#465262";
+const INK3 = "#5d6a7b"; // 画面の ink3 と同じ（地の上で 4.5:1 以上）
+const ACCENT = "#234576";
+const BORDER = "#d5dce5";
 
 const TIER_STYLE: Record<VenueTier, { background: string; color: string; border: string }> = {
-  preprint: { background: "#f6e9e5", color: "#8c3b3b", border: "#e7cfc8" },
-  peer_reviewed: { background: "#fffefb", color: INK2, border: BORDER },
+  preprint: { background: "#fdf3d9", color: "#74540d", border: "#ead59c" },
+  peer_reviewed: { background: "#ffffff", color: INK2, border: BORDER },
   notable: { background: ACCENT, color: "#ffffff", border: ACCENT },
 };
 
@@ -37,7 +37,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     fonts = await loadCardFonts(cardText(content));
   } catch (e) {
     return Response.json(
-      { error: `日本語フォントを取得できませんでした。初回はネット接続が必要です（${(e as Error).message}）` },
+      { error: `日本語フォントを取得できませんでした。初回はインターネット接続が必要です（${(e as Error).message}）` },
       { status: 503 },
     );
   }
@@ -55,7 +55,7 @@ function Card({ c }: { c: CardContent }) {
         display: "flex",
         flexDirection: "column",
         padding: "44px 52px 36px",
-        background: "#f4f1ec",
+        background: "#eef1f5",
         color: INK,
         fontFamily: "Noto Sans JP",
       }}
@@ -67,7 +67,7 @@ function Card({ c }: { c: CardContent }) {
             style={{
               fontSize: 17,
               color: INK2,
-              background: "#fffefb",
+              background: "#ffffff",
               border: `1px solid ${BORDER}`,
               borderRadius: 999,
               padding: "4px 14px",
@@ -109,7 +109,7 @@ function Card({ c }: { c: CardContent }) {
               display: "flex",
               flexDirection: "column",
               flex: i === 0 ? 2 : 1,
-              background: "#fffefb",
+              background: "#ffffff",
               border: `1px solid ${BORDER}`,
               borderRadius: 14,
               padding: "10px 16px",
@@ -136,8 +136,8 @@ function Block({ label, text, highlight, lang }: { label: string; text: string; 
         display: "flex",
         flexDirection: "column",
         flex: 1,
-        background: highlight ? "#e8f0f5" : "#fffefb",
-        border: `1px solid ${highlight ? "#c5d9e6" : BORDER}`,
+        background: highlight ? "#e7edf6" : "#ffffff",
+        border: `1px solid ${highlight ? "#c4d2e6" : BORDER}`,
         borderLeft: highlight ? `6px solid ${ACCENT}` : `1px solid ${BORDER}`,
         borderRadius: 18,
         padding: "20px 24px",

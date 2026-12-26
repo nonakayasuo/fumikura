@@ -3,10 +3,10 @@ import fs from "node:fs";
 import { FOLLOWS_JSON } from "../paths.js";
 import { addFollow, loadFollows, removeFollow } from "./follows.js";
 
-describe("追いかける著者・掲載誌", () => {
+describe("フォロー著者・掲載誌", () => {
   beforeEach(() => fs.rmSync(FOLLOWS_JSON, { force: true }));
 
-  test("足す（URL の形も受け付け、同じものは 1 つ）・外す。追いかけ始めた日の 90 日前から拾う", () => {
+  test("足す（URL の形も受け付け、同じものは 1 つ）・外す。フォローした日の 90 日前から拾う", () => {
     const now = new Date("2026-12-13T00:00:00Z");
     const a = addFollow({ kind: "author", id: "https://openalex.org/a123", name: " Hana Tanaka ", category: "main" }, now);
     expect(a).toMatchObject({ kind: "author", id: "A123", name: "Hana Tanaka", since: "2026-09-14" });

@@ -7,7 +7,7 @@
 // - 設定: data/config/ に無ければ examples/config/ の雛形を写してから使う（--dry-run のときは写さずに雛形を読む）
 // - .env: 優先順は「プロセスの環境変数 → リポジトリ直下の .env → FUMIKURA_ENV_FILE で指した .env」。
 //   空の値（OPENROUTER_API_KEY= など）は「書いていない」とみなし、後ろのファイルの値を遮らない
-// - データの置き場所は、環境変数（.env を含む）の FUMIKURA_DATA → 画面の設定（~/.fumikura/settings.json）→ data/（アプリでは「書類」の Fumikura）の順
+// - データの保存先は、環境変数（.env を含む）の FUMIKURA_DATA → 画面の設定（~/.fumikura/settings.json）→ data/（アプリでは「書類」の Fumikura）の順
 
 import fs from "node:fs";
 import os from "node:os";
@@ -98,10 +98,10 @@ export function envKeysFromFiles(): string[] {
   return [...ENV_SOURCES.keys()];
 }
 
-/** 画面の設定（データの置き場所など）。リポジトリの外、ホームの下に置く */
+/** 画面の設定（データの保存先など）。リポジトリの外、ホームの下に置く */
 export type AppSettings = {
   dataDir?: string;
-  /** 見本のデータを開いているか（画面のサーバーの中だけで効く） */
+  /** サンプルデータを開いているか（画面のサーバーの中だけで効く） */
   demo?: boolean;
   /** 初めて開いたときの案内を済ませたか */
   welcomed?: boolean;
@@ -124,9 +124,9 @@ export function saveAppSettings(s: AppSettings): void {
   writeFileAtomic(appSettingsFile(), `${JSON.stringify(s, null, 2)}\n`);
 }
 
-// ---- 見本のデータ（docs/gui-design.md §2.5） ----
-// 見本を開いているあいだ、画面のサーバーは見本の写し（~/.fumikura/demo-data）を読む。
-// CLI や仕事のプロセスは見本に切り替わらない（FUMIKURA_DEMO_AWARE=1 の画面のサーバーだけが見る）
+// ---- サンプルデータ（docs/gui-design.md §2.5） ----
+// サンプルを開いているあいだ、画面のサーバーはサンプルの写し（~/.fumikura/demo-data）を読む。
+// CLI や仕事のプロセスはサンプルに切り替わらない（FUMIKURA_DEMO_AWARE=1 の画面のサーバーだけが見る）
 
 export const DEMO_SOURCE_DIR = path.join(REPO_ROOT, "examples", "demo");
 
@@ -137,8 +137,8 @@ export function demoDataDir(): string {
 type DemoGlobal = typeof globalThis & { __fumikuraDemo?: boolean; __fumikuraDirListeners?: Set<() => void> };
 
 /**
- * データの置き場所が切り替わったら呼ぶ関数を登録する。読み込んだときにパスを決める
- * モジュール（papers の paths.ts）が、見本を開け閉めしたときにパスを引き直すのに使う
+ * データの保存先が切り替わったら呼ぶ関数を登録する。読み込んだときにパスを決める
+ * モジュール（papers の paths.ts）が、サンプルを開け閉めしたときにパスを引き直すのに使う
  */
 export function onDataDirChange(fn: () => void): void {
   const g = globalThis as DemoGlobal;
@@ -149,7 +149,7 @@ function dataDirChanged(): void {
   for (const fn of (globalThis as DemoGlobal).__fumikuraDirListeners ?? []) fn();
 }
 
-/** 見本を開いているか（画面のサーバーの中だけ） */
+/** サンプルを開いているか（画面のサーバーの中だけ） */
 export function isDemo(): boolean {
   if (process.env.FUMIKURA_DEMO_AWARE !== "1") return false;
   const g = globalThis as DemoGlobal;
@@ -157,13 +157,13 @@ export function isDemo(): boolean {
   return g.__fumikuraDemo;
 }
 
-/** 見本を開く。毎回、見本から写し直す（前に触った跡を残さない） */
+/** サンプルを開く。毎回、サンプルから写し直す（前に触った跡を残さない） */
 export function startDemo(): void {
   const dir = demoDataDir();
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(path.dirname(dir), { recursive: true });
   fs.cpSync(DEMO_SOURCE_DIR, dir, { recursive: true });
-  // 受信箱の期限は入れた日から数えるので、見本の候補は 2 日前に届いたことにする（いつ開いても期限が切れていないように）
+  // 受信箱の期限は入れた日から数えるので、サンプルの候補は 2 日前に届いたことにする（いつ開いても期限が切れていないように）
   const inbox = path.join(dir, "candidates", "inbox.json");
   try {
     const f = JSON.parse(fs.readFileSync(inbox, "utf8")) as { entries?: { at: string }[] };
@@ -171,7 +171,7 @@ export function startDemo(): void {
     for (const e of f.entries ?? []) e.at = at;
     fs.writeFileSync(inbox, `${JSON.stringify(f, null, 2)}\n`);
   } catch {
-    // 見本に受信箱が無い
+    // サンプルに受信箱が無い
   }
   saveAppSettings({ ...loadAppSettings(), demo: true });
   (globalThis as DemoGlobal).__fumikuraDemo = true;
@@ -187,7 +187,7 @@ export function endDemo(): void {
 /** プロセスの中で最初に読んだ画面の設定を使い続ける（置き場所を変えたら、起動し直したときから使う） */
 let settingsAtStart: AppSettings | null = null;
 
-/** データの置き場所を、どこで決めているか */
+/** データの保存先を、どこで決めているか */
 export function dataDirSource(): "demo" | "env" | "settings" | "default" {
   loadEnv();
   if (isDemo()) return "demo";
@@ -209,7 +209,7 @@ export function loadEnv(): void {
   if (extra) readEnvFile(path.resolve(REPO_ROOT, expandHome(extra)));
 }
 
-/** データの置き場所（絶対パス） */
+/** データの保存先（絶対パス） */
 export function dataDir(): string {
   loadEnv();
   if (isDemo()) return demoDataDir();

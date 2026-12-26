@@ -1,4 +1,4 @@
-// 仕事を一つ包んで動かす（docs/gui-design.md §2.1）。画面の「今すぐ動かす」・画面の中の予定・launchd のどれからも、これを通す。
+// 仕事を一つ包んで動かす（docs/gui-design.md §2.1）。画面の「今すぐ実行」・画面の中の予定・launchd のどれからも、これを通す。
 //
 //   bun packages/jobs/src/run-job.ts <仕事> [--trigger manual|schedule|launchd]
 //
@@ -41,7 +41,7 @@ export async function runJob(def: JobDef, trigger: Trigger, opts: { bin?: string
   };
   const skipped = updateState((f) => {
     settleInterrupted(f);
-    if (isRunning(f.jobs[def.id])) return "もう動いています";
+    if (isRunning(f.jobs[def.id])) return "すでに実行中です";
     putRecord(f, def.id, record);
     return null;
   });
@@ -101,7 +101,7 @@ if (import.meta.main) {
   const [id, ...rest] = process.argv.slice(2);
   const def = id ? jobDef(id) : null;
   if (!def) {
-    console.error(`仕事の名前が違います: ${id ?? "（なし）"}`);
+    console.error(`処理の名前が違います: ${id ?? "（なし）"}`);
     process.exit(2);
   }
   const ti = rest.indexOf("--trigger");
@@ -112,7 +112,7 @@ if (import.meta.main) {
   }
   const r = await runJob(def, trigger);
   if (r.skipped) {
-    console.log(`[${def.id}] ${r.skipped}。今回は動かしません`);
+    console.log(`[${def.id}] ${r.skipped}。今回は実行しません`);
     process.exit(0);
   }
   process.exit(r.record?.exitCode ?? 1);

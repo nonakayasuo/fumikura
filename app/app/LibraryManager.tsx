@@ -44,7 +44,7 @@ export function LibraryManager({
         <FolderCog aria-hidden />
         整理
       </Button>
-      <Modal open={open} onOpenChange={setOpen} title="コレクション・タグ・追いかけを整理する" description="名前を変えるか、消します。消しても論文は消えず、入れた記録・付けた記録だけが外れます。">
+      <Modal open={open} onOpenChange={setOpen} title="コレクション・タグ・フォローを整理する" description="名前の変更と削除ができます。削除しても論文は消えません。">
         <div className="mt-4 grid gap-5 overflow-y-auto">
           <section>
             <h3 className="mb-2 text-[0.84rem] font-bold text-ink2">コレクション</h3>
@@ -56,13 +56,13 @@ export function LibraryManager({
                     name={c.name}
                     count={collectionCounts[c.id] ?? 0}
                     disabled={pending}
-                    onRename={(to) => run(() => renameCollectionAction(c.id, to), `「${to}」にしました`)}
-                    onDelete={() => run(() => deleteCollectionAction(c.id), `「${c.name}」を消しました`)}
+                    onRename={(to) => run(() => renameCollectionAction(c.id, to), `「${to}」に変更しました`)}
+                    onDelete={() => run(() => deleteCollectionAction(c.id), `「${c.name}」を削除しました`)}
                   />
                 ))}
               </ul>
             ) : (
-              <p className="text-[0.82rem] text-ink3">まだありません。論文の詳細の「コレクション → 入れる」で作れます。</p>
+              <p className="text-[0.82rem] text-ink3">まだありません。論文の詳細の「コレクション」にある「追加」から作れます。</p>
             )}
           </section>
           <section>
@@ -75,7 +75,7 @@ export function LibraryManager({
                     name={t}
                     count={n}
                     disabled={pending}
-                    onRename={(to) => run(() => renameTagAction(t, to), `「${to}」にしました`)}
+                    onRename={(to) => run(() => renameTagAction(t, to), `「${to}」に変更しました`)}
                     onDelete={() => run(() => deleteTagAction(t), `タグ「${t}」を外しました`)}
                   />
                 ))}
@@ -85,7 +85,7 @@ export function LibraryManager({
             )}
           </section>
           <section>
-            <h3 className="mb-2 text-[0.84rem] font-bold text-ink2">追いかけている著者・掲載誌</h3>
+            <h3 className="mb-2 text-[0.84rem] font-bold text-ink2">フォロー中の著者・掲載誌</h3>
             {follows?.length ? (
               <ul className="grid gap-1.5">
                 {follows.map((f) => (
@@ -106,17 +106,17 @@ export function LibraryManager({
                             return;
                           }
                           setFollows((xs) => xs?.filter((x) => x.id !== f.id) ?? null);
-                          toast.success(`「${f.name}」を追いかけるのをやめました`);
+                          toast.success(`「${f.name}」をフォローを解除しました`);
                         })
                       }
                     >
-                      やめる
+                      解除
                     </Button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[0.82rem] text-ink3">{follows ? "まだありません。論文の詳細の「追いかける」で始められます。" : "読み込んでいます…"}</p>
+              <p className="text-[0.82rem] text-ink3">{follows ? "まだありません。論文の詳細の「フォロー」から追加できます。" : "読み込んでいます…"}</p>
             )}
           </section>
         </div>
@@ -147,10 +147,10 @@ function Row({ name, count, disabled, onRename, onDelete }: { name: string; coun
       </Button>
       {confirm ? (
         <Button variant="danger" onClick={onDelete} disabled={disabled}>
-          消す
+          削除
         </Button>
       ) : (
-        <Button onClick={() => setConfirm(true)} disabled={disabled} aria-label={`「${name}」を消す`}>
+        <Button onClick={() => setConfirm(true)} disabled={disabled} aria-label={`「${name}」を削除`}>
           <Trash2 aria-hidden />
         </Button>
       )}

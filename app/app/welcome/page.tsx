@@ -10,9 +10,8 @@ export default function WelcomePage() {
   return (
     <main className="mx-auto max-w-[1080px] px-5 pb-16">
       <PageHeader
-        section="welcome"
         title="Fumikura へようこそ"
-        lead="研究テーマに合う論文を毎週集め、読みたいものを選んで文献庫に溜め、論文どうしのつながりを分析する道具です。集めたデータはこのパソコンの中に置きます。"
+        lead="研究テーマに合う論文を集め、読みたいものを選んで文献庫にため、論文どうしのつながりを見渡せます。データはこのパソコンの中に保存します。"
       />
       <WelcomeApp steps={welcomeSteps()} demo={isDemo()} />
     </main>

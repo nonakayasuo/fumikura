@@ -41,15 +41,15 @@ describe("たどる", () => {
     const mine = loadPapersFile(PAPERS_JSON).papers;
     const added = mine.find((p) => p.id === "doi-new")!;
     expect(added.status).toBe("queued");
-    expect(added.memo).toBe("「Seed Paper」の参考文献からたどった");
+    expect(added.memo).toBe("「Seed Paper」の参考文献から追加");
     expect(mine.find((p) => p.id === "rej")!.status).toBe("queued");
     expect(mine.some((p) => p.id === "skip")).toBe(false);
     expect(shelfOf(loadLibrary(), "doi-new").collections).toEqual([col.id]);
     expect(shelfOf(loadLibrary(), "rej").collections).toEqual([col.id]);
   });
 
-  test("取り置きが無い・何も選んでいなければ、分かるように失敗する", () => {
-    expect(() => addSnowballPicks("seed", "citations", ["a"])).toThrow("もう一度たどって");
+  test("キャッシュが無い・何も選んでいなければ、分かるように失敗する", () => {
+    expect(() => addSnowballPicks("seed", "citations", ["a"])).toThrow("もう一度引用をたどって");
     fs.writeFileSync(SNOWBALL_JSON, JSON.stringify({ "citations:seed": { seedId: "seed", direction: "citations", fetchedAt: new Date().toISOString(), total: 0, papers: [] } }));
     expect(() => addSnowballPicks("seed", "citations", ["a"])).toThrow("選んでください");
   });

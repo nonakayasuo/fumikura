@@ -3,21 +3,21 @@ import path from "node:path";
 import { loadLibrary } from "@fumikura/papers/store/collections";
 import { pdfOf } from "@fumikura/papers/store/pdf";
 
-// 論文に結び付けた手元の PDF を開く（docs/library-design.md §3）。/pdf?id=<論文の ID>
-// 返すのは papers/library.json で結び付けたファイルだけ（どのファイルでも読める口にしない）。
+// 論文に関連付けた手元の PDF を開く（docs/library-design.md §3）。/pdf?id=<論文の ID>
+// 返すのは papers/library.json で関連付けたファイルだけ（どのファイルでも読める口にしない）。
 // 画面は手元（127.0.0.1）だけで開ける（middleware.ts）
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request): Promise<Response> {
   const id = new URL(req.url).searchParams.get("id") ?? "";
   const file = id ? pdfOf(loadLibrary(), id) : null;
-  if (!file) return text(404, "この論文には PDF を結び付けていません");
-  if (path.extname(file).toLowerCase() !== ".pdf") return text(400, "PDF のファイルではありません");
+  if (!file) return text(404, "この論文には PDF が関連付けられていません");
+  if (path.extname(file).toLowerCase() !== ".pdf") return text(400, "PDF ファイルではありません");
   let body: Buffer;
   try {
     body = await fs.promises.readFile(file);
   } catch {
-    return text(404, `PDF が見つかりません（動かしたか消したかもしれません）：${file}`);
+    return text(404, `PDF が見つかりません（移動または削除された可能性があります）：${file}`);
   }
   const name = path.basename(file);
   return new Response(new Uint8Array(body), {

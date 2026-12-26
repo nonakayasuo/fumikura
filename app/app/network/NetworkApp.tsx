@@ -14,6 +14,7 @@ import { createStage } from "../graph/stage";
 import { Button } from "../ui/button";
 import { PageHeader } from "../ui/page-header";
 import { SearchInput } from "../ui/search-input";
+import { FilterSelect } from "../ui/select";
 import { Segmented } from "../ui/segmented";
 import { NetworkTimeline, type TimelineGroup } from "./NetworkTimeline";
 import "./network.css";
@@ -24,7 +25,7 @@ type Node = d3.SimulationNodeDatum & {
   t: Kind;
   label: string;
   title: string;
-  /** 論文：分類、機関・土台の文献：本数 */
+  /** 論文：分類、機関・共通文献：本数 */
   cat?: string;
   n?: number;
   cited?: number | null;
@@ -43,7 +44,7 @@ type ColorBy = "cat" | "cluster" | "topic";
 const VIEWS: { v: View; label: string; types: Kind[]; kinds: AnyLink["k"][] }[] = [
   { v: "papers", label: "論文どうし", types: ["p"], kinds: ["cite", "share", "author"] },
   { v: "inst", label: "大学・機関", types: ["p", "i"], kinds: ["inst", "author"] },
-  { v: "roots", label: "土台の文献", types: ["p", "r"], kinds: ["root", "cite"] },
+  { v: "roots", label: "共通文献", types: ["p", "r"], kinds: ["root", "cite"] },
   { v: "authors", label: "著者", types: ["p", "a"], kinds: ["wrote"] },
 ];
 const MAX_HUES = 7;
@@ -52,7 +53,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("ja-JP", { yea
 
 export function NetworkApp({ data: all, collections, membership }: { data: NetworkFile; collections: Collection[]; membership: Record<string, string[]> }) {
   const catLabel = useCategoryLabel();
-  // コレクションで絞ると、図・まとまり・集計・書き出しのすべてがそのコレクションの論文だけになる
+  // コレクションで絞ると、図・グループ・集計・書き出しのすべてがそのコレクションの論文だけになる
   const [collection, setCollection] = useState("");
   // トピック（subfield）で絞る。色は絞る前の本数の多い順に固定で割り当てる（絞っても塗り直さない）
   const [topic, setTopic] = useState("");
@@ -147,7 +148,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
     const gL = stage.links;
     const gN = stage.nodes;
     // 分類ごとに円周上へ島の中心を置く
-    // 色分けが「まとまり」なら群ごと、「分類」なら分類ごとに島を作る
+    // 色分けが「グループ」ならグループごと、「分類」なら分類ごとに島を作る
     const groups = colorBy === "cluster" ? clustering.clusters.map((c) => String(c.n)) : colorBy === "topic" ? topics.map((t) => t.key) : cats;
     const groupOf = (n: Node) => (colorBy === "cluster" ? String(clustering.of.get(n.id) ?? "") : colorBy === "topic" ? n.topic : n.cat);
     const center = (c?: string): [number, number] => {
@@ -352,7 +353,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
             {clustering.of.has(p.id) ? (
               <>
                 ・<i className="mx-1 inline-block size-2.5 rounded-full" style={{ background: clusterColor(p.id) }} />
-                まとまり {clustering.of.get(p.id)}
+                グループ {clustering.of.get(p.id)}
               </>
             ) : null}
           </p>
@@ -370,7 +371,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
               <span className="text-ink3">（{[p.topic.subfield, p.topic.field].filter(Boolean).join("・")}）</span>
             </p>
           ) : null}
-          {!p.matched ? <p className="mt-1 text-[0.86rem] text-ink2">OpenAlex に無いため、参考文献のつながりはわかりません。</p> : null}
+          {!p.matched ? <p className="mt-1 text-[0.86rem] text-ink2">OpenAlex にないため、参考文献のつながりはわかりません。</p> : null}
           <h3 className="mt-4 mb-1 text-[0.82rem] font-semibold text-ink2">著者と所属（{p.authors.length}名）</h3>
           <ul className="text-[0.86rem]">
             {p.authors.map((a, i) => (
@@ -380,11 +381,11 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
               </li>
             ))}
           </ul>
-          <Group h="このセットから引用している" items={rel.filter((r) => r.k === "cite" && r.out).map((r) => <Item key={r.o} id={r.o} />)} />
-          <Group h="このセットで引用されている" items={rel.filter((r) => r.k === "cite" && !r.out).map((r) => <Item key={r.o} id={r.o} />)} />
-          <Group h="同じ著者がいる" items={rel.filter((r) => r.k === "author").map((r, i) => <Item key={`${r.o}${i}`} id={r.o} extra={r.who} />)} />
-          <Group h="参考文献が重なる" items={rel.filter((r) => r.k === "share").sort((a, b) => (b.w ?? 0) - (a.w ?? 0)).map((r) => <Item key={r.o} id={r.o} extra={`${r.w}本`} />)} />
-          <Group h="引いている土台の文献" items={rel.filter((r) => r.k === "root").map((r) => <Item key={r.o} id={r.o} />)} />
+          <Group h="この図の中で引用している論文" items={rel.filter((r) => r.k === "cite" && r.out).map((r) => <Item key={r.o} id={r.o} />)} />
+          <Group h="この図の中で引用されている論文" items={rel.filter((r) => r.k === "cite" && !r.out).map((r) => <Item key={r.o} id={r.o} />)} />
+          <Group h="著者が同じ論文" items={rel.filter((r) => r.k === "author").map((r, i) => <Item key={`${r.o}${i}`} id={r.o} extra={r.who} />)} />
+          <Group h="参考文献が重なる論文" items={rel.filter((r) => r.k === "share").sort((a, b) => (b.w ?? 0) - (a.w ?? 0)).map((r) => <Item key={r.o} id={r.o} extra={`${r.w} 本`} />)} />
+          <Group h="引用している共通文献" items={rel.filter((r) => r.k === "root").map((r) => <Item key={r.o} id={r.o} />)} />
         </>
       );
     }
@@ -395,7 +396,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
           {close}
           <p className="text-[0.8rem] font-semibold text-ink2">大学・研究機関{inst.country ? `（${countryNames([inst.country])}）` : ""}</p>
           <h2 className="mt-1 font-serif text-lg font-bold leading-snug">{inst.name}</h2>
-          <p className="mt-1 text-[0.86rem] text-ink2">{inst.n}本の論文に所属する著者がいる</p>
+          <p className="mt-1 text-[0.86rem] text-ink2">{inst.n}本の論文に著者がいます</p>
           <Group
             h="論文と著者"
             items={rel.filter((r) => r.k === "inst").map((r) => (
@@ -425,7 +426,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
           <Group h="論文" items={au.papers.map((pid) => <Item key={pid} id={pid} />)} />
           {coTop.length ? (
             <>
-              <h3 className="mt-4 mb-1 text-[0.82rem] font-semibold text-ink2">よく一緒に書いている人</h3>
+              <h3 className="mt-4 mb-1 text-[0.82rem] font-semibold text-ink2">共著の多い人</h3>
               <ul className="text-[0.86rem]">
                 {coTop.map(([name, n]) => (
                   <li key={name} className="flex border-b border-border py-1">
@@ -444,21 +445,21 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
       return (
         <>
           {close}
-          <p className="text-[0.8rem] font-semibold text-ink2">土台の文献（セット外）</p>
+          <p className="text-[0.8rem] font-semibold text-ink2">共通文献（図の外）</p>
           <h2 className="mt-1 font-serif text-lg font-bold leading-snug">
             <a href={`https://openalex.org/${rt.id}`} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-accent">{rt.title}</a>
           </h2>
           <p className="mt-1 text-[0.86rem] text-ink2">{rt.year}　第一著者 {rt.label.replace(/ \d+$/, "")}{rt.institution ? `（${rt.institution}）` : ""}</p>
-          <Group h="このセットで引いている論文" items={rel.filter((r) => r.k === "root").map((r) => <Item key={r.o} id={r.o} />)} />
+          <Group h="この図でこの文献を引用している論文" items={rel.filter((r) => r.k === "root").map((r) => <Item key={r.o} id={r.o} />)} />
         </>
       );
     }
     return (
       <>
         <h2 className="font-serif text-lg font-bold">読み方</h2>
-        <p className="mt-2 text-[0.9rem]">点は論文で、色は分類です（「色分け」を「まとまり」にすると、参考文献の重なりで分けた群の色になります）。塗りつぶしは読了、白抜きは採用（未読）。点をクリックすると、著者と所属、つながっている論文がここに出ます。</p>
-        <p className="mt-2 text-[0.9rem]">「大学・機関」に切り替えると、論文と著者の所属先がつながります。「土台の文献」は、セットの3本以上が共通して引いているセット外の文献です。「著者」は、セットに2本以上ある著者と、その論文をつなぎます（共著者どうしは同じ論文を介してつながります）。</p>
-        <Group h="つながりの多い論文" items={starts.map((p) => <Item key={p.id} id={p.id} extra={`${counts.degree.get(p.id) ?? 0}本`} />)} />
+        <p className="mt-2 text-[0.9rem]">点は論文、色は分類を表します。「色分け」を「グループ」にすると、参考文献の重なりで分けたグループの色になります。塗りつぶしは読了、白抜きは未読です。点をクリックすると、著者と所属、つながりのある論文をここに表示します。</p>
+        <p className="mt-2 text-[0.9rem]">「大学・機関」に切り替えると、論文と著者の所属先がつながります。「共通文献」は、図の中の 3 本以上が引用している、図にない文献です。「著者」は、図に 2 本以上の論文がある著者を、その論文とつなぎます。</p>
+        <Group h="つながりの多い論文" items={starts.map((p) => <Item key={p.id} id={p.id} extra={`${counts.degree.get(p.id) ?? 0} 本`} />)} />
       </>
     );
   };
@@ -482,12 +483,12 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
     );
   };
 
-  // 年ごとの流れの群：色分けに合わせて、まとまりか分類
+  // 年ごとの流れの群：色分けに合わせて、グループか分類
   const tlGroups: TimelineGroup[] =
     colorBy === "cluster"
       ? [
-          ...clustering.clusters.map((c) => ({ key: String(c.n), short: `まとまり ${c.n}`, label: `まとまり ${c.n}${c.terms[0] ? `（${c.terms.slice(0, 2).join("・")}）` : ""}`, color: c.n <= MAX_HUES ? `var(--c${c.n - 1})` : "var(--cx)" })),
-          { key: "", label: "どこにも入らない", color: "var(--cx)" },
+          ...clustering.clusters.map((c) => ({ key: String(c.n), short: `グループ ${c.n}`, label: `グループ ${c.n}${c.terms[0] ? `（${c.terms.slice(0, 2).join("・")}）` : ""}`, color: c.n <= MAX_HUES ? `var(--c${c.n - 1})` : "var(--cx)" })),
+          { key: "", label: "グループなし", color: "var(--cx)" },
         ]
       : colorBy === "topic"
         ? [...topics.map((t) => ({ key: t.key, label: t.key, color: topicColor(t.key) })), { key: "", label: "トピック不明", color: "var(--cx)" }]
@@ -531,9 +532,8 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
   return (
     <main className="net mx-auto max-w-[1280px] px-5 pb-12">
       <PageHeader
-        section="network"
         title="論文どうしのつながり"
-        lead="「採用」「読了」の論文を、OpenAlex の参考文献・著者・所属で結んだ図です。2026 年前後の新しい論文はまだほとんど引用されていないので、主に「同じ文献を参考にしているか」で近さを見ています。"
+        lead="「採用」と「読了」の論文を、参考文献・著者・所属で結んだ図です。同じ文献を参考にする論文ほど近くに並びます。"
         aside={
           <div className="grid w-full grid-cols-4 border-t border-ink md:w-auto md:min-w-[440px]">
             {stat(data.papers.length, "論文")}
@@ -552,39 +552,27 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
           onValueChange={setColorBy}
           options={[
             { value: "cat", label: "分類" },
-            { value: "cluster", label: "まとまり" },
+            { value: "cluster", label: "グループ" },
             ...(allTopics.length ? [{ value: "topic" as const, label: "トピック" }] : []),
           ]}
         />
         {allTopics.length ? (
-          <label className="inline-flex items-center gap-2 text-[0.84rem] font-semibold text-ink2">
-            トピック
-            <select
-              value={topic}
-              onChange={(e) => { setTopic(e.target.value); setSel(null); }}
-              className="min-h-9 max-w-56 rounded-card-sm border border-border bg-surface px-2 text-[0.84rem] text-ink outline-none focus:border-accent"
-            >
-              <option value="">すべて</option>
-              {allTopics.map((t) => (
-                <option key={t.key} value={t.key}>{t.key}（{t.papers.length}）</option>
-              ))}
-            </select>
-          </label>
+          <FilterSelect
+            label="トピックで絞り込む"
+            prefix="トピック"
+            value={topic || "all"}
+            onValueChange={(v) => { setTopic(v === "all" ? "" : v); setSel(null); }}
+            options={[{ value: "all", label: "すべて" }, ...allTopics.map((t) => ({ value: t.key, label: `${t.key}（${t.papers.length}）` }))]}
+          />
         ) : null}
         {collections.length ? (
-          <label className="inline-flex items-center gap-2 text-[0.84rem] font-semibold text-ink2">
-            コレクション
-            <select
-              value={collection}
-              onChange={(e) => { setCollection(e.target.value); setSel(null); }}
-              className="min-h-9 rounded-card-sm border border-border bg-surface px-2 text-[0.84rem] text-ink outline-none focus:border-accent"
-            >
-              <option value="">すべて（採用・読了）</option>
-              {collections.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </label>
+          <FilterSelect
+            label="コレクションで絞り込む"
+            prefix="コレクション"
+            value={collection || "all"}
+            onValueChange={(v) => { setCollection(v === "all" ? "" : v); setSel(null); }}
+            options={[{ value: "all", label: "すべて" }, ...collections.map((c) => ({ value: c.id, label: c.name }))]}
+          />
         ) : null}
         <div className="flex flex-wrap gap-1.5" aria-label="分類で絞り込む">
           {cats.map((c) => {
@@ -595,7 +583,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
                 type="button"
                 aria-pressed={on}
                 onClick={() => setHidden((h) => { const x = new Set(h); if (on) x.add(c); else x.delete(c); return x; })}
-                className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-[0.84rem] font-semibold transition-colors ${on ? "border-border bg-surface text-ink2 hover:border-accent" : "border-dashed border-border text-ink3 line-through hover:text-ink2"}`}
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-card-sm border px-3 text-[0.84rem] font-semibold transition-colors ${on ? "border-border bg-surface text-ink2 hover:border-accent" : "border-dashed border-border text-ink3 line-through hover:text-ink2"}`}
               >
                 <i className="inline-block size-2.5 rounded-full" style={on ? { background: colorBy === "cat" ? colorOf(c) : "var(--ink3)" } : { border: `2px solid ${colorBy === "cat" ? colorOf(c) : "var(--ink3)"}` }} />
                 {catLabel(c)}
@@ -604,9 +592,9 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
           })}
         </div>
         <SearchInput
-          label="著者・大学・題名で探す"
+          label="著者・大学・タイトルで検索"
           value={query}
-          placeholder="著者・大学・題名で探す"
+          placeholder="著者・大学・タイトルで検索"
           onChange={(e) => { setQuery(e.target.value.trim().toLowerCase()); setSel(null); }}
           onKeyDown={(e) => {
             if (e.key !== "Enter" || !query) return;
@@ -623,14 +611,14 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
         <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><circle cx="6" cy="6" r="5" fill="var(--ink)" /></svg>読了</span>
         <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><circle cx="6" cy="6" r="4.5" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" /></svg>採用（未読）</span>
         <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><rect x="1" y="1" width="10" height="10" fill="var(--ink)" /></svg>大学・機関</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><path d="M6 0 L12 6 L6 12 L0 6z" fill="none" stroke="var(--ink3)" strokeWidth="1.5" /></svg>土台の文献（セット外）</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><path d="M6 1 L11 11 L1 11z" fill="var(--ink2)" /></svg>著者（2本以上）</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><path d="M6 0 L12 6 L6 12 L0 6z" fill="none" stroke="var(--ink3)" strokeWidth="1.5" /></svg>共通文献（図の外）</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><path d="M6 1 L11 11 L1 11z" fill="var(--ink2)" /></svg>著者（2 本以上）</span>
         <span>点の大きさ＝被引用数</span>
       </div>
       {colorBy !== "cat" ? (
         <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-ink2" aria-label="色の凡例">
           {(colorBy === "cluster"
-            ? clustering.clusters.slice(0, MAX_HUES).map((c) => ({ k: String(c.n), label: `まとまり ${c.n}${c.terms[0] ? `（${c.terms.slice(0, 2).join("・")}）` : ""}`, color: `var(--c${c.n - 1})` }))
+            ? clustering.clusters.slice(0, MAX_HUES).map((c) => ({ k: String(c.n), label: `グループ ${c.n}${c.terms[0] ? `（${c.terms.slice(0, 2).join("・")}）` : ""}`, color: `var(--c${c.n - 1})` }))
             : allTopics.slice(0, MAX_HUES).map((t) => ({ k: t.key, label: t.key, color: topicColor(t.key) }))
           ).map((g) => (
             <li key={g.k} className="inline-flex items-center gap-1.5">
@@ -640,7 +628,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
           ))}
           <li className="inline-flex items-center gap-1.5">
             <i className="inline-block size-2.5 rounded-full" style={{ background: "var(--cx)" }} />
-            {colorBy === "cluster" ? "そのほか・どこにも入らない" : "そのほか・不明"}
+            {colorBy === "cluster" ? "その他・グループなし" : "その他・不明"}
           </li>
         </ul>
       ) : null}
@@ -648,7 +636,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
       <div className="mt-4 grid border-y border-border md:grid-cols-[minmax(0,1fr)_340px]">
         <div ref={figRef} className="relative h-[clamp(520px,72vh,780px)] bg-surface">
           <svg ref={svgRef} role="img" aria-label="論文どうしのつながりのネットワーク図" className="absolute inset-0 size-full cursor-grab touch-none" />
-          <span className="pointer-events-none absolute bottom-2.5 left-3 text-[0.8rem] text-ink2">点をクリック／ドラッグで移動／ホイール・ピンチで拡大</span>
+          <span className="pointer-events-none absolute bottom-2.5 left-3 text-[0.8rem] text-ink2">点をクリックで詳細、ドラッグで移動、ホイールかピンチで拡大</span>
         </div>
         <aside aria-live="polite" className="overflow-auto border-t border-border bg-surface2 p-5 md:max-h-[clamp(520px,72vh,780px)] md:border-t-0 md:border-l">
           {panel()}
@@ -656,10 +644,10 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
       </div>
 
       <section className="mt-8">
-        <h2 className="mb-1 font-serif text-xl font-bold">まとまり</h2>
+        <h2 className="mb-1 font-serif text-xl font-bold">グループ</h2>
         <p className="mb-3 text-[0.84rem] text-ink2">
-          同じ文献を参考にしている・引用し合っている論文どうしを群に分けたもの（Louvain 法）。語は、その群の題名に多くほかの群に少ない語です。
-          {data.papers.length - clustering.of.size > 0 ? `どの群にも入らない論文が ${data.papers.length - clustering.of.size} 本あります。` : ""}
+          参考文献の重なりと引用関係から、論文をグループに分けています（Louvain 法）。添えた語は、そのグループのタイトルに特に多い語です。
+          {data.papers.length - clustering.of.size > 0 ? `どのグループにも入らない論文が ${data.papers.length - clustering.of.size} 本あります。` : ""}
         </p>
         {clustering.clusters.length ? (
           <ol className="grid gap-x-8 gap-y-4 md:grid-cols-2">
@@ -667,7 +655,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
               <li key={c.n} className="border-t border-border pt-2.5">
                 <p className="flex items-baseline gap-2 text-[0.92rem] font-bold">
                   <i className="inline-block size-3 flex-none translate-y-0.5 rounded-full" style={{ background: c.n <= MAX_HUES ? `var(--c${c.n - 1})` : "var(--cx)" }} />
-                  まとまり {c.n}
+                  グループ {c.n}
                   <span className="text-[0.8rem] font-normal text-ink2 tabular-nums">{c.ids.length}本</span>
                   {c.terms.length ? <span className="min-w-0 truncate text-[0.82rem] font-normal text-ink2">{c.terms.join("・")}</span> : null}
                 </p>
@@ -676,17 +664,17 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
             ))}
           </ol>
         ) : (
-          <p className="text-ink2">まだ群に分けられるほどのつながりがありません。</p>
+          <p className="text-ink2">グループに分けられるほどのつながりが、まだありません。</p>
         )}
       </section>
 
       <section className="mt-8">
         <h2 className="mb-1 font-serif text-xl font-bold">年ごとの流れ</h2>
         <p className="mb-3 text-[0.84rem] text-ink2">
-          出た年ごとの本数を、{colorBy === "cluster" ? "まとまり" : "分類"}ごとに積んだもの（上の「色分け」で切り替え）。柱を押すと、その年の論文を図で強調します。
+          出た年ごとの本数を、{colorBy === "cluster" ? "グループ" : "分類"}ごとに積み上げたグラフです（上の「色分け」で切り替え）。棒を押すと、その年の論文を図で強調します。
           {years ? (
             <button type="button" onClick={() => setYears(null)} className="ml-2 cursor-pointer font-semibold text-accent hover:underline">
-              {years.from === years.to ? years.from : `${years.from}–${years.to}`} 年の強調を外す
+              {years.from === years.to ? years.from : `${years.from}–${years.to}`} 強調を解除
             </button>
           ) : null}
         </p>
@@ -696,7 +684,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
       <section className="mt-8 grid gap-x-12 gap-y-7 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div>
           <h2 className="mb-1 font-serif text-xl font-bold">中心の著者</h2>
-          <p className="mb-3 text-[0.82rem] text-ink2">このセットでの本数の多い順（同じなら共著者の多い順）。2 本以上ある人は、図の「著者」で論文とつながります。</p>
+          <p className="mb-3 text-[0.82rem] text-ink2">この図での本数が多い順です。2 本以上ある人は、「表示」を「著者」にすると図に出ます。</p>
           {authors.length ? (
             <table className="w-full text-left text-[0.86rem]">
               <thead className="text-[0.78rem] text-ink2">
@@ -727,7 +715,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
         </div>
         <div>
           <h2 className="mb-1 font-serif text-xl font-bold">掲載誌</h2>
-          <p className="mb-3 text-[0.82rem] text-ink2">押すと、その掲載誌の論文を図で強調します。</p>
+          <p className="mb-3 text-[0.82rem] text-ink2">掲載誌を押すと、その論文を図で強調します。</p>
           {venues.length ? (
             <Rows rows={venues.slice(0, 10).map((v) => ({ key: v.name, label: v.name, n: v.papers.length, onClick: () => { setSel(null); setYears(null); setQuery(v.name.toLowerCase()); figRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }))} />
           ) : (
@@ -741,9 +729,9 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
         <section className="mt-8">
           <h2 className="mb-1 font-serif text-xl font-bold">トピック</h2>
           <p className="mb-3 text-[0.82rem] text-ink2">
-            OpenAlex が論文ごとに付けた主なトピックを、領域（subfield）でまとめたもの。押すとその領域の論文だけに絞ります。
+            OpenAlex が論文に付けた主なトピックを、領域ごとにまとめています。押すと、その領域の論文だけに絞り込みます。
             {topic ? (
-              <button type="button" onClick={() => setTopic("")} className="ml-2 cursor-pointer font-semibold text-accent hover:underline">絞り込みを外す</button>
+              <button type="button" onClick={() => setTopic("")} className="ml-2 cursor-pointer font-semibold text-accent hover:underline">絞り込みを解除</button>
             ) : null}
           </p>
           <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
@@ -760,14 +748,14 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
             ))}
           </ul>
           {data.papers.some((p) => p.topic === undefined) ? (
-            <p className="mt-2 text-[0.8rem] text-ink2">トピックの無い論文があります。<code>bun run papers:network</code> で作り直すと入ります。</p>
+            <p className="mt-2 text-[0.8rem] text-ink2">トピックのない論文があります。<code>bun run papers:network</code> を実行すると補えます。</p>
           ) : null}
         </section>
       ) : null}
 
       <section className="mt-8 grid gap-x-12 gap-y-7 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div>
-          <h2 className="mb-3 font-serif text-xl font-bold">2本以上に出てくる大学・研究機関</h2>
+          <h2 className="mb-3 font-serif text-xl font-bold">2 本以上に出てくる大学・研究機関</h2>
           {topInst.length ? (
             <Rows rows={topInst.map((i) => ({ key: i.id, label: i.name, n: i.n, onClick: () => goTo(i.id) }))} />
           ) : (
@@ -778,7 +766,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
           <h2 className="mb-3 font-serif text-xl font-bold">国別の論文数</h2>
           <Rows rows={counts.countries.map((c) => ({ key: c.c, label: countryNames([c.c]), n: c.n }))} />
           <p className="mt-2 text-[0.8rem] text-ink2">
-            著者の所属がわかった論文を、国ごとに1本と数えたもの。{counts.restCountries > 0 ? `ほかに${counts.restCountries}か国。` : ""}
+            著者の所属がわかる論文を、国ごとに 1 本と数えています。{counts.restCountries > 0 ? `ほかに${counts.restCountries} か国。` : ""}
           </p>
         </div>
       </section>
@@ -787,7 +775,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
         <summary className="cursor-pointer font-semibold">表で見る（{data.papers.length}本）</summary>
         <table className="mt-3 w-full text-left text-[0.86rem]">
           <thead className="text-ink2">
-            <tr><th className="py-1 pr-3">論文</th><th className="pr-3">分類</th><th className="pr-3 text-right">まとまり</th><th className="pr-3 text-right">被引用</th><th className="text-right">つながり</th></tr>
+            <tr><th className="py-1 pr-3">論文</th><th className="pr-3">分類</th><th className="pr-3 text-right">グループ</th><th className="pr-3 text-right">被引用</th><th className="text-right">つながり</th></tr>
           </thead>
           <tbody>
             {[...data.papers].sort((a, b) => (counts.degree.get(b.id) ?? 0) - (counts.degree.get(a.id) ?? 0)).map((p) => (
@@ -805,7 +793,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
 
       <section className="mt-8 flex flex-wrap items-center gap-2">
         <h2 className="mr-2 font-serif text-lg font-bold">書き出す</h2>
-        <Button onClick={() => download("graphml")} title="Gephi・Cytoscape などで開ける形">
+        <Button onClick={() => download("graphml")} title="Gephi・Cytoscape などで開ける形式">
           <Download aria-hidden />
           GraphML
         </Button>
@@ -813,19 +801,19 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
           <Download aria-hidden />
           VOSviewer
         </Button>
-        <Button onClick={() => download("nodes")} title="論文の表（まとまりの番号つき）">
+        <Button onClick={() => download("nodes")} title="論文の一覧（グループ番号つき）">
           <Download aria-hidden />
           CSV（論文）
         </Button>
-        <Button onClick={() => download("edges")} title="論文どうしの線の表">
+        <Button onClick={() => download("edges")} title="論文どうしのつながりの一覧">
           <Download aria-hidden />
-          CSV（線）
+          CSV（つながり）
         </Button>
-        <span className="text-[0.8rem] text-ink2">今の絞り込み（コレクション）の論文と、論文どうしの線を書き出します。</span>
+        <span className="text-[0.8rem] text-ink2">選んでいるコレクションの論文と、論文どうしのつながりを書き出します。</span>
       </section>
 
       <p className="mt-8 text-[0.8rem] text-ink2">
-        {fmtDate(data.generatedAt)}に OpenAlex から作成（<code>bun run papers:network</code> で作り直す）。DOI、arXiv ID、題名の順で照合。OpenAlex に無い論文は著者名だけでつないでいます。所属は論文に書かれた時点のもの。
+        {fmtDate(data.generatedAt)}に OpenAlex から作成（<code>bun run papers:network</code> で更新）。DOI、arXiv ID、タイトルの順に照合しています。OpenAlex にない論文は著者名だけでつないでいます。所属は論文の発表時のものです。
       </p>
     </main>
   );

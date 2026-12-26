@@ -11,10 +11,10 @@ export function inboxLeft(info: InboxInfo, id: string, now = Date.now()): string
   const until = info.until[id];
   if (!until) return null;
   const days = Math.ceil((Date.parse(until) - now) / 86400_000);
-  return days <= 1 ? "受信箱 今日まで" : `受信箱 あと ${days} 日`;
+  return days <= 1 ? "今日まで" : `あと ${days} 日`;
 }
 
 /** 未処理がゼロのときの一言 */
 export function inboxEmptyText(info: InboxInfo): string {
-  return `未処理はゼロです。候補は週 1 回の「候補を集めて届ける」（画面の「仕事」）でここに届きます。${info.windowDays} 日のうちに採用・却下しなかった候補は外れます。`;
+  return `未処理の論文はありません。「収集」で候補を集めると、ここに届きます。届いてから ${info.windowDays} 日たった候補は、自動で外れます。`;
 }

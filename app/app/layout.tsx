@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Source_Serif_4 } from "next/font/google";
+import { DM_Sans, Source_Serif_4, Zen_Old_Mincho } from "next/font/google";
 import { CategoryLabelsProvider } from "./CategoryLabels";
 import { loadCategoryInfo } from "./categories";
 import { isDemo } from "@fumikura/shared";
@@ -24,6 +24,14 @@ const sourceSerif = Source_Serif_4({
   display: "swap",
 });
 
+// 和文の見出し。字形は使う分だけ読み込まれる（preload すると百を超えるファイルを先読みしてしまう）
+const zenMincho = Zen_Old_Mincho({
+  weight: ["700"],
+  variable: "--font-zen-mincho",
+  display: "swap",
+  preload: false,
+});
+
 // 分類名（papers.yaml）の変更を再起動なしで反映するため毎リクエスト読む
 export const dynamic = "force-dynamic";
 
@@ -33,18 +41,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${dmSans.variable} ${sourceSerif.variable}`} suppressHydrationWarning>
+    <html lang="ja" className={`${dmSans.variable} ${sourceSerif.variable} ${zenMincho.variable}`} suppressHydrationWarning>
       <head>
         {/* 夜の配色を最初の描画より前に決める（白く光らせない）。html の class が変わるので suppressHydrationWarning を付けている */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      {/* 配色は body に付ける。選択肢・窓・通知は body 直下に出る（Portal）ので、div に付けると色が外れる */}
-      <body className="theme-papers min-h-screen bg-bg text-ink">
+      {/* 広い画面では左の柱を固定し、右だけを動かす。狭い画面では柱が上の帯になり、ページ全体が動く */}
+      <body className="min-h-dvh bg-bg text-ink md:flex md:h-dvh md:overflow-hidden">
         <Providers>
-          {isDemo() ? <DemoBanner /> : null}
           <ResearchTabs />
           <CategoryLabelsProvider value={loadCategoryInfo()}>
-            {children}
+            <div className="min-w-0 md:flex md:h-dvh md:flex-1 md:flex-col">
+              {isDemo() ? <DemoBanner /> : null}
+              <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">{children}</div>
+            </div>
             <CommandPalette />
           </CategoryLabelsProvider>
         </Providers>

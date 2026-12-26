@@ -45,15 +45,15 @@ export const BADGE = "inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-
 
 export const STATUS_LABEL: Record<PaperStatus, { label: string; cls: string }> = {
   new: { label: "未処理", cls: "bg-status-new-bg text-status-new-ink" },
-  queued: { label: "採用", cls: "bg-accent-soft text-accent" },
+  queued: { label: "採用", cls: "bg-seal-soft text-seal" },
   reviewed: { label: "読了", cls: "bg-status-reviewed-bg text-status-reviewed-ink" },
   rejected: { label: "却下", cls: "bg-status-rejected-bg text-status-rejected-ink" },
 };
 
 /** 査読の有無・掲載先の水準。border と組み合わせて使う */
 export const TIER_CLS: Record<VenueTier, string> = {
-  preprint: "border-status-rejected-border bg-status-rejected-bg text-status-rejected-ink",
-  peer_reviewed: "border-border bg-bg text-ink2",
+  preprint: "border-warn-border bg-warn-bg text-warn-ink",
+  peer_reviewed: "border-border bg-surface2 text-ink2",
   notable: "border-accent bg-accent text-on-accent",
 };
 
@@ -87,23 +87,23 @@ export const countryNames = (codes: string[] | null) =>
  */
 export const FLAG_INFO: Record<string, { label: string; warn: boolean; why: string }> = {
   enrich_unmatched: {
-    label: "外部指標なし", warn: false,
-    why: "OpenAlex に対応するレコードが見つからず、被引用数・FWCI・掲載誌が取得できていません。新しいプレプリントでよく起きます。論文の質の評価ではありません。優先度が低く出るのは「測れていない」ためです。",
+    label: "指標なし", warn: false,
+    why: "OpenAlex で見つからず、被引用数・FWCI・掲載誌を取得できていません。新しいプレプリントではよくあります。指標がない分だけ優先度が低くなりますが、論文の質が低いという意味ではありません。",
   },
   enrich_mismatch: {
-    label: "照合ずれ", warn: true,
-    why: "取得したレコードの年が arXiv ID の年と食い違います。掲載先や被引用数が別の論文のものである可能性があります。引用前に原典で確認してください。",
+    label: "照合の不一致", warn: true,
+    why: "取得した情報の年が arXiv ID の年と一致しません。掲載誌や被引用数が別の論文のものかもしれません。引用する前に原典を確認してください。",
   },
   metrics_capped: {
-    label: "指標が上限超過", warn: false,
-    why: "被引用数または FWCI が guardrails.yaml の上限を超えたため、優先度の計算では頭打ちにしています。",
+    label: "指標が上限超え", warn: false,
+    why: "被引用数または FWCI が guardrails.yaml の上限を超えたため、優先度の計算には上限の値を使っています。",
   },
   year_inconsistent: {
-    label: "メタデータ破損", warn: true,
-    why: "タイトル・URL が示す年と掲載年が矛盾します。上流の取り違えとみなし、年・掲載誌・被引用数を破棄しました。原典の DOI を引き直してください。",
+    label: "書誌情報の誤り", warn: true,
+    why: "タイトルや URL が示す年と掲載年が一致しません。収集元で別の論文と混ざった可能性があるため、年・掲載誌・被引用数を表示していません。DOI から原典を確認してください。",
   },
   blocklisted: {
-    label: "除外指定", warn: true,
-    why: "guardrails.yaml で除外対象に指定されています。",
+    label: "除外対象", warn: true,
+    why: "guardrails.yaml で除外するように指定した論文です。",
   },
 };
