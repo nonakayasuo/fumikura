@@ -39,6 +39,11 @@ describe("buildGraph", () => {
     expect(g.institutions).toEqual([{ id: "I1", name: "University of Amsterdam", country: "NL", n: 2 }]);
     expect(kinds("inst")).toHaveLength(2);
   });
+  test("共著者が何人重なっても、同じ 2 本の間の線は 1 本", () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `A${i}`, name: `Author ${i}`, institutions: [] }));
+    const g2 = buildGraph([a, b], new Map([["a", work("Wa", [], many(200))], ["b", work("Wb", [], many(200))]]), new Map());
+    expect(g2.links).toEqual([{ s: "a", t: "b", k: "author", who: "Author 0、Author 1、Author 2 ほか 197 人" }]);
+  });
   test("minRoot 本以上が引く外部の文献は root（タイトルが取れたものだけ）", () => {
     expect(g.roots.map((r) => [r.id, r.label, r.n])).toEqual([["X1", "Vosoughi 2018", 3]]);
     expect(kinds("root")).toHaveLength(3);

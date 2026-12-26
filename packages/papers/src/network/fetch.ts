@@ -183,6 +183,24 @@ export async function buildNetwork(opts: { refresh?: boolean; graph?: GraphOptio
   return graph;
 }
 
+/**
+ * 図が「採用」「読了」の論文とずれていれば、その論文の組を表す文字列を返す（ずれていなければ null）。
+ * 図は収集の最後に作るので、そのあとで採用した論文は、作り直すまで図に出ない
+ */
+export function staleNetworkKey(): string | null {
+  const chosen = loadPapersFile(PAPERS_JSON).papers.filter((p) => p.status === "queued" || p.status === "reviewed");
+  const net = loadNetwork();
+  if (!chosen.length && !net?.papers.length) return null;
+  const { works } = loadCache();
+  const inNet = new Map((net?.papers ?? []).map((p) => [p.id, p.status]));
+  // まだ調べていない・前に問い合わせに失敗した論文（調べて OpenAlex に無かったものは null で残っている）
+  const unasked = chosen.some((p) => !(p.id in works));
+  const targets = networkTargets(chosen, new Map(Object.entries(works)));
+  const same = targets.length === inNet.size && targets.every((p) => inNet.get(p.id) === p.status);
+  if (net && same && !unasked) return null;
+  return chosen.map((p) => `${p.id}:${p.status}`).sort().join("|") || "none";
+}
+
 export function loadNetwork(): NetworkFile | null {
   if (!fs.existsSync(NETWORK_JSON)) return null;
   return JSON.parse(fs.readFileSync(NETWORK_JSON, "utf8"));

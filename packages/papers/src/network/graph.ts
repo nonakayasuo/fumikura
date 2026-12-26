@@ -140,8 +140,20 @@ export function buildGraph(
       byAuthor.set(a.key, e);
     }
   }
+  // 同じ 2 本の間は 1 本の線にまとめる（数百人の共同研究どうしだと、著者の数だけ線が重なるため）
+  const pairs = new Map<string, { s: string; t: string; names: string[] }>();
   for (const { name, ids } of byAuthor.values()) {
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) links.push({ s: ids[i], t: ids[j], k: "author", who: name });
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        const key = `${ids[i]}\n${ids[j]}`;
+        const e = pairs.get(key) ?? { s: ids[i], t: ids[j], names: [] };
+        e.names.push(name);
+        pairs.set(key, e);
+      }
+    }
+  }
+  for (const { s, t, names } of pairs.values()) {
+    links.push({ s, t, k: "author", who: names.length > 3 ? `${names.slice(0, 3).join("、")} ほか ${names.length - 3} 人` : names.join("、") });
   }
 
   // inst
