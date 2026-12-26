@@ -109,7 +109,7 @@ $FUMIKURA_DATA/
 | `bun run papers:enrich` | 被引用数・掲載誌などを取得し直す |
 | `bun run papers:translate` | 要旨を和訳する（翻訳済みのものは除く） |
 | `bun run papers:validate` | 取得した情報の照合結果を検査し、レポートを作る |
-| `bun run papers:network` | 「採用」「読了」の論文の引用・共著・所属を OpenAlex から取得し、「つながり」の図（`/network`）のデータを作る（`candidates` の最後にも自動で実行する。`--refresh` でキャッシュを使わずに取得し直す） |
+| `bun run papers:network` | 「採用」「読了」の論文の引用・共著・所属を OpenAlex から取得し、「つながり」の図（`/network`）のデータを作る（`candidates` の最後と、採用・却下のあとに「つながり」を開いたときにも自動で実行する。`--refresh` でキャッシュを使わずに取得し直す） |
 | `bun run candidates` | 収集 → 候補を受信箱に届ける → 期限の過ぎた未処理を外す（週 1 回。`--dry-run`・`--force`・`--no-collect`・`--clear`）。画面の「収集」の「候補を集める」と同じ |
 | `bun run schedule:install` | `candidates` を毎週日曜 7:30 に実行する（macOS の launchd。曜日は `-- --weekday 1` のように 0=日〜6=土 で変える。`schedule:uninstall` で解除）。結果とログは画面の「収集」に表示する。画面の定期実行と両方を有効にしても、同時に実行するのは一つだけ |
 | `bun run test` / `bun run typecheck` | テストと型チェック（CI は Linux と Windows） |

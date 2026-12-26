@@ -186,7 +186,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
         const a = byId.get(l.s)!, b = byId.get(l.t)!;
         return groupOf(a) && groupOf(a) === groupOf(b) ? colour(a) : "var(--ink3)";
       })
-      .style("stroke-width", (l) => (l.k === "share" ? 0.6 + (l.w ?? 1) * 0.45 : null));
+      .style("stroke-width", (l) => (l.k === "share" ? 0.6 + Math.min(l.w ?? 1, 20) * 0.45 : null));
 
     const nodeSel = gN.selectAll<SVGGElement, Node>("g.n").data(ns, (d) => d.id).join((enter) => {
       const g = enter.append("g").attr("class", (d) => `n ${d.t}`);
@@ -308,8 +308,10 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
     const all = [...byCountry].map(([c, s]) => ({ c, n: s.size })).sort((a, b) => b.n - a.n);
     const countries = all.slice(0, 12);
     const restCountries = all.length - countries.length;
-    const degree = new Map<string, number>();
-    for (const l of data.links) if (l.k === "cite" || l.k === "share" || l.k === "author") for (const x of [l.s, l.t]) degree.set(x, (degree.get(x) ?? 0) + 1);
+    // つながっている相手の論文の数（同じ相手との線が何本あっても 1 本と数える）
+    const near = new Map<string, Set<string>>();
+    for (const l of data.links) if (l.k === "cite" || l.k === "share" || l.k === "author") for (const [x, y] of [[l.s, l.t], [l.t, l.s]]) near.set(x, (near.get(x) ?? new Set()).add(y));
+    const degree = new Map([...near].map(([id, s]) => [id, s.size]));
     return { cite: k("cite"), share: k("share"), countries, restCountries, degree };
   }, [data, instById]);
   const topInst = data.institutions.filter((i) => i.n >= 2);
@@ -544,6 +546,10 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
         }
       />
 
+      {data.papers.length > 1 && !data.links.some((l) => l.k === "cite" || l.k === "share" || l.k === "author") ? (
+        <p className="mt-4 text-[0.86rem] leading-[1.7] text-ink2">この {data.papers.length} 本には、引用・参考文献の重なり・同じ著者のつながりがまだありません。近いテーマの論文を採用していくと、線が出てきます。</p>
+      ) : null}
+
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-border pt-3.5">
         <Segmented label="表示" value={view} onValueChange={setView} options={VIEWS.map((x) => ({ value: x.v, label: x.label }))} />
         <Segmented
@@ -748,7 +754,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
             ))}
           </ul>
           {data.papers.some((p) => p.topic === undefined) ? (
-            <p className="mt-2 text-[0.8rem] text-ink2">トピックのない論文があります。<code>bun run papers:network</code> を実行すると補えます。</p>
+            <p className="mt-2 text-[0.8rem] text-ink2">トピックのない論文があります。次の収集のときに補います。</p>
           ) : null}
         </section>
       ) : null}
@@ -813,7 +819,7 @@ export function NetworkApp({ data: all, collections, membership }: { data: Netwo
       </section>
 
       <p className="mt-8 text-[0.8rem] text-ink2">
-        {fmtDate(data.generatedAt)}に OpenAlex から作成（<code>bun run papers:network</code> で更新）。DOI、arXiv ID、タイトルの順に照合しています。OpenAlex にない論文は著者名だけでつないでいます。所属は論文の発表時のものです。
+        {fmtDate(data.generatedAt)}に OpenAlex から作成。論文を採用すると、この画面を開いたときに更新します。DOI、arXiv ID、タイトルの順に照合しています。OpenAlex にない論文は著者名だけでつないでいます。所属は論文の発表時のものです。
       </p>
     </main>
   );
