@@ -71,10 +71,13 @@ async function runCollect(): Promise<void> {
   let attempts = 0;
   const rejectedNow: RejectedPaper[] = [];
 
+  const judge = (p: Paper, category: string) =>
+    scoreRelevance(category, p.title, p.abstract, config.limits.min_relevance_score, config.categories?.[category]?.relevance);
+
   /** 取れた論文を判定にかけ、通ったものを候補に、落としたものを標本にする */
   const take = (batch: Paper[], category: string, query: string, opts: { keepAll?: boolean } = {}) => {
     for (const p of batch) {
-      const rel = scoreRelevance(category, p.title, p.abstract, config.limits.min_relevance_score, config.categories?.[category]?.relevance);
+      const rel = judge(p, category);
       if (!rel.passed && !opts.keepAll) {
         // 判定の当否を後から検証できるよう、落としたものも標本として控える
         rejectedNow.push(toRejected(p, rel.score, query));
@@ -91,8 +94,8 @@ async function runCollect(): Promise<void> {
     for (const query of q.openalex) {
       attempts++;
       console.log(`[collect] OpenAlex: ${query}`);
-      // 被引用数の多い順に取るので、先頭のページは毎週ほぼ同じになる。
-      // 1 ページがまるごと既に見た論文（手元にある・dismissed）だったら、次のページへ進む
+      // 関連度の順に取るので、先頭のページは毎週ほぼ同じになる。
+      // 新しく候補になる論文が 1 ページに 1 本も無ければ（手元にある・dismissed・条件に合わない）、次のページへ進む
       const perPage = config.sources?.openalex?.per_query ?? config.limits.per_query;
       const maxPages = config.sources?.openalex?.max_pages ?? 3;
       let batch: Paper[] = [];
@@ -114,7 +117,7 @@ async function runCollect(): Promise<void> {
           break;
         }
         batch = batch.concat(pageItems);
-        const unseen = pageItems.filter((p) => !known.has(paperKey(p)) && !isDismissed(p, dismissed)).length;
+        const unseen = pageItems.filter((p) => !known.has(paperKey(p)) && !isDismissed(p, dismissed) && judge(p, q.category).passed).length;
         if (pageItems.length < perPage || unseen > 0) break;
         await sleep(1200);
       }

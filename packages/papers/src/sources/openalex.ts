@@ -127,6 +127,12 @@ async function fetchWithRetry(url: string, label: string, attempts = 4): Promise
   throw new Error(`OpenAlex error ${lastStatus}`);
 }
 
+/**
+ * 題名と要旨に検索語がある論文を、関連度の順に取る。
+ *
+ * 以前は本文まで探して（search）被引用数の順に取っていたので、本文のどこかに語が出るだけの有名な論文が上を占めた。
+ * 2026-12-26 に 8 分野の検索語で比べると、題名か要旨に検索語がすべてある論文は、上位 10 本のうち平均 0.6 本 → 10 本になった（docs/papers.md）。
+ */
 export async function fetchOpenAlex(
   query: string,
   category: string,
@@ -147,10 +153,11 @@ export async function fetchOpenAlex(
   if (opts.sourceTypes?.length) {
     filters.push(`primary_location.source.type:${opts.sourceTypes.join("|")}`);
   }
+  // 検索語はカンマを含んでもよいように最後に置く
+  filters.push(`title_and_abstract.search:${query}`);
 
   const params = new URLSearchParams({
-    search: query,
-    sort: "cited_by_count:desc",
+    sort: "relevance_score:desc",
     per_page: String(opts.perPage),
     page: String(opts.page ?? 1),
     ...(opts.mailto ? { mailto: opts.mailto } : {}),
