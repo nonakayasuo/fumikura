@@ -4,13 +4,14 @@
 //   bun run candidates --dry-run      # 何も書き換えず、届ける候補と件数だけ表示（外部の API も呼ばない）
 //   bun run candidates --force        # 今週すでに届けていても実行する
 //   bun run candidates --no-collect   # 収集を飛ばす（手元の未処理だけ届ける）
-//   bun run candidates --clear        # 届けずに、手元の未処理を外すだけ
+//   bun run candidates --clear        # 届けずに、手元の未処理を外すだけ（外したものは、すべて dismissed.json に記録する）
 //
 // 流れ:
 //   1. 論文を収集する（papers:collect）
 //   2. 未処理（status: new）を優先度順に、上限まで受信箱に入れる
-//   3. 残りの未処理は手元から外し、dismissed.json に記録して二度と取り込まない
-//      （手で papers.manual.json に入れた論文と、受信箱に入れて adopt_window_days 日以内のものは外さない）
+//   3. 残りの未処理は手元から外す（手で papers.manual.json に入れた論文と、受信箱に入れて adopt_window_days 日以内のものは外さない）
+//      届けたのに期限までに選ばれなかったものは、dismissed.json に記録して二度と取り込まない。
+//      上限からあふれて届けなかったものは、まだ見てもらっていないので記録しない（次の収集で、また候補になる）
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -67,24 +68,28 @@ function run(script: keyof typeof SCRIPTS): boolean {
 
 // ---------- 2. 手元の未処理を外す ----------
 
-/** 手元の未処理を外す。受信箱に入れて期限の内にある候補は残し、受信箱の記録も片付ける。外した本数を返す */
-function clearLocal(cfg: Config): number {
+/** 手元の未処理を外す。受信箱に入れて期限の内にある候補は残し、受信箱の記録も片付ける。
+ * 外した論文のうち、dismissed.json に記録する本数（dismissed）と、しない本数（unsent：届けていない）を返す */
+function clearLocal(cfg: Config, opts: { dismissAll?: boolean } = {}): { dismissed: number; unsent: number } {
   const now = new Date();
   const inbox = loadInbox();
   const active = activeKeys(inbox, cfg.adopt_window_days, now);
   const papersFile = loadPapersFile(PAPERS_JSON);
   const drop = papersFile.papers.filter((p) => p.status === "new" && p.source !== "manual" && !active.has(paperKey(p)));
+  // 期限を過ぎた候補も、下で片付けるまでは受信箱の記録に残っている
+  const delivered = new Set(inbox.entries.map((e) => e.key));
+  const dismiss = opts.dismissAll ? drop : drop.filter((p) => delivered.has(paperKey(p)));
   if (!dryRun) {
     const kept = papersFile.papers.filter((p) => !drop.includes(p));
     const before = inbox.entries.length;
     pruneInbox(inbox, new Set(kept.filter((p) => p.status === "new").map(paperKey)), cfg.adopt_window_days, now);
     if (inbox.entries.length !== before) saveInbox(inbox);
     if (drop.length) {
-      addDismissed(drop);
+      if (dismiss.length) addDismissed(dismiss);
       savePapersFile(PAPERS_JSON, kept);
     }
   }
-  return drop.length;
+  return { dismissed: dismiss.length, unsent: drop.length - dismiss.length };
 }
 
 function main() {
@@ -94,7 +99,7 @@ function main() {
   const date = todayJST();
 
   if (clearOnly) {
-    const c = clearLocal(cfg);
+    const c = clearLocal(cfg, { dismissAll: true }).dismissed;
     console.log(`${date} 未処理から外しました: 論文 ${c} 本${dryRun ? "（dry-run）" : ""}`);
     return;
   }
@@ -121,9 +126,9 @@ function main() {
     if (!run("papers:collect")) collectFailed = true;
   }
 
-  // 受信箱に入っている候補は選び直さない（同じ候補が二度入らないように）
+  // 一度届けた候補は選び直さない（期限を過ぎたものも。届ける数の枠を使ってしまうため）
   const inbox = loadInbox();
-  const inInbox = activeKeys(inbox, cfg.adopt_window_days, new Date());
+  const inInbox = new Set(inbox.entries.map((e) => e.key));
   const guard = loadGuardrails();
   const papers = loadPapersFile(PAPERS_JSON)
     .papers.filter((p) => p.status === "new" && p.source !== "manual" && !isBlocklisted(p, guard) && !inInbox.has(paperKey(p)))
@@ -143,7 +148,7 @@ function main() {
     if (!collectFailed) writeFileAtomic(STATE, `${JSON.stringify({ lastRun: date } satisfies State, null, 2)}\n`);
   }
   console.log(
-    `${date} 未処理に届けました: 論文 ${papers.length} 本（${cfg.adopt_window_days} 日以内に採用・却下してください） / 未処理から外しました: 論文 ${cleared} 本${dryRun ? "（dry-run）" : ""}`,
+    `${date} 未処理に届けました: 論文 ${papers.length} 本（${cfg.adopt_window_days} 日以内に採用・却下してください）${cleared.dismissed ? ` / 期限が過ぎたので外しました: ${cleared.dismissed} 本` : ""}${cleared.unsent ? ` / 今回は届けなかった候補: ${cleared.unsent} 本（次の収集で、また候補になります）` : ""}${dryRun ? "（dry-run）" : ""}`,
   );
   // 手元の分を届けられても、収集の失敗は失敗として終える（画面の「収集」に「成功」と出さない）
   if (collectFailed) {

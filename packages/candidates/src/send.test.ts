@@ -75,3 +75,61 @@ test("検証は、papers.json が無い・壊れているときは失敗のま�
   fs.writeFileSync(file, JSON.stringify({ papers: [] }));
   expect(validate()).toBe(0);
 }, 30_000);
+
+/** 偽の OpenAlex。1 ページ 5 本で、page ごとに題名の違う論文を返す */
+const work = (page: number, i: number, title: string) => ({ id: `https://openalex.org/W${page}${i}`, display_name: title, publication_year: 2024, doi: `https://doi.org/10.5555/p${page}-${i}`, cited_by_count: 10 * i });
+const PAGES = [1, 2, 3].map((page) => [1, 2, 3, 4, 5].map((i) => work(page, i, `Page ${page} paper ${i}`)));
+const read = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(dir, ...p), "utf8"));
+const inboxTitles = () => (read("candidates", "inbox.json").entries as { title: string }[]).map((e) => e.title);
+
+function sendWorks(relevance = "") {
+  const stub = path.join(dir, "stub.ts");
+  fs.writeFileSync(
+    stub,
+    `const PAGES = ${JSON.stringify(PAGES)};
+globalThis.fetch = (async (input: unknown) => {
+  const u = new URL(String(input));
+  if (u.pathname !== "/works" || !u.searchParams.get("filter")?.endsWith(",title_and_abstract.search:x")) return u.pathname === "/works" ? Response.json({ results: [] }) : new Response("{}", { status: 404 });
+  console.log("検索 " + u.searchParams.get("page") + " " + u.searchParams.get("sort"));
+  return Response.json({ results: PAGES[Number(u.searchParams.get("page")) - 1] ?? [] });
+}) as unknown as typeof fetch;`,
+  );
+  fs.writeFileSync(path.join(dir, "config", "candidates.json"), JSON.stringify({ max_papers: 2, adopt_window_days: 28, min_days_between_runs: 6 }));
+  fs.writeFileSync(
+    path.join(dir, "config", "papers.yaml"),
+    `categories:\n  main: { label: メイン${relevance} }\nqueries:\n  main: { openalex: [x], category: main }\nsources:\n  arxiv: { enabled: false }\n${LIMITS}`,
+  );
+  const r = spawnSync(process.execPath, [path.join(REPO_ROOT, "packages/candidates/src/send.ts"), "--force"], { encoding: "utf8", env: { ...env(), BUN_OPTIONS: `--preload=${stub.replaceAll("\\", "/")}` } });
+  expect(r.status).toBe(0);
+  return r.stdout;
+}
+
+test("届けなかった候補は捨てず、次の収集で届ける", () => {
+  const first = sendWorks();
+  expect(first).toContain("検索 1 relevance_score:desc");
+  expect(first).toContain("今回は届けなかった候補: 3 本");
+  expect(inboxTitles()).toHaveLength(2);
+  expect(fs.existsSync(path.join(dir, "papers", "dismissed.json"))).toBe(false);
+  sendWorks();
+  expect(new Set(inboxTitles()).size).toBe(4);
+}, 60_000);
+
+test("届けたのに期限までに選ばなかった候補は、記録して二度と届けず、届ける数の枠も使わない", () => {
+  sendWorks();
+  const old = inboxTitles();
+  const inbox = read("candidates", "inbox.json");
+  for (const e of inbox.entries) e.at = "2020-01-01T00:00:00.000Z";
+  fs.writeFileSync(path.join(dir, "candidates", "inbox.json"), JSON.stringify(inbox));
+  expect(sendWorks()).toContain("期限が過ぎたので外しました: 2 本");
+  expect(read("papers", "dismissed.json").keys.length).toBeGreaterThan(0);
+  const now = inboxTitles();
+  expect(now).toHaveLength(2);
+  expect(now.some((t) => old.includes(t))).toBe(false);
+}, 60_000);
+
+test("先頭のページに条件に合う新しい論文が無ければ、次のページへ進む", () => {
+  const out = sendWorks(`, relevance: { groups: [["page 2"]], min_groups: 1 }`);
+  expect(out).toContain("検索 2 ");
+  expect(out).not.toContain("検索 3 ");
+  expect(inboxTitles().every((t) => t.startsWith("Page 2"))).toBe(true);
+}, 60_000);
