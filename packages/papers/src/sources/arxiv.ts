@@ -49,7 +49,7 @@ export async function fetchArxiv(
 
   const url = `http://export.arxiv.org/api/query?${params}`;
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`arXiv error ${res.status}: ${keyword}`);
+  if (!res.ok) throw new Error(`arXiv error ${res.status}`);
 
   return parseArxivFeed(await res.text(), category);
 }

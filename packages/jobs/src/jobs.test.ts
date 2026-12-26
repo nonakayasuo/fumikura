@@ -135,10 +135,25 @@ describe("結果の一言", () => {
     expect(explainFailure("- Forbidden Knowledge: 429 cases of 通信\n論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを見てください\n2026-12-09 受信箱に入れた: 論文 1 本")).toBe(
       "論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを見てください",
     );
+    expect(explainFailure("[collect] skip \"x\": The operation timed out.")).toContain("インターネット");
     expect(explainFailure("論文の検索語がまだありません。画面の…\nerror: script \"candidates\" exited with code 1")).toContain("設定の「研究テーマ」");
     expect(explainFailure("\u001b[31m何かが壊れた\u001b[0m\n")).toBe("何かが壊れた");
     expect(explainSuccess("a\n\n2026-12-09 受信箱に入れた: 論文 5 本\n")).toBe("2026-12-09 受信箱に入れた: 論文 5 本");
   });
+});
+
+describe("検索語・題名・名前を、失敗の原因と取り違えない", () => {
+  const fail = "論文の収集に失敗しました（届けた候補はありません）。ログを見てください";
+  test.each([
+    ["[collect] OpenAlex: 通信", fail],
+    ["[collect] 追いかけ（著者）: Forbidden", fail],
+    ["OK Forbidden Knowledge", fail],
+    ['[collect] skip "通信" (page 1): OpenAlex error 429', "回数の上限"],
+    ['[collect] skip "認証 "x": y": Unable to connect. Is the computer able to access the url?', "インターネット"],
+    ['[collect] 429 for "認証" — 2000ms 待って再試行 (1/4)', "回数の上限"],
+    ["[collect] skip 追いかけ 通信学会誌: OpenAlex error 401", "鍵が違う"],
+    ["!! 401: 認証 and trust: fetch failed", "インターネット"],
+  ])("%s", (line, want) => expect(explainFailure(`${line}\n${fail}`)).toContain(want));
 });
 
 describe("launchd の登録", () => {

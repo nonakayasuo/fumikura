@@ -15,9 +15,10 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { configPath, dataPath, loadEnv, REPO_ROOT, scriptPath, writeFileAtomic } from "@fumikura/shared";
-import { hasPaperQueries, loadGuardrails, loadConfig as loadPapersConfig } from "@fumikura/papers/config";
+import { hasActiveQueries, hasPaperQueries, loadGuardrails, loadConfig as loadPapersConfig } from "@fumikura/papers/config";
 import { byPriority } from "@fumikura/papers/order";
 import { addDismissed } from "@fumikura/papers/store/dismissed";
+import { loadFollows } from "@fumikura/papers/store/follows";
 import { loadPapersFile, paperKey, savePapersFile } from "@fumikura/papers/store/merge";
 import { isBlocklisted } from "@fumikura/papers/validate/preprint";
 import { PAPERS_JSON } from "@fumikura/papers/paths";
@@ -107,8 +108,14 @@ function main() {
   let collectFailed = false;
   if (!args.has("--no-collect") && !dryRun) {
     // 検索語がまだ無いまま集めると、何も集まらずに失敗したように見えるので、先に言う
-    if (!hasPaperQueries(loadPapersConfig())) {
+    const papersConfig = loadPapersConfig();
+    if (!hasPaperQueries(papersConfig)) {
       console.error("論文の検索語がまだありません。画面の「設定 → 研究テーマ」で、研究テーマと論文の検索語を書いてから動かしてください");
+      process.exit(1);
+    }
+    // 語はあっても、その収集元を切っていると、どこにも問い合わせない（追いかけている著者・掲載誌があれば、それは引く）
+    if (!hasActiveQueries(papersConfig) && loadFollows().length === 0) {
+      console.error("使う収集元の検索語がありません。画面の「設定 → 研究テーマ」で、検索語を書いた収集元を「探す」にするか、OpenAlex の検索語を書いてください");
       process.exit(1);
     }
     if (!run("papers:collect")) collectFailed = true;
