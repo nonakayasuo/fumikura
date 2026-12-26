@@ -30,7 +30,7 @@ describe("予定の時刻", () => {
     expect(latestSlot(daily, { hour: 13, minute: 0 }, WED)).toEqual(new Date(2026, 11, 8, 13, 0));
   });
 
-  test("逃した回は 1 回だけ取り戻し、定期実行を設定前の回は取り戻さない", () => {
+  test("逃した回は 1 回だけ取り戻し、定期実行を設定する前の回は取り戻さない", () => {
     const s = sched();
     const due = dueSlot(weekly, s, undefined, WED);
     expect(due).toEqual({ slot: new Date(2026, 11, 6, 7, 30).toISOString(), retry: false });
@@ -132,13 +132,28 @@ describe("結果の一言", () => {
     // 仕事の名前の network を、通信の失敗と取り違えない
     expect(explainFailure("> papers:network（network）\n[network] 論文 0\n論文の収集に失敗しました")).toBe("論文の収集に失敗しました");
     // 論文の題名の語を、失敗の原因と取り違えない。後ろに別の行が来ても、失敗の一言を出す
-    expect(explainFailure("- Forbidden Knowledge: 429 cases of 通信\n論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを見てください\n2026-12-09 受信箱に入れた: 論文 1 本")).toBe(
-      "論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを見てください",
+    expect(explainFailure("- Forbidden Knowledge: 429 cases of 通信\n論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを確認してください\n2026-12-09 受信箱に入れた: 論文 1 本")).toBe(
+      "論文の収集に失敗しました（手元にあった 1 本だけ届けました）。ログを確認してください",
     );
+    expect(explainFailure("[collect] skip \"x\": The operation timed out.")).toContain("インターネット");
     expect(explainFailure("論文の検索語がまだありません。画面の…\nerror: script \"candidates\" exited with code 1")).toContain("「設定」の「研究テーマ」");
     expect(explainFailure("\u001b[31m何かが壊れた\u001b[0m\n")).toBe("何かが壊れた");
     expect(explainSuccess("a\n\n2026-12-09 受信箱に入れた: 論文 5 本\n")).toBe("2026-12-09 受信箱に入れた: 論文 5 本");
   });
+});
+
+describe("検索語・題名・名前を、失敗の原因と取り違えない", () => {
+  const fail = "論文の収集に失敗しました（届けた候補はありません）。ログを確認してください";
+  test.each([
+    ["[collect] OpenAlex: 通信", fail],
+    ["[collect] フォロー（著者）: Forbidden", fail],
+    ["OK Forbidden Knowledge", fail],
+    ['[collect] skip "通信" (page 1): OpenAlex error 429', "利用回数が上限"],
+    ['[collect] skip "認証 "x": y": Unable to connect. Is the computer able to access the url?', "インターネット"],
+    ['[collect] 429 for "認証" — 2000ms 待って再試行 (1/4)', "利用回数が上限"],
+    ["[collect] skip フォロー 通信学会誌: OpenAlex error 401", "API キーが間違っている"],
+    ["!! 401: 認証 and trust: fetch failed", "インターネット"],
+  ])("%s", (line, want) => expect(explainFailure(`${line}\n${fail}`)).toContain(want));
 });
 
 describe("launchd の登録", () => {

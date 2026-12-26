@@ -156,6 +156,14 @@ describe("研究テーマ", () => {
     if (r.ok) expect(r.theme.papers.categories.map((x) => x.id)).toEqual(["oncology", "main"]);
   });
 
+  test("arXiv の語だけなのに arXiv を切っていたら、保存させない", () => {
+    const t = loadTheme();
+    t.papers.queries = [{ id: "main", category: t.papers.categories[0].id, openalex: [], arxiv: ["x"] }];
+    expect(validateTheme(t)).toEqual([]);
+    t.papers.sources.arxiv = false;
+    expect(validateTheme(t)[0]).toContain("arXiv は「使わない」");
+  });
+
   test("収集元の入り切り。arXiv は書いていなければ使う、ほかは入れたときだけ", () => {
     const t = loadTheme();
     expect(t.papers.sources).toEqual({ arxiv: true, pubmed: false, crossref: false, semanticscholar: false });
