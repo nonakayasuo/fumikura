@@ -193,7 +193,6 @@ export function PapersApp({
   const selected = visible.find((p) => p.id === selectedId) ?? null;
   const filtered = query.trim() !== "" || tier !== "all" || category !== "all" || collection !== "all" || tagFilter !== "all";
   const setDone = tab === "new" && session > 0 && session % SET_SIZE === 0 && ackedAt !== session;
-  const dots = session === 0 ? 0 : ((session - 1) % SET_SIZE) + 1;
 
   // 選択中の論文が一覧から消えたら（タブや絞り込みの変更）、先頭を選び直す
   useEffect(() => {
@@ -547,13 +546,6 @@ export function PapersApp({
         {tab === "new" && (
           <span className="ml-auto text-[0.84rem] font-semibold whitespace-nowrap text-ink2">
             今日 {session} 件
-            <span aria-hidden="true" className="ml-2 tracking-[0.2em]">
-              {Array.from({ length: SET_SIZE }, (_, n) => (
-                <span key={n} className={n < dots ? "text-accent" : "text-ink3"}>
-                  {n < dots ? "●" : "○"}
-                </span>
-              ))}
-            </span>
           </span>
         )}
       </div>
