@@ -35,6 +35,16 @@ test("収集に失敗したら、失敗で終え、届け済みにしない", ()
   expect(r.delivered).toBe(false);
 }, 30_000);
 
+test("収集に失敗したら、手元の候補を届けても届け済みにしない（次の起動で取り直せる）", () => {
+  fs.mkdirSync(path.join(dir, "papers"));
+  const paper = { id: "p1", title: "A", authors: [], year: 2025, url: "https://example.com/a", source: "openalex", status: "new", category: "main" };
+  fs.writeFileSync(path.join(dir, "papers", "papers.json"), JSON.stringify({ papers: [paper] }));
+  const r = send("");
+  expect(r.code).toBe(1);
+  expect(r.err).toContain("手元にあった 1 本だけ届けました");
+  expect(r.delivered).toBe(false);
+}, 30_000);
+
 test("収集はできて 0 本だったときは、失敗にしない", () => {
   const r = send("limits: { per_query: 5, min_relevance_score: 2 }\n");
   expect(r.code).toBe(0);

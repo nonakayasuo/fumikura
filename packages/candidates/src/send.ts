@@ -131,9 +131,9 @@ function main() {
     // 画面で採用した分も含めて、書き出しと「つながり」の図を作り直す（新しく入った論文の分だけ OpenAlex に問い合わせる）
     run("papers:export");
     run("papers:network");
-    // 収集に失敗して何も届けられなかった週は、届け済みにしない（昼・夕方の起動で取り直す）
-    if (collectFailed && papers.length === 0) console.error("収集に失敗し、届ける候補もなかった。次の起動で取り直す");
-    else writeFileAtomic(STATE, `${JSON.stringify({ lastRun: date } satisfies State, null, 2)}\n`);
+    // 収集に失敗した週は、手元の分を届けられても届け済みにしない。
+    // 届け済みにすると、次の起動が何もせずに「成功」で終わり、失敗が隠れる（昼・夕方の起動で取り直す）
+    if (!collectFailed) writeFileAtomic(STATE, `${JSON.stringify({ lastRun: date } satisfies State, null, 2)}\n`);
   }
   console.log(
     `${date} 受信箱に入れた: 論文 ${papers.length} 本（${cfg.adopt_window_days} 日のうちに画面で採用・却下する） / 手元から外した: 論文 ${cleared} 本${dryRun ? "（dry-run）" : ""}`,
