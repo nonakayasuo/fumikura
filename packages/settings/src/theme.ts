@@ -31,6 +31,8 @@ export const THEME_FILES = ["papers.yaml", "candidates.json"] as const;
 
 type AnyMap = Record<string, unknown>;
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+/** 検索語の欄。一覧にせず 1 語だけ書いてあれば、その 1 語とみなす（papers の parseConfig と同じ） */
+const terms = (v: unknown): string[] => strs(typeof v === "string" ? [v] : v);
 const obj = (v: unknown): AnyMap => (v && typeof v === "object" && !Array.isArray(v) ? (v as AnyMap) : {});
 
 function readDoc(name: string): Document {
@@ -61,7 +63,7 @@ export function loadTheme(): ThemeForm {
           groups: Array.isArray(r.groups) ? r.groups.map(strs) : [],
         };
       }),
-      queries: Object.entries(obj(p.queries)).map(([id, v]) => ({ id, category: String(obj(v).category ?? ""), openalex: strs(obj(v).openalex), arxiv: strs(obj(v).arxiv) })),
+      queries: Object.entries(obj(p.queries)).map(([id, v]) => ({ id, category: String(obj(v).category ?? ""), openalex: terms(obj(v).openalex), arxiv: terms(obj(v).arxiv) })),
       // arXiv は書いていなければ使う（今まで通り）。ほかは入れたときだけ
       sources: Object.fromEntries(
         PAPER_SOURCES.map((k) => [k, k === "arxiv" ? obj(obj(p.sources)[k]).enabled !== false : obj(obj(p.sources)[k]).enabled === true]),
@@ -160,6 +162,7 @@ export function validateTheme(f: ThemeForm): string[] {
   f.papers.queries.forEach((q, i) => {
     if (!catOk(q.category)) errs.push(`論文の検索語 ${i + 1} の分類を選んでください`);
     if (!q.openalex.length && !q.arxiv.length) errs.push(`論文の検索語 ${i + 1} に、OpenAlex か arXiv の検索語を 1 つ以上書いてください`);
+    else if (!q.openalex.length && !f.papers.sources.arxiv) errs.push(`論文の検索語 ${i + 1} は arXiv の語だけですが、arXiv が「探さない」になっています。OpenAlex の検索語を書くか、arXiv を「探す」にしてください`);
   });
   if (f.papers.queries.length === 0) errs.push("論文の検索語を 1 つ以上作ってください");
   for (const [label, n] of [

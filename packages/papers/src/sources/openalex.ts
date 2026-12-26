@@ -124,7 +124,7 @@ async function fetchWithRetry(url: string, label: string, attempts = 4): Promise
     console.warn(`[collect] ${lastStatus} for "${label}" — ${waitMs}ms 待って再試行 (${i + 1}/${attempts})`);
     await sleep(waitMs);
   }
-  throw new Error(`OpenAlex error ${lastStatus}: ${label}`);
+  throw new Error(`OpenAlex error ${lastStatus}`);
 }
 
 export async function fetchOpenAlex(
