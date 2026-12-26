@@ -6,7 +6,7 @@
     "test": "bun test src"
   },
   "devDependencies": {
-    "@types/node": "^22.13.10",
+    "@types/node": "^26.6.12",
     "typescript": "^5.8.2"
   },
   "exports": {
