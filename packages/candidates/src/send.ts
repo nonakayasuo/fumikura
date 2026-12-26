@@ -22,7 +22,7 @@ import { loadFollows } from "@fumikura/papers/store/follows";
 import { loadPapersFile, paperKey, savePapersFile } from "@fumikura/papers/store/merge";
 import { isBlocklisted } from "@fumikura/papers/validate/preprint";
 import { PAPERS_JSON } from "@fumikura/papers/paths";
-import { activeKeys, addToInbox, loadInbox, pruneInbox, saveInbox } from "./inbox.js";
+import { activeKeys, addToInbox, loadInbox, pruneInbox, repairInbox, saveInbox } from "./inbox.js";
 
 const STATE = dataPath("candidates", "state.json");
 
@@ -92,6 +92,12 @@ function main() {
   const cfg = JSON.parse(fs.readFileSync(configPath("candidates.json"), "utf8")) as Config;
   const state = loadState();
   const date = todayJST();
+
+  if (!dryRun) {
+    const unread = loadPapersFile(PAPERS_JSON).papers.filter((p) => p.status === "new" && p.source !== "manual");
+    const backup = repairInbox(unread.map((p) => ({ key: paperKey(p), id: p.id, title: p.title })), new Date());
+    if (backup) console.warn(`受信箱の記録が壊れていたので、未処理の論文 ${unread.length} 本から作り直しました。元の記録：${backup}`);
+  }
 
   if (clearOnly) {
     const c = clearLocal(cfg);

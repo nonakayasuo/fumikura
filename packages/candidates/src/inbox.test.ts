@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
 import { dataDir } from "@fumikura/shared";
-import { activeKeys, addToInbox, inboxInfo, loadInbox, pruneInbox, saveInbox, type InboxFile } from "./inbox.js";
+import { activeKeys, addToInbox, inboxInfo, loadInbox, pruneInbox, repairInbox, saveInbox, type InboxFile } from "./inbox.js";
 
 const DAY = 86400_000;
 const NOW = new Date("2026-12-13T07:30:00+09:00");
@@ -46,5 +46,29 @@ describe("受信箱", () => {
     const info = inboxInfo(NOW);
     expect(info.windowDays).toBe(7);
     expect(info.until).toEqual({ p2: new Date(ago(2).getTime() + 7 * DAY).toISOString() });
+  });
+
+  const write = (s: string) => {
+    const file = path.join(dataDir(), "candidates", "inbox.json");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, s);
+  };
+
+  test.each(["", "{ 途中で切れた", "null", "[]", '{"schemaVersion":1}', '{"schemaVersion":1,"entries":[{"key":"a"}]}'])("壊れた記録は空とみなさず、未処理から作り直して、元の記録も残す：%s", (broken) => {
+    write(broken);
+    expect(() => loadInbox()).toThrow("壊れています");
+    expect(inboxInfo(NOW).until).toEqual({});
+    const backup = repairInbox([{ key: "doi:10.1/a", id: "p1", title: "A" }], NOW);
+    expect(fs.readFileSync(backup as string, "utf8")).toBe(broken);
+    expect(loadInbox().entries).toEqual([{ key: "doi:10.1/a", id: "p1", title: "A", at: NOW.toISOString() }]);
+  });
+
+  test("記録が無い・壊れていないときは作り直さない。新しい版の記録には手を付けない", () => {
+    expect(repairInbox([{ key: "a", id: "p1", title: "A" }], NOW)).toBeNull();
+    expect(loadInbox().entries).toEqual([]);
+    const v2 = '{"schemaVersion":2,"items":[]}';
+    write(v2);
+    expect(() => repairInbox([], NOW)).toThrow("最新版");
+    expect(fs.readFileSync(path.join(dataDir(), "candidates", "inbox.json"), "utf8")).toBe(v2);
   });
 });
