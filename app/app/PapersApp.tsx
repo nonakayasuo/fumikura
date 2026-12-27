@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Popover } from "radix-ui";
 import { ImportButton } from "./ImportButton";
 import { LibraryManager } from "./LibraryManager";
 import { ShelfEditor } from "./ShelfEditor";
@@ -11,16 +10,14 @@ import { SnowballButton } from "./SnowballButton";
 import { FollowButton } from "./FollowButton";
 import { ExportMenu, PAPER_EXPORTS, type ExportItem } from "./ui/export-menu";
 import type { Collection, Shelf } from "@fumikura/papers/store/collections";
-import { RotateCw, SlidersHorizontal } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { toast } from "sonner";
 import type {
-  CollectorSettings,
   PaperView,
   PapersState,
 } from "@fumikura/papers/store/inbox";
 import { getPapersStateAction, restorePaperAction, setPdfAction, setShelfAction, updatePaperAction } from "./actions";
 import { PaperDetail, actionsFor, type PaperAction } from "./PaperDetail";
-import { SettingsPanel } from "./PapersOverlays";
 import { draftStore } from "./drafts";
 import { useCategoryLabel } from "./CategoryLabels";
 import { BADGE, STATUS_LABEL, TABS, TIER_CLS, inTab, type Tab } from "./paper-view";
@@ -86,7 +83,6 @@ export function PapersApp({
 }) {
   const catLabel = useCategoryLabel();
   const [papers, setPapers] = useState<PaperView[]>(initialState.papers);
-  const [settings, setSettings] = useState<CollectorSettings>(initialState.settings);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [query, setQuery] = useState("");
   const [tier, setTier] = useState<TierFilter>("all");
@@ -104,7 +100,6 @@ export function PapersApp({
   const [draftKept, setDraftKept] = useState(false);
   const drafts = useMemo(() => draftStore(demo), [demo]);
   const [error, setError] = useState<string | null>(null);
-  const [panelOpen, setPanelOpen] = useState(false);
   const [session, setSession] = useState(0);
   const [ackedAt, setAckedAt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -360,7 +355,6 @@ export function PapersApp({
       const before = new Map(papers.map((p) => [p.id, p.status]));
       const st = await getPapersStateAction();
       setPapers(st.papers);
-      setSettings(st.settings);
       setCollections(st.collections);
       toast(refreshMessage(st.papers, before), { id: "refresh", duration: 2500 });
     } catch (e) {
@@ -426,24 +420,6 @@ export function PapersApp({
               items={collectionExports(collections.find((c) => c.id === collection) ?? null)}
               note="メモは RIS の N1 と BibTeX の note に、タグは RIS の KW と BibTeX の keywords に書き出します。"
             />
-            <Popover.Root open={panelOpen} onOpenChange={setPanelOpen}>
-              <Popover.Trigger asChild>
-                <Button variant={panelOpen ? "active" : "outline"}>
-                  <SlidersHorizontal aria-hidden />
-                  設定
-                </Button>
-              </Popover.Trigger>
-              <Popover.Portal>
-                <Popover.Content
-                  align="end"
-                  sideOffset={8}
-                  aria-label="収集設定"
-                  className="z-50 w-80 max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface p-[18px] shadow-card-lg outline-none data-[state=open]:animate-[rd-pop_140ms_ease-out]"
-                >
-                  <SettingsPanel initial={settings} onSaved={setSettings} />
-                </Popover.Content>
-              </Popover.Portal>
-            </Popover.Root>
           </>
         }
       />

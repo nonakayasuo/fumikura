@@ -2,14 +2,15 @@
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function fetchWithRetry(url: string, init: RequestInit = {}, opts: { tries?: number; waitMs?: number; label?: string } = {}): Promise<Response> {
+export async function fetchWithRetry(url: string, init: RequestInit = {}, opts: { tries?: number; waitMs?: number; label?: string; timeoutMs?: number } = {}): Promise<Response> {
   const tries = opts.tries ?? 4;
   let wait = opts.waitMs ?? 2000;
   let last: Response | null = null;
   for (let i = 0; i < tries; i++) {
-    const res = await fetch(url, { ...init, headers: { "User-Agent": "fumikura (https://github.com/nonakayasuo/fumikura)", ...(init.headers ?? {}) } });
+    const res = await fetch(url, { ...init, ...(opts.timeoutMs ? { signal: AbortSignal.timeout(opts.timeoutMs) } : {}), headers: { "User-Agent": "fumikura (https://github.com/nonakayasuo/fumikura)", ...(init.headers ?? {}) } });
     if (res.status !== 429 && res.status !== 503) return res;
     last = res;
+    if (i === tries - 1) break; // 最後の 1 回のあとは待たない
     // Retry-After（秒）があれば従う
     const ra = Number(res.headers.get("retry-after"));
     await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 60000) : wait);

@@ -1,12 +1,7 @@
 "use server";
 
 import { restorePaper, updatePaper, type PaperSnapshot } from "@fumikura/papers/store/status";
-import {
-  buildPapersState,
-  previewPriority,
-  saveCollectorSettings,
-  type CollectorSettings,
-} from "@fumikura/papers/store/inbox";
+import { buildPapersState } from "@fumikura/papers/store/inbox";
 import type { PaperStatus } from "@fumikura/papers/types";
 import { loadConfig } from "@fumikura/papers/config";
 import { describeImport, importToLibrary } from "@fumikura/papers/import/library";
@@ -50,14 +45,6 @@ export async function restorePaperAction(id: string, prev: PaperSnapshot, after:
 /** 画面を保ったまま取り直す（CLI で収集した後の反映用） */
 export async function getPapersStateAction() {
   return buildPapersState();
-}
-
-export async function previewPriorityAction(minPriority: number) {
-  return previewPriority(minPriority);
-}
-
-export async function saveSettingsAction(patch: Partial<CollectorSettings>) {
-  return saveCollectorSettings(patch);
 }
 
 /** 文献庫に取り込む（DOI・arXiv ID を貼る、RIS・BibTeX のファイルを読む）。docs/library-design.md §3 */

@@ -1,5 +1,10 @@
 import { doiKey, slugify } from "../filter/relevance.js";
 import { normalizePaper, type Paper } from "../types.js";
+import { fetchWithRetry } from "./http.js";
+
+/** arXiv への問い合わせ。間隔は案内（3 秒に 1 回）より長く空け、応答が無いときは 30 秒で打ち切る */
+const arxivFetch = (params: URLSearchParams) =>
+  fetchWithRetry(`https://export.arxiv.org/api/query?${params}`, {}, { label: "arXiv", tries: 2, waitMs: 5000, timeoutMs: 30_000 });
 
 function decodeXmlEntities(s: string): string {
   return s
@@ -47,8 +52,7 @@ export async function fetchArxiv(
     max_results: String(opts.maxResults),
   });
 
-  const url = `http://export.arxiv.org/api/query?${params}`;
-  const res = await fetch(url);
+  const res = await arxivFetch(params);
   if (!res.ok) throw new Error(`arXiv error ${res.status}`);
 
   return parseArxivFeed(await res.text(), category);
@@ -58,7 +62,7 @@ export async function fetchArxiv(
 export async function fetchArxivByIds(ids: string[], category: string): Promise<Paper[]> {
   if (!ids.length) return [];
   const params = new URLSearchParams({ id_list: ids.join(","), max_results: String(ids.length) });
-  const res = await fetch(`https://export.arxiv.org/api/query?${params}`);
+  const res = await arxivFetch(params);
   if (!res.ok) throw new Error(`arXiv error ${res.status}`);
   // 見つからない ID はタイトルが「Error」の記録で返ってくる
   return parseArxivFeed(await res.text(), category).filter((p) => p.title !== "Error" && p.url);
