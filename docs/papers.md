@@ -127,6 +127,8 @@ OpenRouter の残高が少ないときは `in_flight_budget_exhausted`（同時�
 | Crossref | DOI のある論文全般。人文・社会科学に強いが要旨の無いものが多い（判定は題名だけで行うことになる） | `crossref.enabled: true`。本の章も探すなら `types` に `book-chapter` | 不要（`contact_email` を書くと優先される） |
 | Semantic Scholar | 分野を問わない。`fields_of_study` で絞れる | `semanticscholar.enabled: true` | 事実上必要（鍵が無いと共有の枠が混んでいて断られることが多い。断られた検索語は「取得できなかったクエリ」に出し、ほかは続ける） |
 
+arXiv はサーバーが混むと、回数を守っていても検索を断ります（429）。そのときは、その回の残りも含めて、arXiv の論文を OpenAlex から探します。`arxiv.categories` での分野の絞り込みは効かず、OpenAlex に載るまでの遅れもあります。
+
 どの収集元から来た論文も、同じ関連度の判定にかけ、OpenAlex で被引用数・掲載誌・オープンアクセスの場所を埋める（enrich）。同じ論文は DOI と題名でまとめる。Semantic Scholar で arXiv にしかない論文は、arXiv の論文として扱う。
 
 ### 査読論文の比率（`sources`）

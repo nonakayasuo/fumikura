@@ -172,3 +172,31 @@ export async function fetchOpenAlex(
 
   return (data.results ?? []).map((work) => mapOpenAlexWork(work, category, now));
 }
+
+/** OpenAlex での arXiv の ID（掲載元） */
+const ARXIV_SOURCE = "S4306400194";
+
+/**
+ * arXiv の論文を OpenAlex から取る。arXiv の検索が断られたときの代わり。
+ *
+ * arXiv はサーバーが混むと、回数を守っていても検索を 429 で断る（2026-12-27 に確認。ID を指定した取得は通る）。
+ * arXiv から取ったときと同じ ID・掲載誌にそろえ、同じ論文が 2 本にならないようにする。
+ * arXiv の分野（cs.SI など）では絞れないので、関連度の判定に任せる。
+ */
+export async function fetchArxivViaOpenAlex(query: string, category: string, opts: { maxResults: number; fromDate: string; mailto: string }): Promise<Paper[]> {
+  const params = new URLSearchParams({
+    sort: "publication_date:desc",
+    per_page: String(opts.maxResults),
+    ...(opts.mailto ? { mailto: opts.mailto } : {}),
+    filter: `primary_location.source.id:${ARXIV_SOURCE},from_publication_date:${opts.fromDate},title_and_abstract.search:${query}`,
+  });
+  const res = await fetchWithRetry(`${OPENALEX_ROOT}/works?${params}`, query);
+  const now = new Date().toISOString();
+  return ((await res.json()) as OpenAlexResponse).results?.map((w) => asArxivPaper(mapOpenAlexWork(w, category, now))) ?? [];
+}
+
+/** OpenAlex から取った arXiv の論文を、arXiv から取ったときと同じ形にする */
+export function asArxivPaper(p: Paper): Paper {
+  const id = p.doi?.match(/^10\.48550\/arxiv\.(.+)$/)?.[1]?.replace(/v\d+$/, "");
+  return id ? { ...p, id: `arxiv-${id}`, doi: null, url: `https://arxiv.org/abs/${id}`, source: "arxiv", venue: "arXiv" } : p;
+}

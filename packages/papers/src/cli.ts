@@ -15,7 +15,7 @@ import {
   PAPERS_MANUAL_JSON,
 } from "./paths.js";
 import { fetchArxiv } from "./sources/arxiv.js";
-import { fetchOpenAlex } from "./sources/openalex.js";
+import { fetchArxivViaOpenAlex, fetchOpenAlex } from "./sources/openalex.js";
 import { fetchPubmed } from "./sources/pubmed.js";
 import { fetchCrossref } from "./sources/crossref.js";
 import { fetchSemanticScholar } from "./sources/semanticscholar.js";
@@ -69,6 +69,8 @@ async function runCollect(): Promise<void> {
   const incoming: Paper[] = [];
   const seenIncoming = new Set<string>();
   const failures: string[] = [];
+  /** arXiv の検索が断られた（この回は OpenAlex で代わりに探す） */
+  let arxivRefused = false;
   let attempts = 0;
   const rejectedNow: RejectedPaper[] = [];
 
@@ -131,11 +133,20 @@ async function runCollect(): Promise<void> {
         attempts++;
         console.log(`[collect] arXiv: ${query}`);
         let batch: Paper[] = [];
+        const maxResults = config.sources?.arxiv?.per_query ?? config.limits.per_query;
         try {
-          batch = await fetchArxiv(query, q.category, {
-            maxResults: config.sources?.arxiv?.per_query ?? config.limits.per_query,
-            categories: config.sources?.arxiv?.categories,
-          });
+          if (!arxivRefused) {
+            try {
+              batch = await fetchArxiv(query, q.category, { maxResults, categories: config.sources?.arxiv?.categories });
+            } catch (e) {
+              // 混んでいるときに重ねて問い合わせない。この回の残りの語も OpenAlex で探す
+              arxivRefused = true;
+              console.warn(`[collect] arXiv で検索できないので、arXiv の論文を OpenAlex で探します（${(e as Error).message}）`);
+            }
+          }
+          if (arxivRefused) {
+            batch = await fetchArxivViaOpenAlex(query, q.category, { maxResults, fromDate: q.from_publication_date ?? config.from_publication_date, mailto: config.contact_email });
+          }
         } catch (e) {
           console.warn(`[collect] skip "${query}": ${(e as Error).message}`);
           failures.push(`arXiv: ${query}`);
