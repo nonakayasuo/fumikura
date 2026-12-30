@@ -1,5 +1,7 @@
 "use server";
 
+import { askTarget } from "@fumikura/papers/ask/ask";
+import { isDemo } from "@fumikura/shared";
 import { buildPapersState } from "@fumikura/papers/store/inbox";
 import { loadLibrary } from "@fumikura/papers/store/collections";
 import { inTab, TABS, type Tab } from "../paper-view";
@@ -8,6 +10,8 @@ import { inTab, TABS, type Tab } from "../paper-view";
 export type CommandIndex = {
   papers: { id: string; title: string; status: string; year: number | null; tab: Tab }[];
   collections: { id: string; name: string }[];
+  /** 「AI に聞く」の送り先と、使えないときの理由 */
+  ai: { provider: string; blocked: "demo" | "key" | null };
 };
 
 export async function getCommandIndexAction(): Promise<CommandIndex> {
@@ -22,7 +26,14 @@ export async function getCommandIndexAction(): Promise<CommandIndex> {
     })),
   );
   const collections = safe(() => loadLibrary().collections.map((c) => ({ id: c.id, name: c.name })));
-  return { papers, collections };
+  let ai: CommandIndex["ai"] = { provider: "AI のサービス", blocked: null };
+  try {
+    const t = askTarget();
+    ai = { provider: t.provider, blocked: isDemo() ? "demo" : t.ready ? null : "key" };
+  } catch (e) {
+    console.warn(`[command] AI の設定を読めませんでした: ${(e as Error).message}`);
+  }
+  return { papers, collections, ai };
 }
 
 /** どれかが読めなくても（設定やデータがまだ無いなど）、ほかは探せるようにする */

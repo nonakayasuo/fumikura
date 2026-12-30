@@ -15,12 +15,12 @@ export function CommandButton() {
       type="button"
       onClick={openCommandPalette}
       aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
-      title={mac === null ? "検索" : `検索（${mac ? "⌘K" : "Ctrl+K"}）`}
-      aria-label="検索"
+      title={mac === null ? "検索・AI に聞く" : `検索・AI に聞く（${mac ? "⌘K" : "Ctrl+K"}）`}
+      aria-label="検索・AI に聞く"
       className={railItem}
     >
       <Search aria-hidden />
-      <span className="hidden md:inline">検索</span>
+      <span className="hidden whitespace-nowrap md:inline">検索・AI</span>
     </button>
   );
 }

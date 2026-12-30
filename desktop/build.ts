@@ -48,6 +48,8 @@ for (const p of ["node_modules", "app/node_modules", "app/.next", "app/server.js
 }
 fs.cpSync(path.join(next, "static"), path.join(SERVER, "app", ".next", "static"), { recursive: true });
 fs.cpSync(path.join(ROOT, "examples"), path.join(SERVER, "examples"), { recursive: true });
+// 「AI に聞く」が使い方を答えるときに読む
+fs.cpSync(path.join(ROOT, "docs", "guide.md"), path.join(SERVER, "docs", "guide.md"));
 
 await esbuild.build({
   absWorkingDir: ROOT,
