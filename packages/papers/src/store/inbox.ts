@@ -8,6 +8,7 @@ import type { Affinity } from "../network/affinity.js";
 import { loadAffinity } from "./affinity.js";
 import { loadPapersFile } from "./merge.js";
 import { loadLibrary, shelfOf, type Collection } from "./collections.js";
+import { loadTranslations, type Translations } from "./translations.js";
 import { openAccessPdf, pdfOf } from "./pdf.js";
 import { classifyVenue } from "../validate/venue-tier.js";
 import { isBlocklisted } from "../validate/preprint.js";
@@ -32,6 +33,8 @@ export type PaperView = Paper & {
   pdfFound: boolean;
   /** オープンアクセスで読める版（oaUrl、arXiv の論文は arXiv の PDF） */
   openPdf: string | null;
+  /** 翻訳した要旨（言語 → 訳文）。日本語は abstractJa と同じ */
+  translations: Translations;
 };
 
 export type PapersState = {
@@ -42,10 +45,20 @@ export type PapersState = {
   pdfFolder: string | null;
 };
 
+/** 壊れていても一覧は開けるようにする（翻訳するときは、上書きしないよう loadTranslations が止める） */
+function readTranslations(): ReturnType<typeof loadTranslations> {
+  try {
+    return loadTranslations();
+  } catch {
+    return {};
+  }
+}
+
 export function buildPapersState(): PapersState {
   const guardrails = loadGuardrails();
   const lib = loadLibrary();
   const affinity = loadAffinity();
+  const translations = readTranslations();
   const papers = loadPapersFile(PAPERS_JSON).papers.map((raw): PaperView => {
     const p = normalizePaper(raw);
     const pdf = pdfOf(lib, p.id);
@@ -58,6 +71,7 @@ export function buildPapersState(): PapersState {
       pdf,
       pdfFound: pdf ? fs.existsSync(pdf) : false,
       openPdf: openAccessPdf(p),
+      translations: { ...translations[p.id], ...(p.abstractJa ? { ja: p.abstractJa } : {}) },
     };
   });
   return { papers, collections: lib.collections, pdfFolder: lib.pdfFolder ?? null };

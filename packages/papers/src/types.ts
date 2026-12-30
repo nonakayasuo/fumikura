@@ -20,7 +20,7 @@ export type Paper = {
   url: string;
   doi: string | null;
   abstract: string | null;
-  /** 要旨の日本語訳（bun run papers:translate で埋める）。未訳は null */
+  /** 要旨の日本語訳（画面の「翻訳」か bun run papers:translate で埋める。ほかの言語は store/translations.ts）。未訳は null */
   abstractJa: string | null;
   source: PaperSource;
   status: PaperStatus;

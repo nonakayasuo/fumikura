@@ -43,7 +43,7 @@ export const SERVICES: Service[] = [
   {
     id: "workers-ai",
     label: "Cloudflare Workers AI",
-    purpose: "要旨を日本語に翻訳するときに使います（初期設定のモデル @cf/… の場合）。なければ翻訳しません",
+    purpose: "要旨を翻訳するときに使います（初期設定のモデル @cf/… の場合）。なければ翻訳しません",
     optional: true,
     howto: "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
     fields: [

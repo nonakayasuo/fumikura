@@ -28,4 +28,11 @@ describe("savePapersKeepingEdits", () => {
     expect(saved[0]).toMatchObject({ status: "queued", memo: "読む", citedByCount: 5 });
     expect(saved[1].citedByCount).toBe(5);
   });
+
+  test("処理中に画面で付けた日本語訳は残し、処理が作った訳があればそちらを採る", () => {
+    const snapshot = [paper("a"), paper("b")];
+    savePapersFile(file, [paper("a", { abstractJa: "画面の訳" }), paper("b", { abstractJa: "画面の訳" })]);
+    savePapersKeepingEdits(file, [paper("a"), paper("b", { abstractJa: "処理の訳" })], snapshot);
+    expect(loadPapersFile(file).papers.map((p) => p.abstractJa)).toEqual(["画面の訳", "処理の訳"]);
+  });
 });

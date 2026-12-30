@@ -99,6 +99,7 @@ const sameUserFields = (a: Paper, b: Paper) => USER_FIELDS.every((f) => (a[f] ??
  * 長い処理（収集・enrich・和訳）の結果を保存する。処理のあいだに画面や別の処理で
  * papers.json が変わっていたら、保存の直前に読み直してその変更を引き継ぐ。
  * - 状態・メモ・読了日：処理の開始時（snapshot）から変わっていれば、新しいほうを採る
+ * - 日本語訳：処理の結果に無ければ、処理中に画面の「翻訳」で付いたものを引き継ぐ
  * - 処理中に足された論文は残し、処理中に外された論文は外す
  */
 export function savePapersKeepingEdits(filePath: string, papers: Paper[], snapshot: Paper[]): Paper[] {
@@ -107,11 +108,12 @@ export function savePapersKeepingEdits(filePath: string, papers: Paper[], snapsh
   const now = new Map(latest.map((p) => [paperKey(p), p]));
   const result: Paper[] = [];
   const seen = new Set<string>();
-  for (const p of papers) {
-    const key = paperKey(p);
+  for (const item of papers) {
+    const key = paperKey(item);
     seen.add(key);
     const b = before.get(key);
     const n = now.get(key);
+    const p = !item.abstractJa && n?.abstractJa ? { ...item, abstractJa: n.abstractJa } : item;
     if (b && !n) continue; // 処理中に外された
     if (b && n && !sameUserFields(b, n)) {
       result.push({ ...p, status: n.status, memo: n.memo, readAt: n.readAt });

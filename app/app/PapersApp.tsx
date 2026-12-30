@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ImportButton } from "./ImportButton";
 import { LibraryManager } from "./LibraryManager";
+import { AbstractSection, useTranslateLang } from "./AbstractSection";
+import { language } from "@fumikura/papers/translate/languages";
 import { ShelfEditor } from "./ShelfEditor";
 import { PdfEditor } from "./PdfEditor";
 import { SnowballButton } from "./SnowballButton";
@@ -100,6 +102,9 @@ export function PapersApp({
   const [draftKept, setDraftKept] = useState(false);
   const drafts = useMemo(() => draftStore(demo), [demo]);
   const [error, setError] = useState<string | null>(null);
+  const [lang, setLang] = useTranslateLang();
+  /** 翻訳している途中のもの（論文の ID と言語）。待つあいだに別の論文へ移ってもよい */
+  const [translating, setTranslating] = useState<string[]>([]);
   const [session, setSession] = useState(0);
   const [ackedAt, setAckedAt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -177,7 +182,7 @@ export function PapersApp({
         if (tier === "reviewed" && p.venueVerdict.tier === "preprint") return false;
         if (tier === "notable" && p.venueVerdict.tier !== "notable") return false;
         if (!q) return true;
-        return [p.title, p.authors, p.venue, p.memo, p.abstract, p.abstractJa, ...p.tags]
+        return [p.title, p.authors, p.venue, p.memo, p.abstract, ...Object.values(p.translations), ...p.tags]
           .filter(Boolean)
           .join(" ")
           .toLowerCase()
@@ -231,6 +236,29 @@ export function PapersApp({
       return;
     }
     setPapers((ps) => ps.map((p) => (p.id === id ? { ...p, ...r.value } : p)));
+  }
+
+  /** 要旨を、選んでいる言語に翻訳する */
+  async function translate(p: PaperView) {
+    const key = `${p.id}|${lang}`;
+    if (translating.includes(key)) return;
+    setTranslating((ks) => [...ks, key]);
+    try {
+      const res = await fetch("/translate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: p.id, lang }),
+      });
+      const r = (await res.json()) as { ok: true; text: string } | { ok: false; message: string };
+      if (!r.ok) throw new Error(r.message);
+      setPapers((ps) =>
+        ps.map((x) => (x.id === p.id ? { ...x, translations: { ...x.translations, [lang]: r.text }, ...(lang === "ja" ? { abstractJa: r.text } : {}) } : x)),
+      );
+    } catch (e) {
+      toast.error(`${language(lang).label}に翻訳できませんでした（${(e as Error).message}）`, { description: p.title });
+    } finally {
+      setTranslating((ks) => ks.filter((k) => k !== key));
+    }
   }
 
   /** 手元の PDF を関連付ける・外す */
@@ -607,6 +635,16 @@ export function PapersApp({
                     <FollowButton paperId={selected.id} category={selected.category} />
                     <SnowballButton paperId={selected.id} onAdded={reloadLibrary} />
                   </>
+                }
+                abstractSection={
+                  <AbstractSection
+                    abstract={(selected.abstract ?? "").trim()}
+                    translations={selected.translations}
+                    lang={lang}
+                    onLang={setLang}
+                    translating={translating.includes(`${selected.id}|${lang}`)}
+                    onTranslate={() => void translate(selected)}
+                  />
                 }
                 error={error}
                 onAction={(a) => void runAction(selected, a)}
