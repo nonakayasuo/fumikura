@@ -1,12 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { allowedAccess } from "./access";
 
-// この画面は手元（127.0.0.1）だけで使う。ほかの名前を名乗るアクセスは断る。
-// 悪いサイトが自分の名前を手元の住所に向けて（DNS リバインディング）、画面の操作（仕事の起動など）をさせないため
-const LOCAL = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i;
-
+// 開けるのは、このパソコンの中と、自分の Tailscale のネットワークの端末だけ（access.ts）
 export function middleware(req: NextRequest) {
-  const host = req.headers.get("host") ?? "";
-  if (!LOCAL.test(host)) return new NextResponse("この画面は、このパソコンの中（127.0.0.1）からだけ開けます", { status: 403 });
+  if (!allowedAccess(req.headers)) return new NextResponse("この画面は、このパソコンか、自分の Tailscale のネットワークにある端末からだけ開けます", { status: 403 });
   return NextResponse.next();
 }
 
