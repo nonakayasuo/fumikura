@@ -132,7 +132,7 @@ $FUMIKURA_DATA/
 
 ## 外部サービスと注意
 
-- **画面は自分のパソコンだけで使う前提**です。認証がないため、`127.0.0.1` だけで待ち受けます
+- **画面は自分のパソコンだけで使う前提**です。認証がないため、`127.0.0.1` だけで待ち受けます。スマホなど自分のほかの端末からは、[Tailscale を通して開けます](./docs/guide.md#9-スマホやほかのパソコンから開く)
 - **OpenAlex**：論文のメタデータは [CC0](https://openalex.org/about)。API キー（`OPENALEX_API_KEY`）がないときは共有の無料枠を使います
 - **arXiv**：Thank you to arXiv for use of its open access interoperability.（[arXiv API の案内](https://info.arxiv.org/help/api/index.html)）
 - **Cloudflare Workers AI**：初期設定のモデルで要旨を翻訳するとき、タイトルと要旨を送信します。API キーがなければ使いません
