@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { needsTranslation } from "./run.js";
-import { SYSTEM_PROMPT, DEFAULT_MODEL, classifyResponse, backoffMs } from "./client.js";
+import { SYSTEM_PROMPT, DEFAULT_MODEL, classifyResponse, backoffMs, translateAbstract } from "./client.js";
 import { dedupePapers } from "../store/merge.js";
 import { normalizePaper, type Paper } from "../types.js";
 
@@ -102,5 +102,17 @@ describe("backoffMs", () => {
   test("ばらつきは基準の 0.5〜1.5 倍に収まる", () => {
     expect(backoffMs(0, () => 0)).toBe(1000);
     expect(backoffMs(0, () => 1)).toBe(3000);
+  });
+});
+
+describe("translateAbstract", () => {
+  test("API キーが通らなければ、設定を見直すように伝える", async () => {
+    const server = Bun.serve({ port: 0, fetch: () => new Response("{}", { status: 401 }) });
+    try {
+      const endpoint = { provider: "workers-ai" as const, url: `http://127.0.0.1:${server.port}/`, headers: {}, extraBody: {} };
+      await expect(translateAbstract("x", { endpoint })).rejects.toThrow("「設定」で確認してください");
+    } finally {
+      await server.stop(true);
+    }
   });
 });

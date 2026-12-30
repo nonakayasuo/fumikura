@@ -94,8 +94,8 @@ $FUMIKURA_DATA/
 | 変数 | 用途 | ないとき |
 | --- | --- | --- |
 | `OPENALEX_API_KEY` | OpenAlex の専用枠 | 共有の無料枠を使う（使い切ると収集が止まる） |
-| `CLOUDFLARE_ACCOUNT_ID`・`CLOUDFLARE_API_TOKEN` | 要旨の和訳（初期設定のモデル `@cf/openai/gpt-oss-120b` は Cloudflare Workers AI で動く。トークンは「Workers AI」の権限で作る） | 和訳しない |
-| `OPENROUTER_API_KEY` | Jev（関連度判定の検証）。和訳のモデルを OpenRouter のもの（`anthropic/…` など）にしたとき | Jev を使わない |
+| `CLOUDFLARE_ACCOUNT_ID`・`CLOUDFLARE_API_TOKEN` | 要旨の翻訳（初期設定のモデル `@cf/openai/gpt-oss-120b` は Cloudflare Workers AI で動く。トークンは「Workers AI」の権限で作る） | 翻訳しない |
+| `OPENROUTER_API_KEY` | Jev（関連度判定の検証）。翻訳のモデルを OpenRouter のもの（`anthropic/…` など）にしたとき | Jev を使わない |
 
 ## コマンド
 
@@ -135,8 +135,8 @@ $FUMIKURA_DATA/
 - **画面は自分のパソコンだけで使う前提**です。認証がないため、`127.0.0.1` だけで待ち受けます
 - **OpenAlex**：論文のメタデータは [CC0](https://openalex.org/about)。API キー（`OPENALEX_API_KEY`）がないときは共有の無料枠を使います
 - **arXiv**：Thank you to arXiv for use of its open access interoperability.（[arXiv API の案内](https://info.arxiv.org/help/api/index.html)）
-- **Cloudflare Workers AI**：初期設定のモデルで和訳するとき、タイトルと要旨を送信します。API キーがなければ使いません
-- **OpenRouter**：和訳に OpenRouter のモデルを使うとき、タイトルと要旨を送信します。API キーがなければ使いません
+- **Cloudflare Workers AI**：初期設定のモデルで要旨を翻訳するとき、タイトルと要旨を送信します。API キーがなければ使いません
+- **OpenRouter**：翻訳に OpenRouter のモデルを使うとき、タイトルと要旨を送信します。API キーがなければ使いません
 - このリポジトリの MIT ライセンスは、コードだけに適用されます。集めた論文のデータは、それぞれの提供元の条件に従ってください
 
 ## ライセンス

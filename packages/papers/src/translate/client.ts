@@ -1,8 +1,9 @@
-// 要旨の日本語訳を作らせる。送り先はモデル名で決まる（@fumikura/shared/llm）:
+// 要旨の翻訳を作らせる。送り先はモデル名で決まる（@fumikura/shared/llm）:
 // `@cf/…` は Cloudflare Workers AI、それ以外（anthropic/… など）は OpenRouter。
 // jev/client.ts が判断専用モデルの Decisions API を叩くのに対し、こちらは通常の chat completions を使う。
 
 import { chatEndpoint, DEFAULT_CHAT_MODEL, type ChatEndpoint } from "@fumikura/shared/llm";
+import { DEFAULT_LANG, language, type LangCode } from "./languages.js";
 
 /**
  * 要旨の翻訳は定型作業なので、速くて安いモデルを既定にする。config.yaml の translate.model で変更できる。
@@ -24,6 +25,23 @@ export const SYSTEM_PROMPT = [
   "- Numbers, statistics, model names and citations stay exactly as written.",
   "- Use plain descriptive Japanese (だ・である調).",
 ].join("\n");
+
+/** 日本語以外への翻訳の指示。原文も英語とは限らない（どの言語から訳すかは決めつけない） */
+export function systemPrompt(lang: LangCode): string {
+  if (lang === "ja") return SYSTEM_PROMPT;
+  const name = language(lang).english;
+  return [
+    `You translate academic paper abstracts into ${name} for a researcher's reading queue.`,
+    "The user message gives the paper's title as context, then the abstract.",
+    "Rules:",
+    "- Translate the ABSTRACT ONLY. Never output the title, and never add labels such as \"Abstract:\" or \"Title:\".",
+    "- Output only the translation. No preamble, no notes, no quotation marks around the whole text.",
+    `- Write the whole translation in ${name}. Use established ${name} technical terms; leave a term in the source language when no settled equivalent exists.`,
+    "- Keep the paragraph structure of the source. Do not summarize, shorten, or add interpretation.",
+    "- Numbers, statistics, model names and citations stay exactly as written.",
+    "- Use the plain register of academic writing.",
+  ].join("\n");
+}
 
 export type ChatResponse = {
   choices?: Array<{ message?: { content?: string } }>;
@@ -79,12 +97,13 @@ export function backoffMs(attempt: number, rand = Math.random): number {
   return Math.round(base * (0.5 + rand()));
 }
 
-/** 1 件の要旨を訳す。429 と 5xx だけは間を空けて 3 回まで繰り返す */
+/** 1 件の要旨を訳す。通信断・429・5xx は、間を空けて retries 回まで繰り返す */
 export async function translateAbstract(
   abstract: string,
-  opts: { model?: string; title?: string; endpoint?: ChatEndpoint },
+  opts: { model?: string; title?: string; endpoint?: ChatEndpoint; lang?: LangCode; retries?: number; timeoutMs?: number },
 ): Promise<TranslateResult> {
   const model = opts.model ?? DEFAULT_MODEL;
+  const retries = opts.retries ?? MAX_ATTEMPTS;
   const endpoint = opts.endpoint ?? chatEndpoint(model);
   const user = opts.title
     ? `Context - the paper's title (do not translate or echo this line):\n${opts.title}\n\nTranslate this abstract:\n${abstract}`
@@ -96,7 +115,7 @@ export async function translateAbstract(
     // 残高が少ないアカウントでは 402 で弾かれる。2500 字の要旨でも 4000 で足りる。
     max_tokens: MAX_TOKENS,
     messages: [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: systemPrompt(opts.lang ?? DEFAULT_LANG) },
       { role: "user", content: user },
     ],
   });
@@ -109,11 +128,11 @@ export async function translateAbstract(
         method: "POST",
         headers: endpoint.headers,
         body,
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? REQUEST_TIMEOUT_MS),
       });
     } catch (e) {
       // 通信断とタイムアウト。掴んだまま待ち続けるより、間を空けて投げ直す
-      if (attempt < MAX_ATTEMPTS) {
+      if (attempt < retries) {
         await sleep(backoffMs(attempt));
         continue;
       }
@@ -122,12 +141,16 @@ export async function translateAbstract(
     const ms = performance.now() - t0;
     const text = await res.text();
     const kind = classifyResponse(res.status, text);
-    if (kind === "retry" && attempt < MAX_ATTEMPTS) {
+    if (kind === "retry" && attempt < retries) {
       await sleep(backoffMs(attempt));
       continue;
     }
     if (kind === "out_of_credits") {
       throw new OutOfCreditsError("OpenRouter の残高が足りません。https://openrouter.ai/settings/credits で追加してください");
+    }
+    if (res.status === 401 || res.status === 403) {
+      const name = endpoint.provider === "workers-ai" ? "Cloudflare Workers AI" : "OpenRouter";
+      throw new Error(`${name} の API キーが間違っているか、期限が切れています（${res.status}）。「設定」で確認してください`);
     }
     if (!res.ok) throw new Error(`translate ${res.status}: ${text.slice(0, 300)}`);
     const data = JSON.parse(text) as ChatResponse;

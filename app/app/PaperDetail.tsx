@@ -9,6 +9,7 @@ import { PaperCardButton } from "./PaperCardButton";
 import { useCategoryLabel } from "./CategoryLabels";
 import { BADGE, FLAG_INFO, STATUS_LABEL, TIER_CLS, countryNames } from "./paper-view";
 import { Button } from "./ui/button";
+import { Hint } from "./ui/hint";
 
 export type PaperAction = {
   /** キーボードショートカット。無いものはボタンだけ */
@@ -60,6 +61,7 @@ export function PaperDetail({
   error,
   shelf,
   tools,
+  abstractSection,
 }: {
   p: PaperView;
   draft: string;
@@ -70,13 +72,14 @@ export function PaperDetail({
   shelf?: ReactNode;
   /** 右上に「画像にする」と並べるボタン（引用をたどる など） */
   tools?: ReactNode;
+  /** 要旨と翻訳（AbstractSection）。要旨のある論文だけに出す */
+  abstractSection?: ReactNode;
   onAction: (a: PaperAction) => void;
   error: string | null;
 }) {
   const catLabel = useCategoryLabel();
   const status = STATUS_LABEL[p.status];
   const abstract = (p.abstract || "").trim();
-  const abstractJa = (p.abstractJa || "").trim();
   const placeholder = p.status !== "new" ? "メモを追記" : "メモ";
 
   return (
@@ -121,13 +124,13 @@ export function PaperDetail({
         ) : null}
       </div>
       <div className="mt-2.5 flex flex-wrap gap-1.5">
-        <span
-          title={p.venueVerdict.help}
-          className={`inline-flex cursor-help items-baseline gap-[7px] rounded-card-sm border px-[11px] py-[3px] text-[0.72rem] font-bold ${TIER_CLS[p.venueVerdict.tier]}`}
+        <Hint
+          text={p.venueVerdict.help}
+          className={`inline-flex items-baseline gap-[7px] rounded-card-sm border px-[11px] py-[3px] text-[0.72rem] font-bold ${TIER_CLS[p.venueVerdict.tier]}`}
         >
           {p.venueVerdict.label}
           <span className="text-[0.68rem] font-normal opacity-85">{p.venueVerdict.reason}</span>
-        </span>
+        </Hint>
         <Flags flags={p.qualityFlags} />
       </div>
       {p.affinity && (
@@ -148,18 +151,7 @@ export function PaperDetail({
           </ul>
         </section>
       )}
-      {abstract && (
-        <section className="mt-4 max-w-[74ch] border-t border-border pt-4">
-          <h3 className="text-[0.8rem] font-bold text-ink3">要旨{abstractJa ? "（日本語訳）" : ""}</h3>
-          <p className="mt-1.5 text-[0.92rem] leading-[1.9] whitespace-pre-line text-ink">{abstractJa || abstract}</p>
-          {abstractJa && (
-            <details className="mt-3">
-              <summary className="cursor-pointer text-[0.8rem] font-semibold text-ink2 hover:text-accent">原文を読む</summary>
-              <p className="mt-1.5 text-[0.86rem] leading-[1.75] text-ink2">{abstract}</p>
-            </details>
-          )}
-        </section>
-      )}
+      {abstract && abstractSection}
 
       {p.memo && (
         <section className="mt-5 max-w-[74ch]">
@@ -247,15 +239,15 @@ function Flags({ flags }: { flags: string[] }) {
             );
           }
           return (
-            <span
+            <Hint
               key={f}
-              title={info.why}
-              className={`${BADGE} cursor-help border-b border-dotted ${
+              text={info.why}
+              className={`${BADGE} border-b border-dotted ${
                 info.warn ? "bg-status-rejected-bg text-status-rejected-ink" : "bg-accent-soft text-accent"
               }`}
             >
               {info.label}
-            </span>
+            </Hint>
           );
         })}
     </>
