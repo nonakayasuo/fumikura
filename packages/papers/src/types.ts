@@ -152,6 +152,11 @@ export type CollectorConfig = {
     /** モデル名。`@cf/…` は Workers AI、それ以外は OpenRouter（省略時は @cf/openai/gpt-oss-120b） */
     model?: string;
   };
+  /** 本文の要点と質問（read/reader.ts） */
+  read?: {
+    /** モデル名の書き方は translate.model と同じ。省略時は readModel() が決める */
+    model?: string;
+  };
   recommendation?: {
     top_percent: number;
     min_cited_by: number;

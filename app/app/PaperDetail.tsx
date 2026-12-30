@@ -62,6 +62,7 @@ export function PaperDetail({
   shelf,
   tools,
   abstractSection,
+  reader,
 }: {
   p: PaperView;
   draft: string;
@@ -74,6 +75,8 @@ export function PaperDetail({
   tools?: ReactNode;
   /** 要旨と翻訳（AbstractSection）。要旨のある論文だけに出す */
   abstractSection?: ReactNode;
+  /** 本文を読んだ要点と質問（ReaderSection） */
+  reader?: ReactNode;
   onAction: (a: PaperAction) => void;
   error: string | null;
 }) {
@@ -152,6 +155,7 @@ export function PaperDetail({
         </section>
       )}
       {abstract && abstractSection}
+      {reader}
 
       {p.memo && (
         <section className="mt-5 max-w-[74ch]">

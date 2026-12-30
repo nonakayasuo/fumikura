@@ -94,7 +94,7 @@ $FUMIKURA_DATA/
 | 変数 | 用途 | ないとき |
 | --- | --- | --- |
 | `OPENALEX_API_KEY` | OpenAlex の専用枠 | 共有の無料枠を使う（使い切ると収集が止まる） |
-| `CLOUDFLARE_ACCOUNT_ID`・`CLOUDFLARE_API_TOKEN` | 要旨の翻訳（初期設定のモデル `@cf/openai/gpt-oss-120b` は Cloudflare Workers AI で動く。トークンは「Workers AI」の権限で作る） | 翻訳しない |
+| `CLOUDFLARE_ACCOUNT_ID`・`CLOUDFLARE_API_TOKEN` | 要旨の翻訳と、本文を読むこと（初期設定のモデル `@cf/openai/gpt-oss-120b` は Cloudflare Workers AI で動く。トークンは「Workers AI」の権限で作る） | 翻訳しない |
 | `OPENROUTER_API_KEY` | Jev（関連度判定の検証）。翻訳のモデルを OpenRouter のもの（`anthropic/…` など）にしたとき | Jev を使わない |
 
 ## コマンド
@@ -136,6 +136,7 @@ $FUMIKURA_DATA/
 - **OpenAlex**：論文のメタデータは [CC0](https://openalex.org/about)。API キー（`OPENALEX_API_KEY`）がないときは共有の無料枠を使います
 - **arXiv**：Thank you to arXiv for use of its open access interoperability.（[arXiv API の案内](https://info.arxiv.org/help/api/index.html)）
 - **Cloudflare Workers AI**：初期設定のモデルで要旨を翻訳するとき、タイトルと要旨を送信します。API キーがなければ使いません
+- **論文の本文**：「要点を読む」と質問では、PDF から取り出した本文と質問を、翻訳と同じサービス（Cloudflare Workers AI か OpenRouter）に送信します。初めて送る前に確認します
 - **OpenRouter**：翻訳に OpenRouter のモデルを使うとき、タイトルと要旨を送信します。API キーがなければ使いません
 - このリポジトリの MIT ライセンスは、コードだけに適用されます。集めた論文のデータは、それぞれの提供元の条件に従ってください
 

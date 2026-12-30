@@ -43,7 +43,7 @@ export const SERVICES: Service[] = [
   {
     id: "workers-ai",
     label: "Cloudflare Workers AI",
-    purpose: "要旨を翻訳するときに使います（初期設定のモデル @cf/… の場合）。なければ翻訳しません",
+    purpose: "要旨の翻訳と、本文の要点を読むときに使います（初期設定のモデル @cf/… の場合）。なければ翻訳しません",
     optional: true,
     howto: "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
     fields: [
@@ -54,7 +54,7 @@ export const SERVICES: Service[] = [
   {
     id: "openrouter",
     label: "OpenRouter",
-    purpose: "関連度の判定を Jev で確かめるときと、OpenRouter のモデル（anthropic/… など）で翻訳するときに使います",
+    purpose: "関連度の判定を Jev で確かめるときと、OpenRouter のモデル（anthropic/… など）で翻訳したり本文を読んだりするときに使います",
     optional: true,
     howto: "https://openrouter.ai/keys",
     fields: [{ name: "OPENROUTER_API_KEY", label: "API キー", secret: true, placeholder: "sk-or-…" }],
