@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "../ui/page-header";
 import { settingsView } from "./view";
 import { SettingsApp, type SettingsTab } from "./SettingsApp";
@@ -14,6 +15,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         title="設定"
         lead="API キー・研究テーマ・データの保存先を設定します。内容は .env と config/ のファイルに保存されるので、ファイルを直接編集してもかまいません。"
       />
+      <p className="mt-3 text-[0.84rem]">
+        <Link href="/welcome">はじめかたに沿って、順に設定する</Link>
+      </p>
       <SettingsApp initial={settingsView()} initialTab={initialTab} />
     </main>
   );
