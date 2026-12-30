@@ -13,7 +13,7 @@ export type Answer = {
   found: boolean;
   text: string;
   quotes: Quote[];
-  /** 答えにあるのに、引用した文に見当たらない数 */
+  /** 答えにあるのに、本文のどこにも見当たらない数 */
   unsureNumbers: string[];
 };
 

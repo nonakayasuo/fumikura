@@ -110,7 +110,7 @@ function AnswerView({ a, paperId, source }: { a: Answer; paperId: string; source
         <Warn>根拠を確認できません。本文と一致する引用がありませんでした</Warn>
       ) : (
         <>
-          {a.unsureNumbers.length > 0 && <Warn>原文で確認してください：{a.unsureNumbers.join("、")}（下の引用に見当たらない数です）</Warn>}
+          {a.unsureNumbers.length > 0 && <Warn>原文で確認してください：{a.unsureNumbers.join("、")}（本文に見当たらない数です）</Warn>}
           <details className="mt-1.5">
             <summary className="cursor-pointer text-[0.8rem] font-semibold text-ink2 hover:text-accent">根拠（{a.quotes.length}）</summary>
             <ul className="mt-1 space-y-1.5">

@@ -1,6 +1,6 @@
 // AI の答えを、本文と突き合わせて確かめる（通信もファイルも使わない計算だけ）。
 // - 引用：本文にそのままある文だけを残す。言い換え・継ぎはぎは根拠にしない
-// - 数：答えにある数が、引用した文にもあるか。84B（840 億）を「84 億」と訳すような間違いを拾う
+// - 数：答えにある数が、本文のどこかにあるか。84B（840 億）を「84 億」と訳すような間違いを拾う
 
 import type { Quote } from "../store/readings.js";
 
@@ -29,22 +29,23 @@ const EN_UNIT: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, million
 const JA_UNIT: Record<string, number> = { 千: 1e3, 万: 1e4, 億: 1e8, 兆: 1e12 };
 const num = (s: string) => Number(s.replace(/,/g, ""));
 
-/** 引用した文にある数（単位を掛けた値と、書かれたままの値） */
+/** 本文にある数（書かれたままの値と、単位を掛けた値） */
 function numbersIn(text: string): number[] {
   const out: number[] = [];
-  for (const m of text.normalize("NFKC").matchAll(/(\d[\d,]*(?:\.\d+)?|\.\d+)\s*(thousand|million|billion|trillion|bn|[kmbt])?(?![\p{L}])/giu)) {
+  for (const m of text.normalize("NFKC").matchAll(/(\d[\d,]*(?:\.\d+)?|\.\d+)(?:\s*(thousand|million|billion|trillion|bn|[kmbt])(?!\p{L}))?/giu)) {
     const n = num(m[1]);
-    const unit = m[2] ? EN_UNIT[m[2].toLowerCase()] : undefined;
-    out.push(unit ? n * unit : n);
+    out.push(n);
+    if (m[2]) out.push(n * EN_UNIT[m[2].toLowerCase()]);
   }
-  // 単位ではない文字が続く数（5th・10x など）
-  for (const m of text.normalize("NFKC").matchAll(/\d[\d,]*(?:\.\d+)?(?=\p{L})/gu)) if (!/^\s*(thousand|million|billion|trillion|bn|[kmbt])(?!\p{L})/iu.test(text.slice((m.index ?? 0) + m[0].length))) out.push(num(m[0]));
   return out;
 }
 
-/** 答えにあるのに、引用した文に見当たらない数。「3 つ」のような 10 以下の数え方は見ない */
-export function unsureNumbers(answer: string, quotes: Quote[]): string[] {
-  const have = numbersIn(quotes.map((q) => q.text).join("\n"));
+/**
+ * 答えにあるのに、本文のどこにも見当たらない数。「3 つ」のような 10 以下の数え方は見ない。
+ * 引用した文だけと比べると、正しい数にも印が付きすぎて（1 つの答えに 10 個など）、本当の間違いが埋もれる
+ */
+export function unsureNumbers(answer: string, pages: string[]): string[] {
+  const have = numbersIn(pages.join("\n"));
   const text = answer.normalize("NFKC").replace(/(?:p\.|ページ|pp\.)\s*\d+(?:\s*[-–]\s*\d+)?/gi, " ");
   const out: string[] = [];
   // GPT-2・T5・L1.3 のような名前の一部は数として見ない

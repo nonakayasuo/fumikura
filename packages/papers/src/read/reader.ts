@@ -64,7 +64,7 @@ export function parseAnswer(raw: string, pages: string[]): Answer {
   if (j.found !== true || !text) return { found: false, text: NOT_FOUND, quotes: [], unsureNumbers: [] };
   const given = (Array.isArray(j.quotes) ? j.quotes : []).filter((q): q is Quote => typeof q?.text === "string");
   const quotes = verifyQuotes(given, pages);
-  return { found: true, text, quotes, unsureNumbers: unsureNumbers(text, quotes) };
+  return { found: true, text, quotes, unsureNumbers: unsureNumbers(text, pages) };
 }
 
 /** 1 つ聞く。形が崩れたときと、引用を 1 つも確かめられなかったときは、一度だけ聞き直す */
@@ -85,9 +85,28 @@ async function ask(t: PaperText, title: string, question: string, complete: Comp
   throw new Error(`AI の答えを読み取れませんでした（${(error as Error).message}）`);
 }
 
+/**
+ * 本文を読むモデル。2026-12-30 に論文 2 本 × 5 項目で比べ、引用の一致（29/30）と速さ（最長 5 秒）が
+ * いちばん良かったものを初期設定にした（docs/papers.md）
+ */
+export const DEFAULT_READ_MODEL = "@cf/deepseek-ai/deepseek-v4.1-flash-1214";
+
+/** papers.yaml の read.model。無ければ初期設定。翻訳に OpenRouter を選んでいる人には、同じモデルを使う（API キーが 1 つで済むように） */
+export function readModel(config: { read?: { model?: string }; translate?: { model?: string } }): string {
+  if (config.read?.model) return config.read.model;
+  const translate = config.translate?.model ?? DEFAULT_MODEL;
+  return providerOf(translate) === "workers-ai" ? DEFAULT_READ_MODEL : translate;
+}
+
+/** モデルごとの「考える」深さ。Workers AI のモデルは、切らないと答えるまでに 1 分を超えることがある */
+export function thinkingOptions(model: string): Record<string, unknown> {
+  if (/gpt-oss|glm/.test(model)) return { reasoning_effort: "medium" };
+  return providerOf(model) === "workers-ai" ? { chat_template_kwargs: { enable_thinking: false, thinking: false } } : {};
+}
+
 function currentModel(): string {
   loadRootEnv();
-  return loadConfig().translate?.model ?? DEFAULT_MODEL;
+  return readModel(loadConfig());
 }
 
 export const PROVIDER_NAME: Record<ChatProvider, string> = { "workers-ai": "Cloudflare Workers AI", openrouter: "OpenRouter" };
@@ -115,7 +134,7 @@ function prepare(id: string, complete?: Complete): { paper: Paper; model: string
     complete:
       complete ??
       (async (prompt) => {
-        const extra = { response_format: { type: "json_schema", json_schema: { name: "answer", schema: SCHEMA } }, ...(/gpt-oss|glm/.test(model) ? { reasoning_effort: "medium" } : {}) };
+        const extra = { response_format: { type: "json_schema", json_schema: { name: "answer", schema: SCHEMA } }, ...thinkingOptions(model) };
         return (await chat([{ role: "user", content: prompt }], { model, maxTokens: 5000, retries: 1, timeoutMs: 90_000, extra })).text;
       }),
   };

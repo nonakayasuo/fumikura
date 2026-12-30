@@ -7,7 +7,7 @@ import { buildPapersState } from "../store/inbox.js";
 import { loadReadings } from "../store/readings.js";
 import { normalizePaper } from "../types.js";
 import { dropReferences, unsureNumbers, verifyQuotes } from "./check.js";
-import { askPaper, bodyOf, giveConsent, MAX_CHARS, needsConsent, readPaper, type Complete } from "./reader.js";
+import { DEFAULT_READ_MODEL, readModel, thinkingOptions, askPaper, bodyOf, giveConsent, MAX_CHARS, needsConsent, readPaper, type Complete } from "./reader.js";
 import { hasTitle, paperText, type PaperText } from "./text.js";
 
 const PAGES = [
@@ -31,15 +31,15 @@ describe("verifyQuotes：本文にそのままある引用だけを残す", () =
   });
 });
 
-describe("unsureNumbers：引用に見当たらない数を拾う", () => {
-  const big = [q("about 890K univariate time series with approximately 84B observations")];
+describe("unsureNumbers：本文に見当たらない数を拾う", () => {
+  const big = ["about 890K univariate time series with approximately 84B observations"];
   test("84B を 84 億と訳した間違いを拾い、840 億・89 万は通す", () => {
     expect(unsureNumbers("約89万本、84億の観測です。", big)).toEqual(["84億"]);
     expect(unsureNumbers("約89万本、840億の観測です。", big)).toEqual([]);
     expect(unsureNumbers("890K 本、84B の観測です。", big)).toEqual([]);
   });
   test("小数・桁区切り・百分率", () => {
-    const e = [q("drops from 0.14 to 0.01 (45%) over 1,234 runs in 2019")];
+    const e = ["drops from 0.14 to 0.01 (45%) over 1,234 runs in 2019"];
     expect(unsureNumbers("2019年に1234回で、0.14から0.01に、45%下がりました。", e)).toEqual([]);
     expect(unsureNumbers("0.15から0.01に下がりました。", e)).toEqual(["0.15"]);
   });
@@ -57,6 +57,20 @@ describe("dropReferences", () => {
   test("表の見出しなど、参考文献でない References では切らない", () => {
     const t = `${main}\nReferences column shows the source. ${main}`;
     expect(dropReferences(t)).toBe(t);
+  });
+});
+
+describe("本文を読むモデル", () => {
+  test("read.model → 初期設定。翻訳が OpenRouter なら同じモデルにして、API キーを増やさない", () => {
+    expect(readModel({})).toBe(DEFAULT_READ_MODEL);
+    expect(readModel({ translate: { model: "@cf/openai/gpt-oss-120b" } })).toBe(DEFAULT_READ_MODEL);
+    expect(readModel({ translate: { model: "anthropic/claude-haiku-4.5" } })).toBe("anthropic/claude-haiku-4.5");
+    expect(readModel({ read: { model: "x/y" }, translate: { model: "a/b" } })).toBe("x/y");
+  });
+  test("Workers AI のモデルは考える機能を切り、OpenRouter には余計な指定を送らない", () => {
+    expect(thinkingOptions(DEFAULT_READ_MODEL)).toHaveProperty("chat_template_kwargs");
+    expect(thinkingOptions("@cf/openai/gpt-oss-120b")).toEqual({ reasoning_effort: "medium" });
+    expect(thinkingOptions("anthropic/claude-haiku-4.5")).toEqual({});
   });
 });
 
