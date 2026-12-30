@@ -2,6 +2,7 @@
 
 import { Command } from "cmdk";
 import {
+  ArrowLeft,
   Folder,
   FileText,
   Inbox,
@@ -11,6 +12,7 @@ import {
   Network,
   Search,
   Settings,
+  Sparkles,
   Sprout,
   Sun,
   Timer,
@@ -18,13 +20,18 @@ import {
 } from "lucide-react";
 import { Dialog, VisuallyHidden } from "radix-ui";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useCategoryLabel, useCategoryOrder } from "../CategoryLabels";
 import { BADGE, STATUS_LABEL } from "../paper-view";
 import { setThemeMode, THEME_LABEL, type ThemeMode } from "../ui/theme-toggle";
 import { getCommandIndexAction, type CommandIndex } from "./actions";
+import { AskView, type Asked } from "./AskView";
 
 const OPEN_EVENT = "rd-open-command";
+
+/** 何も打っていないときに出す質問の例 */
+const EXAMPLES = ["次に読むなら、どの論文がよいですか？", "採用した論文には、どんなテーマがありますか？", "スマホから開くには、どうすればよいですか？"];
+const AI_VALUE = "ask-ai";
 
 /** 上のタブの「探す」ボタンから開く */
 export function openCommandPalette() {
@@ -56,7 +63,9 @@ const THEMES: { mode: ThemeMode; icon: LucideIcon }[] = [
  * 絞り込み。打った語（空白で区切る）がすべて、見えている文字か別名（keywords）に含まれるものだけを残し、
  * 頭から一致するものを上に出す。cmdk 既定のあいまい一致は、長い英語の題や内部の ID に1文字でも当たって散らかるので使わない
  */
-function filterItems(_value: string, search: string, keywords?: string[]): number {
+function filterItems(value: string, search: string, keywords?: string[]): number {
+  // 「AI に聞く」は、いつも最後に残す（ほかに当たるものがなければ、これが選ばれる）
+  if (value === AI_VALUE) return 0.01;
   const hay = (keywords ?? []).join(" ").toLowerCase();
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.every((t) => hay.includes(t))) return 0;
@@ -72,6 +81,10 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [index, setIndex] = useState<CommandIndex | null>(null);
+  /** 直前の「AI に聞く」。窓を閉じても残し、論文を開いたあとで答えに戻れるようにする */
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const askNo = useRef(0);
   const router = useRouter();
   const pathname = usePathname();
   const catOrder = useCategoryOrder();
@@ -97,6 +110,7 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open) return;
     setSearch("");
+    setShowAnswer(false);
     let alive = true;
     getCommandIndexAction()
       .then((r) => {
@@ -121,6 +135,28 @@ export function CommandPalette() {
   }
 
   const q = search.trim();
+  const blocked = index?.ai.blocked ?? null;
+
+  async function ask(question: string) {
+    const no = ++askNo.current;
+    const done = (a: Partial<Asked>) => {
+      if (no === askNo.current) setAsked({ question, busy: false, ...a });
+    };
+    setAsked({ question, busy: true });
+    setSearch("");
+    setShowAnswer(true);
+    try {
+      const res = await fetch("/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
+      const r = (await res.json()) as { ok: boolean; message?: string; answer?: Asked["answer"] };
+      done(r.ok ? { answer: r.answer } : { error: r.message ?? "AI に聞けませんでした" });
+    } catch {
+      done({ error: "Fumikura と通信できませんでした。もう一度試してください" });
+    }
+  }
+
+  const paperHref = (p: CommandIndex["papers"][number]) => `/?${p.tab === "new" ? "" : `tab=${p.tab}&`}id=${encodeURIComponent(p.id)}`;
+  /** 答えを見ているあいだに次を打ち始めたら、検索に戻す */
+  const answering = showAnswer && asked !== null && !q;
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -136,6 +172,7 @@ export function CommandPalette() {
           <Command
             label="移動と操作"
             loop
+            shouldFilter={!answering}
             filter={filterItems}
             className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[0.72rem] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-[0.06em] [&_[cmdk-group-heading]]:text-ink3"
           >
@@ -144,14 +181,40 @@ export function CommandPalette() {
               <Command.Input
                 value={search}
                 onValueChange={setSearch}
-                placeholder="論文のタイトル・画面・操作を検索"
+                maxLength={500}
+                placeholder={answering ? "続けて検索、または AI に質問" : "検索、または AI に質問"}
                 className="h-13 w-full bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-ink3"
               />
               <kbd className="shrink-0 rounded border border-border px-1.5 font-sans text-[0.7rem] text-ink3">Esc</kbd>
             </div>
+            {answering ? (
+              <Command.List className="max-h-[min(520px,64vh)] overflow-y-auto overscroll-contain p-1.5">
+                <AskView
+                  asked={asked}
+                  papers={index?.papers ?? []}
+                  renderPaper={(p, why) => (
+                    <Item key={p.id} value={`answer ${p.id}`} keywords={[]} icon={FileText} onSelect={() => go(paperHref(p))} hint={<StatusBadge status={p.status} />} note={why}>
+                      {p.title}
+                    </Item>
+                  )}
+                  renderScreen={(href) => {
+                    const page = PAGES.find((x) => x.href === href);
+                    return page ? (
+                      <Item key={href} value={`answer ${href}`} keywords={[]} icon={page.icon} onSelect={() => go(href)}>
+                        {page.label}
+                      </Item>
+                    ) : null;
+                  }}
+                />
+                {/* 考えているあいだは出さない（先に選ばれてしまい、答えの最初の論文が選ばれなくなる） */}
+                {!asked.busy && (
+                  <Item value="answer back" keywords={[]} icon={ArrowLeft} onSelect={() => setShowAnswer(false)}>
+                    検索に戻る
+                  </Item>
+                )}
+              </Command.List>
+            ) : (
             <Command.List className="max-h-[min(440px,60vh)] overflow-y-auto overscroll-contain p-1.5">
-              <Command.Empty className="px-3 py-8 text-center text-[0.86rem] text-ink3">見つかりませんでした</Command.Empty>
-
               <Command.Group heading="画面">
                 {PAGES.map((p) => (
                   <Item key={p.href} value={`page ${p.label}`} keywords={[p.label, ...p.keywords]} icon={p.icon} onSelect={() => go(p.href)}>
@@ -159,6 +222,28 @@ export function CommandPalette() {
                   </Item>
                 ))}
               </Command.Group>
+
+              {/* 開いてすぐの Enter で送ってしまわないよう、先頭には置かない */}
+              {!q && (
+                <Command.Group heading="AI に聞く">
+                  {asked && (
+                    <Item value="ask-last" keywords={[]} icon={Sparkles} onSelect={() => setShowAnswer(true)}>
+                      {asked.busy ? "考えています" : "前の答え"}：{asked.question}
+                    </Item>
+                  )}
+                  {blocked ? (
+                    <Item value="ask-blocked" keywords={[]} icon={Sparkles} onSelect={() => go(blocked === "key" ? "/settings" : "/welcome")}>
+                      {blocked === "key" ? "使うには、「設定」で API キーを入力してください" : "サンプルの表示中は使えません"}
+                    </Item>
+                  ) : (
+                    EXAMPLES.map((x) => (
+                      <Item key={x} value={`example ${x}`} keywords={[]} icon={Sparkles} onSelect={() => void ask(x)}>
+                        {x}
+                      </Item>
+                    ))
+                  )}
+                </Command.Group>
+              )}
 
               <Command.Group heading="論文のタブ">
                 {PAPER_TABS.map((t) => (
@@ -196,7 +281,7 @@ export function CommandPalette() {
                       value={`paper ${p.id}`}
                       keywords={[p.title, String(p.year ?? "")]}
                       icon={FileText}
-                      onSelect={() => go(`/?${p.tab === "new" ? "" : `tab=${p.tab}&`}id=${encodeURIComponent(p.id)}`)}
+                      onSelect={() => go(paperHref(p))}
                       hint={<StatusBadge status={p.status} />}
                     >
                       {p.title}
@@ -215,11 +300,24 @@ export function CommandPalette() {
                 </Command.Group>
               )}
 
+              {q && (
+                <Command.Group heading="AI に聞く">
+                  <Item value={AI_VALUE} keywords={[]} icon={Sparkles} onSelect={() => (blocked ? go(blocked === "key" ? "/settings" : "/welcome") : void ask(q))}>
+                    {blocked === "key" ? "AI に聞くには、「設定」で API キーを入力してください" : blocked === "demo" ? "サンプルの表示中は、AI に聞けません" : `「${q}」を AI に聞く`}
+                  </Item>
+                </Command.Group>
+              )}
             </Command.List>
+            )}
             <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border px-4 py-2 text-[0.74rem] text-ink3">
               <span>↑ ↓ で選択</span>
               <span>Enter で開く</span>
               <span>Esc で閉じる</span>
+              {index && !blocked && (
+                <span className="basis-full leading-[1.6]">
+                  AI に聞くと、質問と、集めた論文のタイトル・著者・掲載誌・状態・被引用数・要旨を {index.ai.provider} に送ります。メモとタグは送りません。
+                </span>
+              )}
             </div>
           </Command>
         </Dialog.Content>
@@ -234,6 +332,7 @@ function Item({
   icon: Icon,
   onSelect,
   hint,
+  note,
   children,
 }: {
   value: string;
@@ -241,6 +340,8 @@ function Item({
   icon: LucideIcon;
   onSelect: () => void;
   hint?: ReactNode;
+  /** 2 行目に出す説明 */
+  note?: string;
   children: ReactNode;
 }) {
   return (
@@ -251,7 +352,10 @@ function Item({
       className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-card-sm px-2.5 py-2 text-[0.88rem] text-ink select-none data-[selected=true]:bg-accent-soft data-[selected=true]:text-accent"
     >
       <Icon className="size-4 shrink-0 text-ink3" aria-hidden />
-      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{children}</span>
+        {note && <span className="mt-0.5 block text-[0.8rem] leading-[1.6] text-ink2">{note}</span>}
+      </span>
       {hint}
     </Command.Item>
   );

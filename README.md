@@ -136,6 +136,7 @@ $FUMIKURA_DATA/
 - **OpenAlex**：論文のメタデータは [CC0](https://openalex.org/about)。API キー（`OPENALEX_API_KEY`）がないときは共有の無料枠を使います
 - **arXiv**：Thank you to arXiv for use of its open access interoperability.（[arXiv API の案内](https://info.arxiv.org/help/api/index.html)）
 - **Cloudflare Workers AI**：初期設定のモデルで要旨を翻訳するとき、タイトルと要旨を送信します。API キーがなければ使いません
+- **AI に聞く**：検索の窓で AI に質問すると、質問と、集めた論文のタイトル・著者・掲載誌・状態・被引用数・要旨を、翻訳と同じサービスに送信します。メモ・タグ・コレクションは送信しません
 - **論文の本文**：「要点を読む」と質問では、PDF から取り出した本文と質問を、翻訳と同じサービス（Cloudflare Workers AI か OpenRouter）に送信します。初めて送る前に確認します
 - **OpenRouter**：翻訳に OpenRouter のモデルを使うとき、タイトルと要旨を送信します。API キーがなければ使いません
 - このリポジトリの MIT ライセンスは、コードだけに適用されます。集めた論文のデータは、それぞれの提供元の条件に従ってください
