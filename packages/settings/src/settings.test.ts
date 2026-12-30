@@ -202,3 +202,13 @@ describe("研究テーマ", () => {
     expect(fs.readFileSync(path.join(EXAMPLES_CONFIG_DIR, "papers.yaml"), "utf8")).toContain('topic: ""');
   });
 });
+
+test("Cloudflare の欄の取り違えは、問い合わせる前に止める", async () => {
+  const id = "0123456789abcdef0123456789abcdef";
+  let called = 0;
+  const f = async () => (called++, new Response("{}"));
+  expect((await testService("workers-ai", { CLOUDFLARE_ACCOUNT_ID: "cfut_token", CLOUDFLARE_API_TOKEN: "cfut_token" }, f)).message).toContain("32 桁");
+  expect((await testService("workers-ai", { CLOUDFLARE_ACCOUNT_ID: id, CLOUDFLARE_API_TOKEN: id }, f)).message).toContain("アカウント ID が入力");
+  expect(called).toBe(0);
+  expect((await testService("workers-ai", { CLOUDFLARE_ACCOUNT_ID: id, CLOUDFLARE_API_TOKEN: "cfut_token" }, f)).ok).toBe(true);
+});

@@ -2,7 +2,7 @@
 
 import { dataDirView, saveDataDir, type DataDirView } from "@fumikura/settings/data-dir";
 import { writeEnvKey } from "@fumikura/settings/env-file";
-import { service, testService, type TestResult } from "@fumikura/settings/keys";
+import { checkKeyValue, service, testService, type TestResult } from "@fumikura/settings/keys";
 import { saveTheme, type SaveThemeResult, type ThemeForm } from "@fumikura/settings/theme";
 import { settingsView, type SettingsView } from "./view";
 
@@ -18,6 +18,10 @@ export async function saveKeysAction(id: string, values: Record<string, string>)
   if (!s) return { ok: false, message: "そのサービスには対応していません" };
   const entries = s.fields.filter((f) => values[f.name]?.trim());
   if (!entries.length) return { ok: false, message: "新しい値を入力してください" };
+  for (const f of entries) {
+    const bad = checkKeyValue(f.name, values[f.name]);
+    if (bad) return { ok: false, message: bad };
+  }
   try {
     const files = new Set(entries.map((f) => writeEnvKey(f.name, values[f.name])));
     return { ok: true, message: `保存しました（${[...files].join("・")}）` };

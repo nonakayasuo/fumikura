@@ -43,7 +43,7 @@ export const SERVICES: Service[] = [
   {
     id: "workers-ai",
     label: "Cloudflare Workers AI",
-    purpose: "要旨の翻訳と、本文の要点を読むときに使います（初期設定のモデル @cf/… の場合）。なければ翻訳しません",
+    purpose: "要旨の翻訳・本文の要点・AI への質問・研究テーマの下書きに使います（初期設定のモデル @cf/… の場合）",
     optional: true,
     howto: "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
     fields: [
@@ -60,6 +60,14 @@ export const SERVICES: Service[] = [
     fields: [{ name: "OPENROUTER_API_KEY", label: "API キー", secret: true, placeholder: "sk-or-…" }],
   },
 ];
+
+/** 値の形の確かめ。欄の取り違えを、保存や問い合わせの前に見つける（取り違えた値を URL に入れて送らないためにも要る） */
+export function checkKeyValue(name: string, value: string): string | null {
+  const isAccountId = /^[0-9a-f]{32}$/i.test(value.trim());
+  if (name === "CLOUDFLARE_ACCOUNT_ID" && !isAccountId) return "アカウント ID は 32 桁の英数字です。API トークンと欄を取り違えていないか確認してください";
+  if (name === "CLOUDFLARE_API_TOKEN" && isAccountId) return "API トークンの欄に、アカウント ID が入力されているようです";
+  return null;
+}
 
 export function service(id: string): Service | null {
   return SERVICES.find((s) => s.id === id) ?? null;
@@ -98,6 +106,10 @@ export async function testService(id: string, values: Record<string, string | un
   const v = (name: string) => (values[name]?.trim() || process.env[name] || "").trim();
   const missing = s.fields.filter((f) => !v(f.name)).map((f) => f.label);
   if (missing.length) return { ok: false, message: `${missing.join("と")}が入力されていません` };
+  for (const f of s.fields) {
+    const bad = checkKeyValue(f.name, v(f.name));
+    if (bad) return { ok: false, message: bad };
+  }
   try {
     switch (id) {
       case "openalex":

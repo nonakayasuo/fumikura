@@ -15,8 +15,8 @@ import type { ServiceView, SettingsView } from "./view";
 
 export type SettingsTab = "keys" | "theme" | "data";
 
-const inputCls = "min-h-10 w-full rounded-card-sm border border-border bg-surface px-3 text-[0.88rem] text-ink outline-none focus:border-accent disabled:opacity-60";
-const areaCls = "w-full rounded-card-sm border border-border bg-surface px-3 py-2 text-[0.86rem] leading-[1.7] text-ink outline-none focus:border-accent";
+export const inputCls = "min-h-10 w-full rounded-card-sm border border-border bg-surface px-3 text-[0.88rem] text-ink outline-none focus:border-accent disabled:opacity-60";
+export const areaCls = "w-full rounded-card-sm border border-border bg-surface px-3 py-2 text-[0.86rem] leading-[1.7] text-ink outline-none focus:border-accent";
 
 export function SettingsApp({ initial, initialTab }: { initial: SettingsView; initialTab: SettingsTab }) {
   const [view, setView] = useState(initial);
@@ -71,7 +71,7 @@ function KeysPanel({ services, onChanged }: { services: ServiceView[]; onChanged
   );
 }
 
-function ServiceCard({ s, onChanged }: { s: ServiceView; onChanged: () => Promise<void> }) {
+export function ServiceCard({ s, onChanged }: { s: ServiceView; onChanged: () => Promise<void> }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, start] = useTransition();
@@ -182,7 +182,7 @@ const groupsToText = (gs: string[][]) => gs.map((g) => g.join(", ")).join("\n");
 const groupsFromText = (s: string) => s.split("\n").map((l) => l.split(/[,、，]/).map((x) => x.trim()).filter(Boolean));
 
 /** 1 行に 1 つ書く欄。打っているあいだの空白や空行は残し、保存のときに整える */
-function ListArea({ id, value, onChange, rows = 3, parse = fromLines, format = toLines, placeholder }: { id: string; value: string[] | string[][]; onChange: (v: never) => void; rows?: number; parse?: (s: string) => unknown; format?: (v: never) => string; placeholder?: string }) {
+export function ListArea({ id, value, onChange, rows = 3, parse = fromLines, format = toLines, placeholder }: { id: string; value: string[] | string[][]; onChange: (v: never) => void; rows?: number; parse?: (s: string) => unknown; format?: (v: never) => string; placeholder?: string }) {
   const [text, setText] = useState(() => format(value as never));
   return (
     <textarea
@@ -199,7 +199,7 @@ function ListArea({ id, value, onChange, rows = 3, parse = fromLines, format = t
   );
 }
 
-function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: ReactNode; children: ReactNode }) {
+export function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div>
       <label htmlFor={htmlFor} className="text-[0.82rem] font-semibold text-ink2">
