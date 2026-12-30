@@ -105,6 +105,8 @@ export type AppSettings = {
   demo?: boolean;
   /** 初めて開いたときの案内を済ませたか */
   welcomed?: boolean;
+  /** 論文の本文を送ってよいと確かめた AI のサービス（workers-ai・openrouter）。送り先を変えたら、もう一度確かめる */
+  sendFullTextTo?: string;
 };
 
 export function appSettingsFile(): string {

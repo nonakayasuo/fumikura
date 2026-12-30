@@ -5,12 +5,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { ImportButton } from "./ImportButton";
 import { LibraryManager } from "./LibraryManager";
 import { AbstractSection, useTranslateLang } from "./AbstractSection";
+import { ConsentDialog, ReaderSection, type ReadRequest } from "./ReaderSection";
 import { language } from "@fumikura/papers/translate/languages";
 import { ShelfEditor } from "./ShelfEditor";
 import { PdfEditor } from "./PdfEditor";
 import { SnowballButton } from "./SnowballButton";
 import { FollowButton } from "./FollowButton";
 import { ExportMenu, PAPER_EXPORTS, type ExportItem } from "./ui/export-menu";
+import type { Reading } from "@fumikura/papers/store/readings";
 import type { Collection, Shelf } from "@fumikura/papers/store/collections";
 import { RotateCw } from "lucide-react";
 import { toast } from "sonner";
@@ -105,6 +107,10 @@ export function PapersApp({
   const [lang, setLang] = useTranslateLang();
   /** 翻訳している途中のもの（論文の ID と言語）。待つあいだに別の論文へ移ってもよい */
   const [translating, setTranslating] = useState<string[]>([]);
+  /** 本文を読ませている途中の論文 */
+  const [reading, setReading] = useState<string[]>([]);
+  /** 本文を送ってよいかの確認（送る先ごとに一度だけ） */
+  const [consent, setConsent] = useState<{ paper: PaperView; req: ReadRequest; provider: string } | null>(null);
   const [session, setSession] = useState(0);
   const [ackedAt, setAckedAt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -259,6 +265,31 @@ export function PapersApp({
     } finally {
       setTranslating((ks) => ks.filter((k) => k !== key));
     }
+  }
+
+  /** 本文を読ませる・質問する。初めて送る先なら確認を出す。できたら true */
+  async function readBody(p: PaperView, req: ReadRequest): Promise<boolean> {
+    if (reading.includes(p.id)) return false;
+    setReading((ids) => [...ids, p.id]);
+    try {
+      const res = await fetch("/read", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: p.id, ...req }),
+      });
+      const r = (await res.json()) as { ok: true; reading: Reading } | { ok: false; message?: string; needConsent?: string };
+      if (r.ok) {
+        setPapers((ps) => ps.map((x) => (x.id === p.id ? { ...x, reading: r.reading } : x)));
+        return true;
+      }
+      if (r.needConsent) setConsent({ paper: p, req, provider: r.needConsent });
+      else throw new Error(r.message);
+    } catch (e) {
+      toast.error((e as Error).message, { description: p.title });
+    } finally {
+      setReading((ids) => ids.filter((x) => x !== p.id));
+    }
+    return false;
   }
 
   /** 手元の PDF を関連付ける・外す */
@@ -646,6 +677,16 @@ export function PapersApp({
                     onTranslate={() => void translate(selected)}
                   />
                 }
+                reader={
+                  <ReaderSection
+                    key={selected.id}
+                    paperId={selected.id}
+                    openPdf={selected.openPdf}
+                    reading={selected.reading}
+                    busy={reading.includes(selected.id)}
+                    onRead={(req) => readBody(selected, req)}
+                  />
+                }
                 error={error}
                 onAction={(a) => void runAction(selected, a)}
               />
@@ -659,6 +700,16 @@ export function PapersApp({
       </div>
 
       )}
+
+      <ConsentDialog
+        provider={consent?.provider ?? null}
+        onClose={() => setConsent(null)}
+        onAgree={() => {
+          if (!consent) return;
+          setConsent(null);
+          void readBody(consent.paper, { ...consent.req, consent: consent.provider });
+        }}
+      />
 
       <footer className="mt-6 hidden shrink-0 text-[0.75rem] text-ink3 sm:block lg:mt-2.5">
         キーボード：<Kbd>j</Kbd> <Kbd>k</Kbd> で移動、<Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd> で選別、<Kbd>z</Kbd> で元に戻す、<Kbd>/</Kbd> で一覧を検索

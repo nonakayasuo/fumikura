@@ -28,6 +28,8 @@ export let FOLLOWS_JSON = "";
 export let AFFINITY_JSON = "";
 /** 日本語以外に翻訳した要旨 */
 export let TRANSLATIONS_JSON = "";
+/** 本文を読んだ要点と質問（read/） */
+export let READINGS_JSON = "";
 
 function resolvePaths(): void {
   PAPERS_DIR = dataPath("papers");
@@ -47,6 +49,7 @@ function resolvePaths(): void {
   FOLLOWS_JSON = path.join(PAPERS_DIR, "follows.json");
   AFFINITY_JSON = path.join(PAPERS_DIR, "affinity.json");
   TRANSLATIONS_JSON = path.join(PAPERS_DIR, "translations.json");
+  READINGS_JSON = path.join(PAPERS_DIR, "readings.json");
 }
 resolvePaths();
 onDataDirChange(resolvePaths);

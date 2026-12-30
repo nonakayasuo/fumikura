@@ -44,7 +44,7 @@ export function systemPrompt(lang: LangCode): string {
 }
 
 export type ChatResponse = {
-  choices?: Array<{ message?: { content?: string } }>;
+  choices?: Array<{ message?: { content?: string | object } }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
   error?: { message?: string };
 };
@@ -97,27 +97,46 @@ export function backoffMs(attempt: number, rand = Math.random): number {
   return Math.round(base * (0.5 + rand()));
 }
 
+export type ChatOptions = {
+  model?: string;
+  endpoint?: ChatEndpoint;
+  maxTokens?: number;
+  retries?: number;
+  timeoutMs?: number;
+  /** そのほかの送信内容（返す形の指定・推論の深さなど） */
+  extra?: Record<string, unknown>;
+};
+
 /** 1 件の要旨を訳す。通信断・429・5xx は、間を空けて retries 回まで繰り返す */
 export async function translateAbstract(
   abstract: string,
-  opts: { model?: string; title?: string; endpoint?: ChatEndpoint; lang?: LangCode; retries?: number; timeoutMs?: number },
+  opts: Omit<ChatOptions, "maxTokens" | "extra"> & { title?: string; lang?: LangCode },
 ): Promise<TranslateResult> {
-  const model = opts.model ?? DEFAULT_MODEL;
-  const retries = opts.retries ?? MAX_ATTEMPTS;
-  const endpoint = opts.endpoint ?? chatEndpoint(model);
   const user = opts.title
     ? `Context - the paper's title (do not translate or echo this line):\n${opts.title}\n\nTranslate this abstract:\n${abstract}`
     : `Translate this abstract:\n${abstract}`;
-  const body = JSON.stringify({
-    ...endpoint.extraBody,
-    model,
-    // 要旨 1 本の和訳に上限を切る。指定しないと OpenRouter が既定の 64000 を要求し、
-    // 残高が少ないアカウントでは 402 で弾かれる。2500 字の要旨でも 4000 で足りる。
-    max_tokens: MAX_TOKENS,
-    messages: [
+  return chat(
+    [
       { role: "system", content: systemPrompt(opts.lang ?? DEFAULT_LANG) },
       { role: "user", content: user },
     ],
+    opts,
+  );
+}
+
+/** chat completions を 1 回呼ぶ（要旨の翻訳と、論文を読む read/ が使う）。繰り返し方は translateAbstract と同じ */
+export async function chat(messages: { role: "system" | "user"; content: string }[], opts: ChatOptions = {}): Promise<TranslateResult> {
+  const model = opts.model ?? DEFAULT_MODEL;
+  const retries = opts.retries ?? MAX_ATTEMPTS;
+  const endpoint = opts.endpoint ?? chatEndpoint(model);
+  const body = JSON.stringify({
+    ...endpoint.extraBody,
+    ...opts.extra,
+    model,
+    // 要旨 1 本の和訳に上限を切る。指定しないと OpenRouter が既定の 64000 を要求し、
+    // 残高が少ないアカウントでは 402 で弾かれる。2500 字の要旨でも 4000 で足りる。
+    max_tokens: opts.maxTokens ?? MAX_TOKENS,
+    messages,
   });
 
   for (let attempt = 0; ; attempt++) {
@@ -136,7 +155,7 @@ export async function translateAbstract(
         await sleep(backoffMs(attempt));
         continue;
       }
-      throw new Error(`translate 通信失敗: ${(e as Error).message}`);
+      throw new Error(`AI との通信に失敗しました（${(e as Error).message}）`);
     }
     const ms = performance.now() - t0;
     const text = await res.text();
@@ -155,7 +174,9 @@ export async function translateAbstract(
     if (!res.ok) throw new Error(`translate ${res.status}: ${text.slice(0, 300)}`);
     const data = JSON.parse(text) as ChatResponse;
     if (data.error) throw new Error(`translate error: ${JSON.stringify(data.error).slice(0, 300)}`);
-    const out = data.choices?.[0]?.message?.content?.trim();
+    const content = data.choices?.[0]?.message?.content;
+    // 返す形を指定すると、文字列ではなく JSON のまま返すモデルがある
+    const out = typeof content === "object" && content ? JSON.stringify(content) : (content as string | undefined)?.trim();
     if (!out) throw new Error(`translate: 空の応答 ${text.slice(0, 200)}`);
     return { text: out, cost: data.usage?.cost ?? null, ms };
   }
