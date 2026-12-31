@@ -105,6 +105,8 @@ export type ChatOptions = {
   timeoutMs?: number;
   /** そのほかの送信内容（返す形の指定・推論の深さなど） */
   extra?: Record<string, unknown>;
+  /** 渡すと、書けた分から受け取る。届くたびに、そこまでの全文を渡す（投げ直したときは最初から） */
+  onText?: (soFar: string) => void;
 };
 
 /** 1 件の要旨を訳す。通信断・429・5xx は、間を空けて retries 回まで繰り返す */
@@ -136,12 +138,14 @@ export async function chat(messages: { role: "system" | "user"; content: string 
     // 要旨 1 本の和訳に上限を切る。指定しないと OpenRouter が既定の 64000 を要求し、
     // 残高が少ないアカウントでは 402 で弾かれる。2500 字の要旨でも 4000 で足りる。
     max_tokens: opts.maxTokens ?? MAX_TOKENS,
+    ...(opts.onText ? { stream: true } : {}),
     messages,
   });
 
   for (let attempt = 0; ; attempt++) {
     const t0 = performance.now();
     let res: Response;
+    let text: string;
     try {
       res = await fetch(endpoint.url, {
         method: "POST",
@@ -149,6 +153,8 @@ export async function chat(messages: { role: "system" | "user"; content: string 
         body,
         signal: AbortSignal.timeout(opts.timeoutMs ?? REQUEST_TIMEOUT_MS),
       });
+      const streamed = opts.onText && res.ok && res.body && res.headers.get("content-type")?.includes("text/event-stream");
+      text = streamed ? await readStream(res.body!, opts.onText!) : await res.text();
     } catch (e) {
       // 通信断とタイムアウト。掴んだまま待ち続けるより、間を空けて投げ直す
       if (attempt < retries) {
@@ -158,7 +164,6 @@ export async function chat(messages: { role: "system" | "user"; content: string 
       throw new Error(`AI との通信に失敗しました（${(e as Error).message}）`);
     }
     const ms = performance.now() - t0;
-    const text = await res.text();
     const kind = classifyResponse(res.status, text);
     if (kind === "retry" && attempt < retries) {
       await sleep(backoffMs(attempt));
@@ -179,5 +184,36 @@ export async function chat(messages: { role: "system" | "user"; content: string 
     const out = typeof content === "object" && content ? JSON.stringify(content) : (content as string | undefined)?.trim();
     if (!out) throw new Error(`translate: 空の応答 ${text.slice(0, 200)}`);
     return { text: out, cost: data.usage?.cost ?? null, ms };
+  }
+}
+
+/** 少しずつ届く応答（SSE）を読み、まとめて届いたときと同じ形の JSON にして返す */
+export async function readStream(body: ReadableStream<Uint8Array>, onText: (soFar: string) => void): Promise<string> {
+  const reader = body.pipeThrough(new TextDecoderStream() as unknown as ReadableWritablePair<string, Uint8Array>).getReader();
+  let rest = "";
+  let content = "";
+  let usage: ChatResponse["usage"];
+  const line = (l: string) => {
+    const data = l.startsWith("data:") ? l.slice(5).trim() : "";
+    if (!data || data === "[DONE]") return undefined;
+    const j = JSON.parse(data) as { choices?: { delta?: { content?: string | object | null } }[]; usage?: ChatResponse["usage"]; error?: ChatResponse["error"] };
+    if (j.error) return JSON.stringify({ error: j.error });
+    usage = j.usage ?? usage;
+    const d = j.choices?.[0]?.delta?.content;
+    if (d) onText((content += typeof d === "string" ? d : JSON.stringify(d)));
+    return undefined;
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    const lines = (rest + (value ?? "")).split("\n");
+    rest = done ? "" : lines.pop()!;
+    for (const l of lines) {
+      const error = line(l);
+      if (error) {
+        await reader.cancel();
+        return error;
+      }
+    }
+    if (done) return JSON.stringify({ choices: [{ message: { content } }], usage });
   }
 }

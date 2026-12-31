@@ -147,8 +147,10 @@ export function CommandPalette() {
     setShowAnswer(true);
     try {
       const res = await fetch("/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
-      const r = (await res.json()) as { ok: boolean; message?: string; answer?: Asked["answer"] };
-      done(r.ok ? { answer: r.answer } : { error: r.message ?? "AI に聞けませんでした" });
+      const r = await readLines(res, (partial) => {
+        if (no === askNo.current) setAsked({ question, busy: true, partial });
+      });
+      done(r?.ok ? { answer: r.answer } : { error: r?.message ?? "AI に聞けませんでした" });
     } catch {
       done({ error: "Fumikura と通信できませんでした。もう一度試してください" });
     }
@@ -324,6 +326,27 @@ export function CommandPalette() {
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+type AskLine = { partial?: Asked["partial"]; ok?: boolean; message?: string; answer?: Asked["answer"] };
+
+/** /ask の応答（1 行に 1 つの JSON）を読む。書きかけは onPartial に渡し、最後の結果を返す */
+async function readLines(res: Response, onPartial: (p: NonNullable<Asked["partial"]>) => void): Promise<AskLine | undefined> {
+  const reader = res.body!.getReader();
+  const dec = new TextDecoder();
+  let rest = "";
+  let last: AskLine | undefined;
+  for (;;) {
+    const { done, value } = await reader.read();
+    const lines = (rest + dec.decode(value, { stream: !done })).split("\n");
+    rest = done ? "" : lines.pop()!;
+    for (const l of lines.filter(Boolean)) {
+      const x = JSON.parse(l) as AskLine;
+      if (x.partial) onPartial(x.partial);
+      else last = x;
+    }
+    if (done) return last;
+  }
 }
 
 function Item({

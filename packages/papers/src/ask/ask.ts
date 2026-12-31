@@ -7,7 +7,7 @@ import { REPO_ROOT } from "@fumikura/shared";
 import { missingKeys, providerOf } from "@fumikura/shared/llm";
 import { loadConfig } from "../config.js";
 import { loadRootEnv } from "../env.js";
-import { PROVIDER_NAME, readModel, thinkingOptions, type Complete } from "../read/reader.js";
+import { PROVIDER_NAME, readModel, thinkingOptions } from "../read/reader.js";
 import { buildPapersState, type PaperView } from "../store/inbox.js";
 import { chat } from "../translate/client.js";
 
@@ -30,6 +30,9 @@ export type AskAnswer = {
   sent: number;
   omitted: number;
 };
+
+/** 書いている途中の答え。画面に先に出す */
+export type AskPartial = Pick<AskAnswer, "text" | "papers">;
 
 type CatalogPaper = Pick<PaperView, "id" | "title" | "authors" | "year" | "venue" | "status" | "citedByCount" | "abstract" | "blocked">;
 
@@ -100,17 +103,39 @@ export function parseAsk(raw: string, ids: string[], sections: ReturnType<typeof
   const j = JSON.parse(raw.replace(/^\s*```(?:json)?|```\s*$/g, "")) as Record<string, unknown>;
   const text = typeof j.text === "string" ? j.text.trim() : "";
   if (!text) throw new Error("答えが空でした");
-  const papers = new Map<string, string>();
-  for (const p of list(j.papers) as { n?: unknown; why?: unknown }[]) {
-    const id = ids[Number(p?.n) - 1];
-    if (id && !papers.has(id) && papers.size < MAX_PAPERS) papers.set(id, typeof p.why === "string" ? p.why.trim() : "");
-  }
   return {
     text,
-    papers: [...papers].map(([id, why]) => ({ id, why })),
+    papers: pickPapers(list(j.papers), ids),
     screens: SCREENS.filter((s) => list(j.screens).includes(s)),
     guide: [...new Set(list(j.guide).map(Number))].flatMap((n) => sections.get(n) ?? []),
   };
+}
+
+/** 実在する番号の論文だけを、重ならないように選ぶ */
+function pickPapers(items: unknown[], ids: string[]): AskAnswer["papers"] {
+  const papers = new Map<string, string>();
+  for (const p of items as { n?: unknown; why?: unknown }[]) {
+    const id = ids[Number(p?.n) - 1];
+    if (id && !papers.has(id) && papers.size < MAX_PAPERS) papers.set(id, typeof p.why === "string" ? p.why.trim() : "");
+  }
+  return [...papers].map(([id, why]) => ({ id, why }));
+}
+
+/** 書きかけの JSON から、読める分だけを取り出す（答えの文は途中まで、論文は書き終わったものだけ） */
+export function parsePartial(raw: string, ids: string[]): AskPartial {
+  const m = /"text"\s*:\s*"((?:[^"\\]|\\u[\da-fA-F]{4}|\\[^u])*)("?)/.exec(raw);
+  if (!m) return { text: "", papers: [] };
+  const list = m[2] ? (/"papers"\s*:\s*\[([^]*)/.exec(raw.slice(m.index + m[0].length))?.[1] ?? "") : "";
+  const items = list.match(/\{(?:[^{}"]|"(?:[^"\\]|\\.)*")*\}/g) ?? [];
+  return { text: String(parseOr(`"${m[1]}"`, "")).trim(), papers: pickPapers(items.map((x) => parseOr(x, null)), ids) };
+}
+
+function parseOr(json: string, fallback: unknown): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return fallback;
+  }
 }
 
 function list(v: unknown): unknown[] {
@@ -124,7 +149,10 @@ export function askTarget(): { provider: string; ready: boolean } {
   return { provider: PROVIDER_NAME[providerOf(model)], ready: missingKeys(model).length === 0 };
 }
 
-export async function askApp(question: string, deps: { complete?: Complete; papers?: CatalogPaper[] } = {}): Promise<AskAnswer> {
+type AskComplete = (prompt: string, onText?: (soFar: string) => void) => Promise<string>;
+
+/** onPartial を渡すと、答えが書き終わる前から、書けた分を知らせる */
+export async function askApp(question: string, deps: { complete?: AskComplete; papers?: CatalogPaper[]; onPartial?: (p: AskPartial) => void } = {}): Promise<AskAnswer> {
   const q = question.trim();
   if (!q) throw new Error("質問を入力してください");
   if (q.length > MAX_ASK) throw new Error(`質問は ${MAX_ASK} 字以内で入力してください`);
@@ -134,14 +162,16 @@ export async function askApp(question: string, deps: { complete?: Complete; pape
     if (!target.ready) throw new Error(`AI に聞くには ${target.provider} の API キーが必要です。「設定」で入力してください`);
     const model = readModel(loadConfig());
     const extra = { response_format: { type: "json_schema", json_schema: { name: "answer", schema: SCHEMA } }, ...thinkingOptions(model) };
-    complete = async (prompt) => (await chat([{ role: "user", content: prompt }], { model, maxTokens: 3000, retries: 1, timeoutMs: 60_000, extra })).text;
+    complete = async (prompt, onText) => (await chat([{ role: "user", content: prompt }], { model, maxTokens: 3000, retries: 1, timeoutMs: 60_000, extra, onText })).text;
   }
   const guide = fs.readFileSync(GUIDE_FILE, "utf8");
   const catalog = buildCatalog(deps.papers ?? buildPapersState().papers);
   const prompt = buildAskPrompt(q, guide, catalog.text);
+  const { onPartial } = deps;
+  const onText = onPartial && ((soFar: string) => onPartial(parsePartial(soFar, catalog.ids)));
   let error: unknown;
   for (let i = 0; i < 2; i++) {
-    const raw = await complete(prompt);
+    const raw = await complete(prompt, onText);
     try {
       return { ...parseAsk(raw, catalog.ids, guideSections(guide)), sent: catalog.ids.length, omitted: catalog.omitted };
     } catch (e) {
