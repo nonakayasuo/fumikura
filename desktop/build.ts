@@ -50,6 +50,9 @@ fs.cpSync(path.join(next, "static"), path.join(SERVER, "app", ".next", "static")
 fs.cpSync(path.join(ROOT, "examples"), path.join(SERVER, "examples"), { recursive: true });
 // 「AI に聞く」が使い方を答えるときに読む
 fs.cpSync(path.join(ROOT, "docs", "guide.md"), path.join(SERVER, "docs", "guide.md"));
+// 書体のライセンス（SIL Open Font License は、書体と一緒に配ることを求めている）
+const FONTS = path.join(ROOT, "app", "app", "fonts");
+for (const f of fs.readdirSync(FONTS).filter((f) => f.startsWith("OFL-"))) fs.cpSync(path.join(FONTS, f), path.join(SERVER, "licenses", f));
 
 await esbuild.build({
   absWorkingDir: ROOT,
