@@ -10,6 +10,7 @@ Fumikura（文庫）の名前に合わせ、藍の表紙に白い題簽を貼り
 - **色**は `app/app/globals.css` の変数だけを使います。藍（`accent`）は操作と選択、朱（`seal`）は「採用」だけに使います。文字の濃さは、ライト・ダークとも 4.5:1 以上にします
 - **角丸**は、カードが 10px、ボタンと入力欄が 7px です。影は、浮いて出るもの（選択肢・ウィンドウ）だけに付けます
 - **見出し**は Zen Old Mincho、論文のタイトルなどの欧文は Source Serif 4、本文は OS のゴシック体です
+- 書体のファイルは `app/app/fonts/` に入れてあります（SIL Open Font License）。ビルドのときに Google へ取りにいきません
 - **アイコン**の元は `desktop/build/icon.svg`（アプリ）、`desktop/build/tray.svg`（メニューバー）、`app/app/icon.svg`（ブラウザのタブ、Windows のタスクトレイ）です。文字は Zen Old Mincho（SIL Open Font License）の輪郭です
 
 ## 言葉
