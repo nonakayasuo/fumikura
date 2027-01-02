@@ -15,6 +15,7 @@ import { JEV_LABELS_YAML, PAPERS_DIR, PAPERS_JSON } from "../paths.js";
 import { loadPapersFile } from "../store/merge.js";
 import type { CollectorConfig, Paper } from "../types.js";
 import { normalizePaper } from "../types.js";
+import { DEFAULT_LEVELS, defaultRelevance, defaultRelevant } from "./questions.js";
 import { DEFAULT_MODEL, decide, type JevQuestion, type JevResponse } from "@fumikura/jev/client";
 import { loadRootEnv } from "../env.js";
 import {
@@ -35,13 +36,6 @@ const ABSTRACT_MAX_CHARS = 2500;
 const NOUL_THRESHOLD = 0.5;
 /** score の段階のうち、この位置以上を「関連あり」とみなす（Related 以上） */
 const SCORE_THRESHOLD = 2;
-/** 4 段階の既定値。papers.yaml の jev.levels で変えられる */
-const DEFAULT_LEVELS = [
-  "Unrelated to the research topic",
-  "Tangential: shares a keyword with the topic but studies something else",
-  "Related: covers part of the research topic",
-  "Core: directly about the research topic",
-];
 
 /**
  * Jev に送る問い。papers.yaml の jev に書いたものを使い、無ければ topic から作る。
@@ -49,8 +43,8 @@ const DEFAULT_LEVELS = [
  */
 export function jevQuestions(config: CollectorConfig = loadConfig()): Record<string, JevQuestion> {
   const topic = config.topic?.trim();
-  const relevant = config.jev?.relevant ?? (topic ? `Is this paper worth reading for research on ${topic}?` : null);
-  const relevance = config.jev?.relevance ?? (topic ? `How relevant is this paper to research on ${topic}?` : null);
+  const relevant = config.jev?.relevant ?? (topic ? defaultRelevant(topic) : null);
+  const relevance = config.jev?.relevance ?? (topic ? defaultRelevance(topic) : null);
   if (!relevant || !relevance) {
     throw new Error("Jev に送る問いがありません。papers.yaml に topic（研究テーマを英語で 1〜2 文）か jev.relevant・jev.relevance を書いてください");
   }

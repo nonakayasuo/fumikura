@@ -22,8 +22,12 @@ export type PaperQueryForm = { id: string; category: string; openalex: string[];
 /** 論文の収集元（OpenAlex はいつも使う）。分野によって合う収集元が違う */
 export const PAPER_SOURCES = ["arxiv", "pubmed", "crossref", "semanticscholar"] as const;
 export type PaperSourceId = (typeof PAPER_SOURCES)[number];
+/** Jev に送る質問。空なら研究テーマから作る文（levels は既定の 4 段階）を使う */
+export type JevForm = { relevant: string; relevance: string; levels: string[] };
+/** levels の段階の数（関係なし → 中心）。papers の jevQuestions と同じ */
+export const JEV_LEVEL_COUNT = 4;
 export type ThemeForm = {
-  papers: { topic: string; categories: CategoryForm[]; queries: PaperQueryForm[]; sources: Record<PaperSourceId, boolean> };
+  papers: { topic: string; jev: JevForm; categories: CategoryForm[]; queries: PaperQueryForm[]; sources: Record<PaperSourceId, boolean> };
   candidates: { maxPapers: number };
 };
 
@@ -47,12 +51,24 @@ function readCandidates(): AnyMap {
   return fs.existsSync(file) ? obj(JSON.parse(fs.readFileSync(file, "utf8"))) : {};
 }
 
+function readJev(v: unknown): JevForm {
+  const j = obj(v);
+  const levels = strs(j.levels);
+  return {
+    relevant: typeof j.relevant === "string" ? j.relevant : "",
+    relevance: typeof j.relevance === "string" ? j.relevance : "",
+    // 画面の欄の数にそろえる。多く書いてあれば、そのまま見せて保存のときに知らせる
+    levels: [...levels, ...Array<string>(Math.max(0, JEV_LEVEL_COUNT - levels.length)).fill("")],
+  };
+}
+
 export function loadTheme(): ThemeForm {
   const p = obj(readDoc("papers.yaml").toJS());
   const c = readCandidates();
   return {
     papers: {
       topic: typeof p.topic === "string" ? p.topic : "",
+      jev: readJev(p.jev),
       categories: Object.entries(obj(p.categories)).map(([id, v]) => {
         const r = obj(obj(v).relevance);
         return {
@@ -105,6 +121,7 @@ export function normalizeTheme(f: ThemeForm): ThemeForm {
   return {
     papers: {
       topic: f.papers.topic.trim(),
+      jev: { relevant: f.papers.jev.relevant.trim(), relevance: f.papers.jev.relevance.trim(), levels: f.papers.jev.levels.map((x) => x.trim()) },
       categories: f.papers.categories.map((c) => ({ ...c, label: c.label.trim(), labelEn: c.labelEn.trim(), groups: c.groups.map(clean).filter((g) => g.length) })),
       queries: f.papers.queries.map((q) => ({ ...q, openalex: clean(q.openalex), arxiv: clean(q.arxiv) })),
       sources: Object.fromEntries(PAPER_SOURCES.map((k) => [k, !!f.papers.sources?.[k]])) as Record<PaperSourceId, boolean>,
@@ -151,6 +168,8 @@ export function assignIds(f: ThemeForm): ThemeForm {
 export function validateTheme(f: ThemeForm): string[] {
   const errs: string[] = [];
   if (!f.papers.topic) errs.push("研究テーマを入力してください");
+  const levels = f.papers.jev.levels.filter(Boolean);
+  if (levels.length && levels.length !== JEV_LEVEL_COUNT) errs.push(`Jev の関連度の段階は、${JEV_LEVEL_COUNT} つとも入力するか、すべて空にしてください`);
   if (f.papers.categories.length === 0) errs.push("分類を 1 つ以上作ってください");
   const ids = new Set<string>();
   f.papers.categories.forEach((c, i) => {
@@ -199,8 +218,27 @@ function reorder(doc: Document, path: string[], ids: string[]) {
   m.items.sort((a, b) => ids.indexOf(key(a)) - ids.indexOf(key(b)));
 }
 
+/** 空にした質問は消して、研究テーマから作る文に戻す */
+function applyJev(doc: Document, f: JevForm) {
+  const levels = f.levels.filter(Boolean);
+  if (!isMap(doc.get("jev", true))) {
+    if (!f.relevant && !f.relevance && !levels.length) return;
+    doc.set("jev", doc.createNode({}));
+  }
+  for (const k of ["relevant", "relevance"] as const) {
+    if (f[k]) doc.setIn(["jev", k], f[k]);
+    else doc.deleteIn(["jev", k]);
+  }
+  if (!levels.length) doc.deleteIn(["jev", "levels"]);
+  // 変えていなければ、書いてある形と注釈をそのまま残す
+  else if (JSON.stringify(levels) !== JSON.stringify(strs(obj(obj(doc.toJS()).jev).levels))) setList(doc, ["jev", "levels"], levels);
+  const m = doc.get("jev", true);
+  if (isMap(m) && m.items.length === 0) doc.delete("jev");
+}
+
 function applyPapers(doc: Document, f: ThemeForm["papers"]) {
   doc.setIn(["topic"], f.topic);
+  applyJev(doc, f.jev);
   dropMissing(doc, ["categories"], new Set(f.categories.map((c) => c.id)));
   for (const c of f.categories) {
     doc.setIn(["categories", c.id, "label"], c.label);

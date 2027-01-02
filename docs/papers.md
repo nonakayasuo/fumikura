@@ -19,6 +19,7 @@ bun run papers:jev-compare -- --include-unlabeled  # 未処理の論文も Jev �
   未処理の論文や手動登録の文献は [`jev-labels.yaml`](../examples/config/jev-labels.yaml) に書いたものだけ採点に入る（そちらが優先）
 - Jev への問いは 2 つ: `relevant`（はい／いいえ、P ≥ 0.5 で関連あり）と `relevance`（4 段階、Related 以上で関連あり）。
   渡すのはタイトルと要旨だけで、カテゴリは渡さない（キーワード判定の答えを漏らすため）
+- 質問は、画面の「設定 → 研究テーマ → Jev への質問」か `papers.yaml` の `jev` で変えられる。空なら `topic` から作る
 - 結果は `$FUMIKURA_DATA/papers/jev-compare-report.md`（指標・食い違い・取り違え・未処理の並び）。
   Jev の返りは `$FUMIKURA_DATA/papers/jev-compare.json` に取っておき、同じモデル・同じ問いなら再実行しても呼び直さない（`--fresh` で全件やり直す）
 - モデルは版を固定した `typesafe/jev-1.13` が既定（`--model typesafe/jev-latest` で変えられる）
