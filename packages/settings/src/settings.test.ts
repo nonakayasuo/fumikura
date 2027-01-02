@@ -178,6 +178,31 @@ describe("研究テーマ", () => {
     expect(saveTheme(t).ok).toBe(true);
   });
 
+  test("Jev への質問を書き、空にすると消して研究テーマから作る文に戻す", () => {
+    const original = fs.readFileSync(configPath("papers.yaml"), "utf8");
+    const t = loadTheme();
+    expect(t.papers.jev).toEqual({ relevant: "", relevance: "", levels: ["", "", "", ""] });
+    t.papers.jev = { relevant: " Worth reading? ", relevance: "How relevant?", levels: ["a", "b", "c", "d"] };
+    expect(saveTheme(t).ok).toBe(true);
+    expect(loadTheme().papers.jev).toEqual({ relevant: "Worth reading?", relevance: "How relevant?", levels: ["a", "b", "c", "d"] });
+
+    // 質問だけ空にすると、段階は注釈ごと残る
+    fs.writeFileSync(configPath("papers.yaml"), fs.readFileSync(configPath("papers.yaml"), "utf8").replace("- a\n", "- a # 関係なし\n"));
+    const u = loadTheme();
+    u.papers.jev.relevant = "";
+    u.papers.jev.relevance = "";
+    expect(saveTheme(u).ok).toBe(true);
+    const kept = fs.readFileSync(configPath("papers.yaml"), "utf8");
+    expect(kept).not.toContain("relevant:");
+    expect(kept).toContain("- a # 関係なし");
+
+    u.papers.jev.levels = ["a", "", "c", "d"];
+    expect(validateTheme(u)).toEqual(["Jev の関連度の段階は、4 つとも入力するか、すべて空にしてください"]);
+    u.papers.jev.levels = ["", "", "", ""];
+    expect(saveTheme(u).ok).toBe(true);
+    expect(fs.readFileSync(configPath("papers.yaml"), "utf8")).toBe(original);
+  });
+
   test("足りないところがあれば書かずに理由を返す", () => {
     const before = fs.readFileSync(configPath("papers.yaml"), "utf8");
     const t = loadTheme();

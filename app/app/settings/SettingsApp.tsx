@@ -1,7 +1,8 @@
 "use client";
 
+import { DEFAULT_LEVELS, defaultRelevance, defaultRelevant } from "@fumikura/papers/jev/questions";
 import type { DataDirView } from "@fumikura/settings/data-dir";
-import type { CategoryForm, PaperQueryForm, PaperSourceId, ThemeForm } from "@fumikura/settings/theme";
+import type { CategoryForm, JevForm, PaperQueryForm, PaperSourceId, ThemeForm } from "@fumikura/settings/theme";
 import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -242,6 +243,35 @@ const SOURCE_INFO: { id: PaperSourceId; label: string; note: string }[] = [
   { id: "semanticscholar", label: "Semantic Scholar", note: "分野を問わない。API キーがあると安定します" },
 ];
 
+const LEVEL_LABELS = ["1. 関係なし", "2. 語が重なるだけ", "3. 一部が関係する", "4. 中心"];
+
+/** Jev に送る質問。空の欄には、研究テーマから作る文を薄く出す */
+function JevBlock({ topic, jev, onChange }: { topic: string; jev: JevForm; onChange: (patch: Partial<JevForm>) => void }) {
+  const t = topic.trim() || "…";
+  return (
+    <Block
+      title="Jev への質問（任意）"
+      lead="論文との関連度を Jev で確かめるときに送る、英語の質問です。空欄なら、薄い字で表示している文を使います。質問を変えると、次に Jev を動かすときに、すべての論文を判定し直します。"
+    >
+      <Field label="読む価値があるか（はい・いいえで答える質問）" htmlFor="jev-relevant" hint={jev.relevant.trim() ? "入力した文を使います。研究テーマを変えても、この質問は変わりません。" : undefined}>
+        <textarea id="jev-relevant" rows={3} value={jev.relevant} placeholder={defaultRelevant(t)} onChange={(e) => onChange({ relevant: e.target.value })} className={areaCls} />
+      </Field>
+      <Field label="どのくらい関係があるか（4 段階で答える質問）" htmlFor="jev-relevance" hint={jev.relevance.trim() ? "入力した文を使います。研究テーマを変えても、この質問は変わりません。" : undefined}>
+        <textarea id="jev-relevance" rows={3} value={jev.relevance} placeholder={defaultRelevance(t)} onChange={(e) => onChange({ relevance: e.target.value })} className={areaCls} />
+      </Field>
+      <fieldset className="grid gap-3">
+        <legend className="text-[0.82rem] font-semibold text-ink2">4 段階の説明</legend>
+        <p className="mt-1 text-[0.78rem] leading-[1.6] text-ink3">変えるときは、4 つとも入力してください。3 と 4 を「関連あり」とみなします。</p>
+        {jev.levels.map((v, i) => (
+          <Field key={i} label={LEVEL_LABELS[i] ?? `${i + 1}.（余分な段階。空にしてください）`} htmlFor={`jev-level-${i}`}>
+            <input id={`jev-level-${i}`} value={v} placeholder={DEFAULT_LEVELS[i]} onChange={(e) => onChange({ levels: jev.levels.map((x, j) => (j === i ? e.target.value : x)) })} className={inputCls} />
+          </Field>
+        ))}
+      </fieldset>
+    </Block>
+  );
+}
+
 function ThemePanel({ initial }: { initial: ThemeForm }) {
   const [form, setForm] = useState(initial);
   // 保存したら欄を作り直す（打った途中の形ではなく、整えた値を出す）
@@ -288,11 +318,13 @@ function ThemePanel({ initial }: { initial: ThemeForm }) {
 
   return (
     <div key={rev} className="grid gap-5">
-      <Block title="研究テーマ" lead="何を研究しているかを、英語で 1〜2 文にまとめます。論文との関連度を Jev で確かめるときに使います。">
+      <Block title="研究テーマ" lead="何を研究しているかを、英語で 1〜2 文にまとめます。論文との関連度を Jev で確かめるときは、この文から質問を作ります。">
         <Field label="テーマ" htmlFor="topic">
           <textarea id="topic" rows={2} value={form.papers.topic} onChange={(e) => set((d) => ({ ...d, papers: { ...d.papers, topic: e.target.value } }))} className={areaCls} />
         </Field>
       </Block>
+
+      <JevBlock topic={form.papers.topic} jev={form.papers.jev} onChange={(patch) => set((d) => ({ ...d, papers: { ...d.papers, jev: { ...d.papers.jev, ...patch } } }))} />
 
       <Block title="分類" lead="集めた論文を分けるための名前で、上から順に表示されます。条件を入力すると、その語を含む論文だけを候補にします。空のままなら、検索で見つかった論文をすべて候補にします。">
         {form.papers.categories.map((c, i) => (
